@@ -27,19 +27,19 @@
         <div class="formGrupa">
           <div class="location-group">
             <% if (map == 0) { %>
-              <input type="hidden" name="mapq" id="mapq" value="0">
+              <input type="hidden" name="mapq" id="mapq" value="<%= kriterijiPretrage.mapq || '0' %>">
               <div class="location-text">
                 <label for="location">Location:</label>
-                <input type="text" id="location" name="location" />
+                <input type="text" id="location" name="location" value="<%= kriterijiPretrage.location || '' %>" />
               </div>
 
-              <a href="/search/map" class="map-button">
-                <span>Show Map</span>
-              </a>
+              <button type="submit" formaction="/search/spremi-kriterije" formmethod="POST" class="map-button">
+                  Show Map
+              </button>
             <% } else { %>
               <div class="location-text">
                 <label for="radius">Location Radius (km):</label>
-                <input type="number" id="radius" name="radius" min="0" step="0.1" max="100" placeholder="Default: 10"/>
+                <input type="number" id="radius" name="radius" min="0" step="0.1" max="100" placeholder="Default: 10" value="<%= kriterijiPretrage.radius || '10' %>"/>
               </div>
 
               <a href="/search" class="map-button">
@@ -67,19 +67,19 @@
         <div id="date">
           <div id="in" class="formGrupa">
             <label for="checkin">Date of Arrival:</label>
-            <input type="date" id="checkin" name="checkin" />
+            <input type="date" id="checkin" name="checkin" value="<%= kriterijiPretrage.checkin || '' %>" />
 
             <div class="radio">
               <label class="radio-option">
-                  <input type="radio" name="rcheckin" value="before">
+                  <input type="radio" name="rcheckin" value="before" <%= (kriterijiPretrage.rcheckin === "before") ? "checked" : "" %>>
                   Before
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rcheckin" value="exact" checked>
+                  <input type="radio" name="rcheckin" value="exact" <%= (!kriterijiPretrage.rcheckin || kriterijiPretrage.rcheckin === "exact") ? "checked" : "" %>>
                   Exact
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rcheckin" value="after">
+                  <input type="radio" name="rcheckin" value="after" <%= (kriterijiPretrage.rcheckin === "after") ? "checked" : "" %>>
                   After
               </label>
             </div>
@@ -87,19 +87,19 @@
 
           <div id="out" class="formGrupa">
             <label for="checkout">Date of Departure:</label>
-            <input type="date" id="checkout" name="checkout" />
+            <input type="date" id="checkout" name="checkout" value="<%= kriterijiPretrage.checkout || '' %>" />
 
             <div class="radio">
               <label class="radio-option">
-                  <input type="radio" name="rcheckout" value="before">
+                  <input type="radio" name="rcheckout" value="before" <%= (kriterijiPretrage.rcheckout === "before") ? "checked" : "" %>>
                   Before
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rcheckout" value="exact" checked>
+                  <input type="radio" name="rcheckout" value="exact" <%= (!kriterijiPretrage.rcheckout || kriterijiPretrage.rcheckout === "exact") ? "checked" : "" %>>
                   Exact
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rcheckout" value="after">
+                  <input type="radio" name="rcheckout" value="after" <%= (kriterijiPretrage.rcheckout === "after") ? "checked" : "" %>>
                   After
               </label>
             </div>
@@ -108,20 +108,20 @@
 
         <div id="date">
           <div class="formGrupa">
-            <label for="price">Max Price:</label>
-            <input type="number" id="price" name="price" />
+            <label for="price">Price:</label>
+            <input type="number" id="price" name="price" value="<%= kriterijiPretrage.price || '' %>" />
 
             <div class="radio">
               <label class="radio-option">
-                  <input type="radio" name="rprice" value="min">
+                  <input type="radio" name="rprice" value="min" <%= (kriterijiPretrage.rprice === "min") ? "checked" : "" %>>
                   Min
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rprice" value="exact" checked>
+                  <input type="radio" name="rprice" value="exact" <%= (!kriterijiPretrage.rprice || kriterijiPretrage.rprice === "exact") ? "checked" : "" %>>
                   Exact
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rprice" value="max">
+                  <input type="radio" name="rprice" value="max" <%= (kriterijiPretrage.rprice === "max") ? "checked" : "" %>>
                   Max
               </label>
             </div>
@@ -129,19 +129,19 @@
 
           <div class="formGrupa">
             <label for="capacity">Capacity:</label>
-            <input type="number" id="capacity" name="capacity" />
+            <input type="number" id="capacity" name="capacity" value="<%= kriterijiPretrage.capacity || '' %>" />
 
             <div class="radio">
               <label class="radio-option">
-                  <input type="radio" name="rcapacity" value="min">
+                  <input type="radio" name="rcapacity" value="min" <%= (kriterijiPretrage.rcapacity === "min") ? "checked" : "" %>>
                   Min
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rcapacity" value="exact" checked>
+                  <input type="radio" name="rcapacity" value="exact" <%= (!kriterijiPretrage.rcapacity || kriterijiPretrage.rcapacity === "exact") ? "checked" : "" %>>
                   Exact
               </label>
               <label class="radio-option">
-                  <input type="radio" name="rcapacity" value="max">
+                  <input type="radio" name="rcapacity" value="max" <%= (kriterijiPretrage.rcapacity === "max") ? "checked" : "" %>>
                   Max
               </label>
             </div>
@@ -151,89 +151,89 @@
         <div class="tagovi">
           <a>Tags:</a>
           <label>
-            <input type="checkbox" name="tags" value="Pool" />
+            <input type="checkbox" name="tags" value="Pool" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Pool") ? "checked" : "" %>/>
             Pool
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Nature" />
+            <input type="checkbox" name="tags" value="Nature" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Nature") ? "checked" : "" %>/>
             Nature
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Sport" />
+            <input type="checkbox" name="tags" value="Sport" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Sport") ? "checked" : "" %>/>
             Sport
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Adventure" />
+            <input type="checkbox" name="tags" value="Adventure" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Adventure") ? "checked" : "" %>/>
             Adventure
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Quiet" />
+            <input type="checkbox" name="tags" value="Quiet" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Quiet") ? "checked" : "" %>/>
             Quiet
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Beach" />
+            <input type="checkbox" name="tags" value="Beach" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Beach") ? "checked" : "" %>/>
             Beach
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Party" />
+            <input type="checkbox" name="tags" value="Party" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Party") ? "checked" : "" %>/>
             Party
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="High budget" />
+            <input type="checkbox" name="tags" value="High budget" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("High budget") ? "checked" : "" %>/>
             High Budget
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Low budget" />
+            <input type="checkbox" name="tags" value="Low budget" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Low budget") ? "checked" : "" %>/>
             Low Budget
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Pet friendly" />
+            <input type="checkbox" name="tags" value="Pet friendly" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Pet friendly") ? "checked" : "" %>/>
             Pet Friendly
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="No pets" />
+            <input type="checkbox" name="tags" value="No pets" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("No pets") ? "checked" : "" %>/>
             No Pets
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="LGBTQ+" />
+            <input type="checkbox" name="tags" value="LGBTQ+" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("LGBTQ+") ? "checked" : "" %>/>
             LGBTQ+
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Smoking allowed" />
+            <input type="checkbox" name="tags" value="Smoking allowed" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Smoking allowed") ? "checked" : "" %>/>
             Smoking Allowed
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="No smoking" />
+            <input type="checkbox" name="tags" value="No smoking" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("No smoking") ? "checked" : "" %>/>
             No Smoking
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Women only" />
+            <input type="checkbox" name="tags" value="Women only" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Women only") ? "checked" : "" %>/>
             Women Only
           </label>
 
           <label>
-            <input type="checkbox" name="tags" value="Men only" />
+            <input type="checkbox" name="tags" value="Men only" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Men only") ? "checked" : "" %>/>
             Men Only
           </label>
         </div>
 
         <div class="formGrupa">
           <label for="organizator">Organizator:</label>
-          <input type="text" id="organizator" name="organizator" />
+          <input type="text" id="organizator" name="organizator" value="<%= kriterijiPretrage.organizator || '' %>" />
         </div>
 
         <button type="submit">Traži</button>
@@ -251,86 +251,324 @@
               <span>Zagreb, Hrvatska</span>
             </div>
 
-            <span class="brojacBroj"><%= data.length %> smještaja</span>
+            <span class="brojacBroj"><%= count %> smještaja</span>
           </div>
         </div>
       </div>
 
       <div class="tijelo">
-        <% data.forEach((item) => { %>
-          <% if (item.keep) { %>
-            <div class="kartica">
-              <!-- 1. dio: Slika, datum, lokacija i cijena -->
-              <div class="karticaSlika">
-                <img src="/assets/probnaSlikaKartica.jpg" alt="Slika smještaja" />
 
-                <div class="datum">
-                  <% 
-                    const options = { month: 'short', day: 'numeric' };
-                    const checkInDate = item.check_in ? new Date(item.check_in).toLocaleDateString('en-US', options) : 'no date';
-                    const checkOutDate = item.check_out ? new Date(item.check_out).toLocaleDateString('en-US', options) : 'no date';
-                  %>
-                  <%= checkInDate %>-<%= checkOutDate %>
-                </div>
+        <div id="rezultatiPretrage" style="display: contents;">
+          <% if (data && data.length > 0) { %>
 
-                <div class="slikaDno">
-                  <div class="lokacija">
-                    <span class="lokacijaIkona">📍</span>
-                    <span><%= item.LOKACIJA
-                      ? item.LOKACIJA.ime_lokacije + ', ' + item.LOKACIJA.ime_drzave
-                      : 'Nepoznata lokacija' %>
-                    </span>
-                  </div>
+            <% data.forEach(smjestaj => { %>
+              <%- include('../components/objavaKartica', {
+                smjestaj: smjestaj,
+                spremljeneObjaveIds: spremljeneObjaveIds,
+                mojiZahtjevi: mojiZahtjevi,
+                jeGost: jeGost
+              }) %>
+            <% }) %>
 
-                  <div class="cijena"><%= Number(item.ukupna_cijena / item.ukupni_kapacitet).toFixed(2) %> € <span>/ noć</span></div>
-                </div>
-              </div>
+          <% } else { %>
 
-              <!-- 2. dio: Tagovi -->
-              <div class="karticaTagovi">
-                <% if (item.OBJAVA_TAG && item.OBJAVA_TAG.length > 0) { %>
-                  <% item.OBJAVA_TAG.forEach(t => { %>
-                    <% const nazivTaga = t.TAG ? t.TAG.ime_tag : (t.id_tag ? t.id_tag.ime_tag : t.ime_tag); %>
-                    <% if (nazivTaga) { %>
-                      <span class="tag"><%= nazivTaga.trim() %></span>
-                    <% } %>
-                  <% }) %>
-                <% } %>
-              </div>
+            <p style="grid-column: 1 / -1; text-align: center; font-size: 1.2rem; color: #666;">
+              Trenutno nema objava koje odgovaraju vašim kriterijima pretrage.
+            </p>
 
-              <div class="karticaKapacitet">
-                <div class="kapacitetStavka">
-                  <span class="kapacitetNaslov">Ukupni kapacitet</span>
-                  <span class="kapacitetVrijednost">
-                    <%= item.ukupni_kapacitet %> osoba
-                  </span>
-                </div>
-
-                <div class="kapacitetStavka">
-                  <span class="kapacitetNaslov">Preostala mjesta</span>
-                  <span class="kapacitetVrijednost">
-                    <%= item.preostalih_mjesta %> osoba
-                  </span>
-                </div>
-              </div>
-
-              <!-- 3. dio: Kontakt -->
-              <div class="karticaKontakt">
-                <div class="organizator">
-                  <span class="organizatorNaslov">Organizator</span>
-                  <span class="organizatorIme"><%= item.KORISNIK.ime %> <%= item.KORISNIK.prezime %></span>
-                </div>
-
-                <button class="messageGumb">Message</button>
-              </div>
-            </div>
           <% } %>
-        <% }) %>
+        </div>
+
+        <% if (imaJos) { %>
+          <div
+            id="ucitavanjeOstalih"
+            style="grid-column: 1 / -1; height: 30px; text-align: center;"
+          >
+            Učitavanje...
+          </div>
+        <% } %>
+
       </div>
     <% } %>
 
     <div id="navbar"></div>
 
     <%- include('../components/navbar') %>
+    <script>
+
+      const tijelo = document.querySelector(".tijelo");
+
+      // Promjena slika u galeriji i spremanje objava
+      tijelo.addEventListener("click", async (event) => {
+
+        // 1. GALERIJA SLIKA
+        const strelica = event.target.closest(".galerijaStrelica");
+
+        if (strelica) {
+          const galerija = strelica.closest(".galerija");
+          const slike = galerija.querySelectorAll(".galerijaSlika");
+          const brojac = galerija.querySelector(".galerijaBrojac");
+
+          let trenutnaSlika = 0;
+
+          slike.forEach((slika, index) => {
+            if (slika.classList.contains("aktivna")) {
+              trenutnaSlika = index;
+            }
+          });
+
+          if (strelica.classList.contains("lijevo")) {
+            trenutnaSlika--;
+
+            if (trenutnaSlika < 0) {
+              trenutnaSlika = slike.length - 1;
+            }
+          } else {
+            trenutnaSlika++;
+
+            if (trenutnaSlika >= slike.length) {
+              trenutnaSlika = 0;
+            }
+          }
+
+          slike.forEach(slika => slika.classList.remove("aktivna"));
+          slike[trenutnaSlika].classList.add("aktivna");
+
+          if (brojac) {
+            brojac.textContent = `${trenutnaSlika + 1} / ${slike.length}`;
+          }
+
+          return;
+        }
+
+        // 2. SPREMANJE OBJAVE
+        const gumb = event.target.closest(".spremiGumb");
+
+        if (gumb) {
+          const idObjava = gumb.dataset.id;
+          const spremljeno = gumb.dataset.spremljeno === "true";
+
+          const metoda = spremljeno ? "DELETE" : "POST";
+
+          gumb.disabled = true;
+
+          try {
+            const odgovor = await fetch(`/search/spremi/${idObjava}`, {
+              method: metoda,
+            });
+
+            if (!odgovor.ok) {
+              throw new Error("Spremanje objave nije uspjelo.");
+            }
+
+            if (spremljeno) {
+              gumb.textContent = "+";
+              gumb.dataset.spremljeno = "false";
+              gumb.classList.remove("spremljen");
+              gumb.setAttribute("aria-label", "Spremi objavu");
+            } else {
+              gumb.textContent = "♥";
+              gumb.dataset.spremljeno = "true";
+              gumb.classList.add("spremljen");
+              gumb.setAttribute("aria-label", "Ukloni iz spremljenih");
+            }
+
+          } catch (error) {
+            console.error(error);
+            alert("Došlo je do greške. Pokušajte ponovno.");
+          } finally {
+            gumb.disabled = false;
+          }
+        }
+      });
+
+
+      // 3. SLANJE ZAHTJEVA ZA PRIDRUŽIVANJE
+      // 3. SLANJE ZAHTJEVA ZA PRIDRUŽIVANJE
+
+      async function obradiZahtjev(gumb) {
+        const idObjava = gumb.dataset.id;
+        const status = gumb.dataset.status;
+
+        const povlacenje =
+          status === "na_cekanju" || status === "prihvacen";
+
+        // Potvrda povlačenja zahtjeva
+        if (povlacenje) {
+          const potvrda = confirm(
+            "Jesi li siguran da želiš povući zahtjev?"
+          );
+
+          if (!potvrda) return;
+        }
+
+        gumb.disabled = true;
+
+        try {
+          const odgovor = await fetch(
+            `/search/pridruzi-se/${idObjava}`,
+            {
+              method: povlacenje ? "PATCH" : "POST"
+            }
+          );
+
+          const rezultat = await odgovor.json();
+
+          if (!odgovor.ok) {
+            throw new Error(
+              rezultat.poruka || "Zahtjev nije uspio."
+            );
+          }
+
+          if (povlacenje) {
+            // Zahtjev je povučen
+            gumb.dataset.status = "povucen";
+            gumb.classList.remove("zahtjevPoslan");
+
+            gumb.innerHTML = "POŠALJI ZAHTJEV";
+
+            alert("Zahtjev je uspješno povučen!");
+          } else {
+            // Zahtjev je ponovno poslan
+            gumb.dataset.status = "na_cekanju";
+            gumb.classList.add("zahtjevPoslan");
+
+            gumb.innerHTML = `
+                <span class="tekstNormalno">ZAHTJEV POSLAN</span>
+                <span class="tekstHover">POVUCI ZAHTJEV</span>
+            `;
+
+            alert("Zahtjev za pridruživanje uspješno je poslan!");
+          }
+
+        } catch (error) {
+          console.error("Greška:", error);
+          alert(error.message || "Došlo je do greške. Pokušajte ponovno.");
+        } finally {
+          gumb.disabled = false;
+        }
+      }
+
+      // Event listener mora biti IZVAN funkcije obradiZahtjev
+      tijelo.addEventListener("click", async function (event) {
+        const gumb = event.target.closest(".zahtjevGumb");
+
+        if (!gumb) return;
+
+        await obradiZahtjev(gumb);
+      });
+
+      // 4. INFINITE SCROLL ZA SEARCH
+
+      const spremljeneObjaveIds = <%- JSON.stringify(spremljeneObjaveIds || []) %>;
+      const mojiZahtjevi = <%- JSON.stringify(mojiZahtjevi || []) %>;
+
+      const spremnikObjava = document.getElementById("rezultatiPretrage");
+      const ucitavanjeOstalih = document.getElementById("ucitavanjeOstalih");
+
+      // Broj rezultata koji su već prikazani
+      let offset = <%= data.length %>;
+
+      let ucitavanjeUTijeku = false;
+      let imaJosObjava = <%= imaJos %>;
+
+      // Kriteriji koje je korisnik odabrao u pretrazi
+      const kriterijiPretrage = <%- JSON.stringify(kriterijiPretrage).replace(/</g, '\\u003c') %>;
+
+      if (spremnikObjava && ucitavanjeOstalih) {
+
+        async function ucitajOstaleObjave() {
+
+          if (ucitavanjeUTijeku || !imaJosObjava) {
+            return;
+          }
+
+          ucitavanjeUTijeku = true;
+
+          try {
+            // Pripremamo iste kriterije koji su korišteni u početnoj pretrazi
+            const podaci = new URLSearchParams();
+
+            Object.entries(kriterijiPretrage).forEach(([kljuc, vrijednost]) => {
+              if (Array.isArray(vrijednost)) {
+                vrijednost.forEach(v => podaci.append(kljuc, v));
+              } else if (vrijednost !== undefined && vrijednost !== null) {
+                podaci.append(kljuc, vrijednost);
+              }
+            });
+
+            const formData = new FormData();
+
+            podaci.append("offset", offset);
+
+            // Ostali kriteriji pretrage...
+
+            podaci.append(
+              "spremljeneObjaveIds",
+              JSON.stringify(spremljeneObjaveIds)
+            );
+
+            podaci.append(
+              "mojiZahtjevi",
+              JSON.stringify(mojiZahtjevi)
+            );
+
+            const odgovor = await fetch("/search/ostali-rezultati", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+              },
+              body: podaci
+            });
+
+            if (!odgovor.ok) {
+              throw new Error("Dohvat smještaja nije uspio.");
+            }
+
+            const rezultat = await odgovor.json();
+
+            // Dodajemo nove kartice na postojeće
+            spremnikObjava.insertAdjacentHTML("beforeend", rezultat.html);
+
+            // Ažuriramo offset i provjeru postoje li još rezultati
+            offset = rezultat.sljedeciOffset;
+            imaJosObjava = rezultat.imaJos;
+
+            if (!imaJosObjava) {
+              observer.disconnect();
+              ucitavanjeOstalih.remove();
+            }
+
+          } catch (error) {
+            console.error("Greška kod učitavanja smještaja:", error);
+
+            observer.disconnect();
+
+            ucitavanjeOstalih.textContent =
+              "Došlo je do greške kod učitavanja smještaja.";
+
+          } finally {
+            ucitavanjeUTijeku = false;
+          }
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              ucitajOstaleObjave();
+            }
+          });
+
+        }, {
+          root: null,
+          rootMargin: "300px",
+          threshold: 0
+        });
+
+        observer.observe(ucitavanjeOstalih);
+      }
+
+    </script>
   </body>
 </html>
