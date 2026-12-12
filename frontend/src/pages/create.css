@@ -60,7 +60,8 @@ body {
 
 /* Unosna polja (input) i tekstualno područje (textarea) u stilu polja s profila */
 .formGroup input,
-.formGroup textarea {
+.formGroup textarea,
+#autocomplete-container {
   width: 100%;
   padding: 12px 14px;
   background-color: #f7f8f7;
@@ -75,13 +76,15 @@ body {
 }
 
 .formGroup input::placeholder,
-.formGroup textarea::placeholder {
+.formGroup textarea::placeholder,
+#autocomplete-container::placeholder {
   color: #999999;
 }
 
 /* Efekt kada korisnik klikne na polje za unos */
 .formGroup input:focus,
-.formGroup textarea:focus {
+.formGroup textarea:focus,
+#autocomplete-container:focus {
   background-color: #ffffff;
   border-color: #344e41;
 }
@@ -119,6 +122,13 @@ body {
   content: " *";
   color: #ff385c; /* Možeš staviti crvenu ili neku istaknutu boju */
   font-weight: bold;
+}
+
+#map {
+  width: 100%;
+  height: 300px;
+  min-height: 300px;
+  border-radius: 10px;
 }
 
 /* Mobilna prilagodba (Responzivnost) za manje ekrane */

@@ -49,9 +49,7 @@ async function filter(criteria) {
         *,
         id_lokacije (
           ime_lokacije,
-          ime_drzave,
-          latitude,
-          longitude
+          ime_drzave
         ),
         id_autor (
           ime,
@@ -85,7 +83,7 @@ async function filter(criteria) {
       let radius = criteria.radius ? parseFloat(criteria.radius) : 10;
       let x = parseFloat(criteria.latitude);
       let y = parseFloat(criteria.longitude);
-      let distance = calculateDistance(x, y, item.id_lokacije.latitude, item.id_lokacije.longitude);
+      let distance = calculateDistance(x, y, item.latitude, item.longitude);
       if (distance > radius) {
         item.keep = false;
         return;

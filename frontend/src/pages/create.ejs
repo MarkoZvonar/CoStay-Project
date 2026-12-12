@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/pages/create.css" />
     <link rel="stylesheet" href="/pages/main.css" />
+    <script src="/components/map_create.js"></script>
     <title>Create Post</title>
   </head>
 
@@ -41,6 +42,20 @@
             placeholder="e.g. Split, Croatia"
             required
           />
+        </div>
+
+        <div class="formGroup">
+          <input type="hidden" name="latitude" id="latitude">
+          <input type="hidden" name="longitude" id="longitude">
+
+          <div id="autocomplete-container"></div>
+
+          <div id="map"></div>
+
+          <script
+            async
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyArVnQ6kpduKhsjXhQT2_exD7nY-GWilIY&loading=async&libraries=places&callback=initMap">
+          </script>
         </div>
 
         <!-- Datumi (Dolazak i Odlazak) -->
