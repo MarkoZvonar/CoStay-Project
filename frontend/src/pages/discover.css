@@ -169,7 +169,7 @@ body {
   gap: 50px;
 
   padding: 0 30px;
-  margin-bottom: 70px;
+  margin-bottom: 90px;
 }
 
 .kartica {
@@ -192,6 +192,7 @@ body {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 10px;
+  isolation: isolate;
 }
 
 .karticaSlika > img {
@@ -567,6 +568,677 @@ body {
 }
 
 
+
+
+/* INFO GUMB U ZAGLAVLJU */
+
+.ikone .infoGumb {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #f2f5f1;
+  color: #344e41;
+  border-radius: 12px;
+
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.ikone .infoGumb:hover {
+  background-color: #e3eae3;
+  transform: translateY(-2px);
+}
+
+.infoGumb:focus-visible,
+.infoProzor button:focus-visible {
+  outline: 2px solid #344e41;
+  outline-offset: 3px;
+}
+
+
+/* INFO PROZOR */
+
+.infoProzor {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  width: min(520px, calc(100% - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+
+  padding: 28px;
+  border-radius: 20px;
+  background-color: white;
+  color: #344e41;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.infoProzor::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.infoZaglavlje {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+
+  margin-bottom: 20px;
+}
+
+.infoZaglavlje h2 {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.infoZatvori {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  border-radius: 8px;
+  background-color: #f2f5f1;
+  color: #344e41;
+
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.infoProzor p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #626b64;
+}
+
+.infoStavka {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eee8;
+}
+
+.infoStavka strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.infoPotvrdi {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+
+  border-radius: 10px;
+  background-color: #344e41;
+  color: white;
+
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.infoPotvrdi:hover {
+  background-color: #263b30;
+}
+
+
+/* ========================================= */
+/* TOAST OBAVIJESTI                          */
+/* ========================================= */
+
+.obavijestiSpremnik {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: 380px;
+  max-width: calc(100vw - 32px);
+
+  pointer-events: none;
+}
+
+.toastObavijest {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  padding: 18px;
+  padding-bottom: 20px;
+
+  background-color: white;
+  border: 1px solid var(--toastRub);
+  border-left: 5px solid var(--toastBoja);
+  border-radius: 12px;
+
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12);
+
+  overflow: hidden;
+  pointer-events: auto;
+
+  animation: toastUlazak 0.3s ease-out;
+}
+
+
+/* Zelena obavijest */
+
+.toastObavijest.uspjeh {
+  --toastBoja: #16a34a;
+  --toastRub: #bbf7d0;
+  --toastPozadina: #dcfce7;
+  --toastNaslov: #166534;
+}
+
+
+/* Crvena obavijest */
+
+.toastObavijest.greska {
+  --toastBoja: #dc2626;
+  --toastRub: #fecaca;
+  --toastPozadina: #fee2e2;
+  --toastNaslov: #991b1b;
+}
+
+
+/* Plava obavijest */
+
+.toastObavijest.info {
+  --toastBoja: #2563eb;
+  --toastRub: #bfdbfe;
+  --toastPozadina: #dbeafe;
+  --toastNaslov: #1d4ed8;
+}
+
+
+/* Ikona obavijesti */
+
+.toastIkona {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: var(--toastPozadina);
+  color: var(--toastBoja);
+
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+
+/* Tekst obavijesti */
+
+.toastSadrzaj {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.toastNaslov {
+  color: var(--toastNaslov);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.toastPoruka {
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+
+/* Gumb za zatvaranje */
+
+.toastZatvori {
+  background: transparent;
+  color: #9ca3af;
+
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toastZatvori:hover {
+  color: #374151;
+}
+
+.toastZatvori:focus-visible {
+  outline: 2px solid var(--toastBoja);
+  outline-offset: 3px;
+}
+
+
+/* Traka koja pokazuje vrijeme do nestanka */
+
+.toastNapredak {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+  height: 4px;
+
+  background-color: var(--toastBoja);
+
+  transform-origin: left;
+  animation: toastVrijeme 5s linear forwards;
+}
+
+
+/* Animacije */
+
+@keyframes toastUlazak {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastVrijeme {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toastObavijest.nestaje {
+  animation: toastIzlazak 0.25s ease-in forwards;
+}
+
+@keyframes toastIzlazak {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+
+/* Poslani zahtjev - plava boja */
+
+.zahtjevGumb.zahtjevPoslan {
+  background-color: #2563eb;
+  color: white;
+}
+
+
+/* Povlačenje zahtjeva - crvena boja */
+
+.zahtjevGumb.zahtjevPoslan:not(:disabled):hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+
+/* ========================================= */
+/* PROZOR ZA POTVRDU POVLACENJA ZAHTJEVA     */
+/* ========================================= */
+
+.potvrdaProzor {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  width: min(440px, calc(100% - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+
+  padding: 28px;
+
+  background-color: white;
+  border-radius: 20px;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+
+  color: #263b30;
+}
+
+
+/* Animacija otvaranja */
+
+.potvrdaProzor[open] {
+  animation: potvrdaUlazak 0.2s ease-out;
+}
+
+.potvrdaProzor::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+
+/* Zaglavlje prozora */
+
+.potvrdaZaglavlje {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  margin-bottom: 20px;
+}
+
+
+/* Ikona upozorenja */
+
+.potvrdaIkona {
+  width: 56px;
+  height: 56px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: #fee2e2;
+  color: #dc2626;
+
+  border-radius: 50%;
+}
+
+
+/* Gumb X */
+
+.potvrdaZatvori {
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: transparent;
+  color: #9ca3af;
+
+  font-size: 26px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.potvrdaZatvori:hover {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+
+/* Naslov i tekst */
+
+.potvrdaProzor h2 {
+  margin-bottom: 12px;
+
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.potvrdaProzor p {
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* Dodatna napomena */
+
+.potvrdaNapomena {
+  margin-top: 16px;
+  padding: 14px;
+
+  background-color: #f7f8f7;
+  border: 1px solid #e8eee8;
+  border-radius: 10px;
+
+  color: #6b756d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* Donji gumbi */
+
+.potvrdaGumbi {
+  display: flex;
+  gap: 12px;
+
+  margin-top: 24px;
+}
+
+.potvrdaGumbi button {
+  flex: 1;
+
+  padding: 13px 10px;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+
+/* Odustani */
+
+.potvrdaOdustani {
+  background-color: #f2f5f1;
+  color: #344e41;
+}
+
+.potvrdaOdustani:hover {
+  background-color: #e3eae3;
+}
+
+
+/* Povuci zahtjev */
+
+.potvrdaPrihvati {
+  background-color: #dc2626;
+  color: white;
+}
+
+.potvrdaPrihvati:hover {
+  background-color: #b91c1c;
+}
+
+
+/* Fokus pri koristenju tipkovnice */
+
+.potvrdaProzor button:focus-visible {
+  outline: 2px solid #344e41;
+  outline-offset: 3px;
+}
+
+
+/* Animacija */
+
+@keyframes potvrdaUlazak {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* ========================================= */
+/* STANJA ZAHTJEVA ZA PRIDRUZIVANJE          */
+/* ========================================= */
+
+
+/* Zahtjev na cekanju - plava */
+
+.zahtjevGumb.zahtjevPoslan {
+  background-color: #2563eb;
+  color: white;
+}
+
+
+/* Prihvacen zahtjev - zelena */
+
+.zahtjevGumb.zahtjevPrihvacen {
+  background-color: #16a34a;
+  color: white;
+}
+
+
+/* Odbijen zahtjev - crvena */
+
+.zahtjevGumb.zahtjevOdbijen,
+.zahtjevGumb.zahtjevOdbijen:disabled {
+  background-color: #dc2626;
+  color: white;
+
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+
+/* Povucen zahtjev - siva */
+
+.zahtjevGumb.zahtjevPovucen {
+  background-color: #6b7280;
+  color: white;
+}
+
+
+/* Povlacenje poslanog ili prihvacenog zahtjeva */
+
+.zahtjevGumb.zahtjevPoslan:not(:disabled):hover,
+.zahtjevGumb.zahtjevPrihvacen:not(:disabled):hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+
+/* Ponovno slanje povucenog zahtjeva */
+
+.zahtjevGumb.zahtjevPovucen:not(:disabled):hover {
+  background-color: #344e41;
+  color: white;
+}
+
+
+/* Promjena teksta kod prelaska misem */
+
+.zahtjevPovucen .tekstHover {
+  display: none;
+}
+
+.zahtjevPovucen:not(:disabled):hover .tekstNormalno {
+  display: none;
+}
+
+.zahtjevPovucen:not(:disabled):hover .tekstHover {
+  display: inline;
+}
+
+
+/* Prikaz fokusa kod koristenja tipkovnice */
+
+.zahtjevGumb:focus-visible {
+  outline: 2px solid #344e41;
+  outline-offset: 3px;
+}
+
+
+/* Na uredajima bez hovera prikazi i mogucu radnju */
+
+@media (hover: none) {
+
+  .zahtjevPoslan .tekstHover,
+  .zahtjevPovucen .tekstHover {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: normal;
+  }
+
+  .zahtjevPoslan:hover .tekstNormalno,
+  .zahtjevPovucen:hover .tekstNormalno {
+    display: inline;
+  }
+
+}
+
+
+
+/* Mobilna verzija */
+
+@media (max-width: 600px) {
+  .potvrdaProzor {
+    padding: 22px;
+  }
+
+  .potvrdaProzor h2 {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .potvrdaProzor[open] {
+    animation: none;
+  }
+}
+
+
+
+
+/* Mobilna verzija */
+
+@media (max-width: 600px) {
+  .obavijestiSpremnik {
+    top: 15px;
+    right: 15px;
+    width: calc(100vw - 30px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toastObavijest,
+  .toastObavijest.nestaje {
+    animation: none;
+  }
+
+  .toastNapredak {
+    animation: none;
+  }
+}
+
+
+
 /* 4 kartice */
 @media (min-width: 1650px) {
   .tijelo {
@@ -707,5 +1379,36 @@ body {
 
   .brojacTekst a:last-child {
     font-size: 12px;
+  }
+}
+
+/* INFO GUMB NA MOBITELIMA */
+
+@media (max-width: 600px) {
+  .logo {
+    left: 15px;
+    transform: none;
+    font-size: 26px;
+  }
+
+  .ikone .infoGumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .infoProzor {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .logo {
+    font-size: 23px;
+  }
+
+  .ikone .infoGumb {
+    width: 30px;
+    height: 30px;
   }
 }

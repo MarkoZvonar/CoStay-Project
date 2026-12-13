@@ -43,7 +43,7 @@ router.get("/", async (req, res, next) => {
       `, { count: "exact" })
       .eq("status_objave", "otvorena")
       .order("id_objava", { ascending: false })
-      .range(0, 9);
+      .range(0, 11);
 
     if (error) {
       console.error("Greška kod dohvata objava za guesta:", error);
@@ -92,7 +92,7 @@ router.get("/ostale-objave", async (req, res, next) => {
       Number.parseInt(req.query.offset, 10) || 0
     );
 
-    const limit = 10;
+    const limit = 12;
 
     // 2. Dohvaćamo sljedeću grupu otvorenih objava
     const { data: objave, error } = await supabase

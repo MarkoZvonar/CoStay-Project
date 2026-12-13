@@ -24,6 +24,56 @@ function kreirajSupabase(req) {
   );
 }
 
+// Provjera smije li korisnik poslati zahtjev
+function razlogZabraneZahtjeva(objava, idKorisnik) {
+
+  // 1. Provjera postoji li objava
+  if (!objava) {
+    return "Objava ne postoji ili više nije dostupna.";
+  }
+
+  // 2. Provjera vlastite objave
+  if (String(objava.id_autor) === String(idKorisnik)) {
+    return "Ne možete poslati zahtjev na vlastitu objavu.";
+  }
+
+  // 3. Provjera je li objava popunjena
+  if (objava.status_objave === "popunjena") {
+    return "Objava je popunjena.";
+  }
+
+  // 4. Provjera statusa objave
+  if (objava.status_objave !== "otvorena") {
+    return "Objava više nije otvorena za prijave.";
+  }
+
+  // 5. Provjera slobodnih mjesta
+  if (
+    objava.preostalih_mjesta == null ||
+    !Number.isFinite(Number(objava.preostalih_mjesta)) ||
+    Number(objava.preostalih_mjesta) <= 0
+  ) {
+    return "Objava nema slobodnih mjesta.";
+  }
+
+  // 6. Provjera roka prijave
+  const rokPrijave = new Date(objava.rok_prijave).getTime();
+
+  if (
+    !objava.rok_prijave ||
+    !Number.isFinite(rokPrijave)
+  ) {
+    return "Rok prijave nije dostupan.";
+  }
+
+  if (rokPrijave <= Date.now()) {
+    return "Rok za prijavu na ovu objavu je istekao.";
+  }
+
+  // Sve provjere su prošle
+  return null;
+}
+
 
 // GET /discover
 router.get("/", requireRegistered, async (req, res, next) => {
@@ -66,6 +116,7 @@ router.get("/", requireRegistered, async (req, res, next) => {
     const tagIds = korisnikTagovi.map((t) => t.id_tag);
 
     let objave = [];
+    let ukupnoPreporucenih = 0;
 
     // 4. Dohvat objava koje imaju barem jedan korisnikov tag
     if (tagIds.length > 0) {
@@ -83,7 +134,7 @@ router.get("/", requireRegistered, async (req, res, next) => {
 
       // 5. Dohvat objava i povezanih podataka
       if (objavaIds.length > 0) {
-        const { data: dohvaceneObjave, error: objavaError } =
+        const { data: dohvaceneObjave, error: objavaError, count } =
           await korisnickiSupabase
             .from("OBJAVA")
             .select(`
@@ -124,7 +175,7 @@ router.get("/", requireRegistered, async (req, res, next) => {
       birthday: req.korisnik.datum_rodenja || "",
       spol: req.korisnik.spol || "",
       smjestaji: objave,
-      brojac: objave.length,
+      brojac: ukupnoPreporucenih,
       spremljeneObjaveIds: spremljeneObjaveIds,
       mojiZahtjevi: mojiZahtjevi || [],
       jeGost: false,
@@ -149,7 +200,9 @@ router.get(
 
       // 1. Određivanje početka i veličine stranice
       const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
-      const limit = 10;
+      const limit = 12;
+
+      const preporucene = req.query.vrsta === "preporucene";
 
       // 2. Dohvat tagova trenutnog korisnika
       const { data: korisnikTagovi, error: tagoviError } =
@@ -208,13 +261,36 @@ router.get(
         .range(offset, offset + limit - 1);
 
       // Izbacujemo objave koje su već prikazane u prvom dijelu
-      if (objavaIdsSTagovima.length > 0) {
+
+      if (preporucene) {
+
+        // Učitavamo samo objave koje odgovaraju tagovima
+
+        if (objavaIdsSTagovima.length === 0) {
+          return res.json({
+            html: "",
+            imaJos: false,
+            sljedeciOffset: offset
+          });
+        }
+
+        upit = upit.in(
+          "id_objava",
+          objavaIdsSTagovima
+        );
+
+      } else if (objavaIdsSTagovima.length > 0) {
+
+        // Učitavamo objave koje ne odgovaraju tagovima
+
         upit = upit.not(
           "id_objava",
           "in",
           `(${objavaIdsSTagovima.join(",")})`
         );
+
       }
+
 
       const { data: objave, error: objaveError } = await upit;
 
@@ -347,6 +423,36 @@ router.post(
       const korisnickiSupabase = kreirajSupabase(req);
       const idKorisnik = req.korisnik.id_korisnik;
       const idObjava = req.params.idObjava;
+
+      // Dohvat objave na koju se korisnik želi prijaviti
+      const { data: objava, error: objavaError } =
+        await korisnickiSupabase
+          .from("OBJAVA")
+          .select(`
+            id_objava,
+            id_autor,
+            status_objave,
+            preostalih_mjesta,
+            rok_prijave
+          `)
+          .eq("id_objava", idObjava)
+          .maybeSingle();
+
+      if (objavaError) return next(objavaError);
+
+      // Provjera dopuštenosti zahtjeva
+      const blokada = razlogZabraneZahtjeva(
+        objava,
+        idKorisnik
+      );
+
+      if (blokada) {
+        return res.status(!objava ? 404 : 409).json({
+          uspjeh: false,
+          poruka: blokada,
+          blokada: blokada
+        });
+      }
 
       // Provjera postoji li već zahtjev
       const { data: postojeci, error: provjeraError } =
