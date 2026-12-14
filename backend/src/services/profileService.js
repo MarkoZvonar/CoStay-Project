@@ -245,16 +245,21 @@ export function pripremiPodatke(forma) {
   };
 }
 
-//Ažuriranje podataka korisničkog profila
-export async function azurirajProfil(db, id, podaci, slika) {
+// Ažuriranje podataka korisničkog profila
+export async function azurirajProfil(
+  db,
+  id,
+  podaci,
+  slika,
+  ukloniSliku = false,
+) {
   const promjene = { ...podaci };
+  const putanja = `${id}/profilna`;
 
-  //Ako je korisnik odabrao novu profilnu sliku
+  // Spremanje nove profilne slike
   if (slika) {
-    const putanja = `${id}/profilna`;
     const spremnik = db.storage.from("profilne slike");
 
-    //Spremanje slike u Supabase Storage
     await izvrsi(
       spremnik.upload(putanja, slika.buffer, {
         contentType: slika.mimetype,
@@ -262,17 +267,36 @@ export async function azurirajProfil(db, id, podaci, slika) {
       }),
     );
 
-    //Dohvat javnog URL-a profilne slike
-    promjene.profilna_slika_url =
-      spremnik.getPublicUrl(putanja).data.publicUrl;
+    const url = spremnik.getPublicUrl(putanja).data.publicUrl;
+
+    // Dodavanje vremenske oznake radi osvježavanja slike
+    promjene.profilna_slika_url = `${url}?v=${Date.now()}`;
   }
 
-  //Ažuriranje podataka prijavljenog korisnika u bazi
-  return izvrsi(
+  // Uklanjanje profilne slike
+  else if (ukloniSliku) {
+    promjene.profilna_slika_url = null;
+  }
+
+  // Ažuriranje podataka prijavljenog korisnika
+  const zapis = await izvrsi(
     db.from("KORISNIK")
       .update(promjene)
       .eq("id_korisnik", id)
       .select("id_korisnik")
       .maybeSingle(),
   );
+
+  // Brisanje fotografije iz Storagea nakon uspješnog ažuriranja
+  if (zapis && ukloniSliku && !slika) {
+    try {
+      await izvrsi(
+        db.storage.from("profilne slike").remove([putanja]),
+      );
+    } catch (error) {
+      console.error("Brisanje profilne slike nije uspjelo:", error.message);
+    }
+  }
+
+  return zapis;
 }

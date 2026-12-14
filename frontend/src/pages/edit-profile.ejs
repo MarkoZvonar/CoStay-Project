@@ -6,21 +6,32 @@
     <link rel="stylesheet" href="/pages/profile.css" />
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/edit-profile.css">
+    <script src="/services/edit-profile.js" defer></script>
     <title>Edit profile</title>
   </head>
 
   <body class="editProfilePage">
     <div class="profilGornjiDio">
       <div class="profile">
+        <!-- Prikaz trenutne ili zadane profilne slike -->
         <div class="profilnaSlika">
           <img
-            src="<%= profilnaSlikaUrl || '/assets/probnaSlikaKartica.jpg' %>"
+            id = "pregledProfilne"
+            src="<%= profilnaSlikaUrl || '/assets/defaultProfilePicture.jpg' %>"
             alt="Profilna slika"
           />
         </div>
         <form class="editProfileForm" action="/profile/edit" method="POST" enctype="multipart/form-data">
-            <label for="profilnaSlika">Profilna slika</label>
-            <input id="profilnaSlika" name="profilnaSlika" type="file" accept="image/jpeg,image/png,image/webp"/>
+            <!-- <label for="profilnaSlika">Profilna slika</label> -->
+            <input id="profilnaSlika" name="profilnaSlika" type="file" accept="image/jpeg,image/png,image/webp" hidden/>
+            <input id="ukloniSliku" name="ukloniSliku" type="hidden" value="false">
+            <div class="gumbiProfilneSlike">
+            <button type="button" id="promijeniSliku">Promijeni sliku</button>
+            <button type="button" id="ukloniProfilnuSliku" <%= !profilnaSlikaUrl ? "disabled" : "" %>>
+              Ukloni sliku
+            </button>
+            </div>
+            
             <label for="profilIme">Ime</label>
             <input id="profilIme" name="profilIme" type="text" value="<%= ime %>" required>
             <label for="profilPrezime">Prezime</label>

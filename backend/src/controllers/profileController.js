@@ -110,11 +110,13 @@ export async function spremiProfil(req, res, next) {
     );
   }
 
+  const ukloniSliku = req.body.ukloniSliku === "true";
   const zapis = await servis.azurirajProfil(
     klijent(req),
     req.korisnik.id_korisnik,
     podaci,
     req.file,
+    ukloniSliku,
   );
 
   if (!zapis) {
