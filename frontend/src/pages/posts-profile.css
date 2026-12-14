@@ -254,6 +254,13 @@
   font-family: Arial, sans-serif;
 }
 
+.inboxAkcije {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 a.messageGumb {
   text-decoration: none;
 }

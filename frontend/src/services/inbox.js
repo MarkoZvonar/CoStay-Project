@@ -9,6 +9,10 @@ const slanjeStatus = document.getElementById("slanjeStatus");
 const unos = document.getElementById("sadrzaj");
 const posalji = document.getElementById("posalji");
 let odabrani = null;
+const parametri = new URLSearchParams(window.location.search);
+let objavaZaOtvaranje = parametri.get("objava");
+let razgovorZaOtvaranje = parametri.get("razgovor");
+let otvaranjeRazgovora = false;
 let ucitavanje = false;
 let cekaOsvjezenje = false;
 let salje = false;
@@ -138,6 +142,11 @@ async function osvjezi() {
   ucitavanje = true;
   try {
     const podaci = await api("/inbox/razgovori");
+    if (razgovorZaOtvaranje) {
+      odabrani = podaci.razgovori.find((r) => r.id === razgovorZaOtvaranje) || null;
+      if (!odabrani) throw new Error("Razgovor nije dostupan.");
+      razgovorZaOtvaranje = null;
+    }
     const odabraniRazgovor = podaci.razgovori.find((r) => r.id === odabrani?.id);
     if (odabrani && !odabraniRazgovor) {
       odabrani = null;
@@ -225,8 +234,28 @@ async function pokreniRealtime() {
   }
 }
 
-function osvjeziInbox() {
-  if (document.hidden) return;
+async function osvjeziInbox() {
+  if (document.hidden || otvaranjeRazgovora) return;
+  if (objavaZaOtvaranje) {
+    otvaranjeRazgovora = true;
+    status.textContent = "Otvaranje razgovora…";
+    try {
+      const { id } = await api("/inbox/razgovori", {
+        method: "POST", body: JSON.stringify({ idObjava: objavaZaOtvaranje }),
+      });
+      razgovorZaOtvaranje = id;
+      objavaZaOtvaranje = null;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("objava");
+      url.searchParams.set("razgovor", id);
+      window.history.replaceState(null, "", url);
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    } finally {
+      otvaranjeRazgovora = false;
+    }
+  }
   void pokreniRealtime();
   void osvjezi();
 }

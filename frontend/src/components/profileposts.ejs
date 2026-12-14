@@ -107,9 +107,12 @@
         <% if (oznaka === "0") { %>
           <a href="/edit/<%= smjestaj.id_objava %>" class="messageGumb">Edit</a>
         <% } else if(oznaka === "1") { %>
-          <a href="#" class="messageGumb">Message</a>
+          <a href="/inbox?objava=<%= encodeURIComponent(smjestaj.id_objava) %>" class="messageGumb">Message</a>
         <% } else if(oznaka === "2") { %>
-          <a href="#" class="messageGumb">Pošalji zahtjev</a>
+          <div class="inboxAkcije">
+            <a href="/inbox?objava=<%= encodeURIComponent(smjestaj.id_objava) %>" class="messageGumb">Message</a>
+            <a href="#" class="messageGumb">Pošalji zahtjev</a>
+          </div>
         <% } %>
       </div>
     </div>

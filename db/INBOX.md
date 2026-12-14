@@ -1,6 +1,6 @@
 # Početni inbox
 
-Implementirani su popis postojećih izravnih i grupnih razgovora, pregled zadnjih 100 poruka i slanje tekstualne poruke (do 2000 znakova). Grupa prikazuje sudionike i ime autora uz svaku poruku. Supabase Realtime preko WebSocketa javlja pregledniku kad je dodana nova poruka. Pokretanje razgovora iz objave i automatsko stvaranje grupa još nisu implementirani.
+Implementirani su popis postojećih izravnih i grupnih razgovora, pregled zadnjih 100 poruka i slanje tekstualne poruke (do 2000 znakova). Grupa prikazuje sudionike i ime autora uz svaku poruku. Supabase Realtime preko WebSocketa javlja pregledniku kad je dodana nova poruka. Klik na „Message” na objavi otvara razgovor s autorom. Postojeći izravni razgovor za istu objavu i ista dva korisnika ponovno se koristi. Automatsko stvaranje grupa još nije implementirano.
 
 ## Raspored koda prema timskom tutorijalu
 
@@ -12,10 +12,10 @@ Implementirani su popis postojećih izravnih i grupnih razgovora, pregled zadnji
 
 ## Priprema baze
 
-1. Pregledaj i pokreni `migrations/20261102_inbox_message_time.sql` u Supabase SQL Editoru. Dopuna dodaje vrijeme poruke i indekse. Stvarno vrijeme i redoslijed starih poruka nisu poznati; kod jednakih vremena koristi se UUID kao dosljedan dodatni redoslijed.
-2. Korisnik je potvrdio da je `KORISNIK.id_korisnik = auth.users.id`. Profil ipak mora postojati u KORISNIK. Registracija sprema profil, a inbox provjerava odgovara li prijavljenom računu.
-3. Za početni razgovor pregledaj `inbox-test-conversation.sql`, zamijeni tri oznake stvarnim ID-jevima pa izvrši jednom. Razgovor se povezuje s postojećom objavom jer je `RAZGOVOR.id_objava NOT NULL`. Ako postoje razgovori s oba sudionika, ovaj korak preskoči.
-4. Pregledaj i pokreni `migrations/20261102_inbox_membership_policy.sql` kao postgres kroz SQL Editor. Dopuna ispravlja rekurziju prikazanog SELECT pravila za SUGOVORNIK. Kod ne isključuje RLS i ne koristi service-role ključ.
+1. Tablica `PORUKA` treba imati `vrijeme_slanja timestamptz not null default now()`. Postojeća SELECT pravila za razgovore, sudionike i poruke moraju dopuštati pristup članovima, a INSERT pravilo za poruke mora provjeravati pošiljatelja i članstvo.
+2. Identifikator `KORISNIK.id_korisnik` treba odgovarati `auth.users.id`. Korisnik mora imati potvrđenu adresu e-pošte i dovršen, aktivan profil.
+3. U Supabase SQL Editoru kao postgres pokreni cijelu datoteku [`20261214000000_inbox_start_conversation.sql`](../supabase/migrations/20261214000000_inbox_start_conversation.sql). Funkcija u jednoj transakciji provjerava korisnika, pronalazi autora objave i ponovno koristi ili stvara izravni razgovor s dva članstva. Zaključavanje objave sprečava duplikate pri istodobnim zahtjevima. Postojeći izravni razgovori s točno ta dva člana također se ponovno koriste; grupni razgovori ostaju zasebni.
+4. Poziv funkcije dopušten je samo ulozi `authenticated`. Običnim korisnicima ne treba dodavati izravne INSERT politike na `RAZGOVOR` i `SUGOVORNIK`. Postojeća RLS pravila za čitanje i slanje poruka ostaju na snazi. Bez SQL dopune pokretanje novog razgovora vraća jasnu poruku o potrebnoj pripremi baze.
 5. Pokreni aplikaciju iz backend mape naredbom `npm start`. Ponovno se prijavi kako bi nova sesija sadržavala pristupni token pa otvori `/inbox`.
 6. Prijavi drugog sudionika u zasebnom pregledniku ili privatnom prozoru. Provjeri slanje u oba smjera i pojavu novih poruka bez ručnog osvježavanja. Treći korisnik ne smije vidjeti razgovor niti dohvatiti poruke poznatim ID-jem razgovora.
 
@@ -36,7 +36,7 @@ Pregledana su četiri pravila sa slika:
 - SUGOVORNIK SELECT izravno čita istu tablicu, zbog čega nastaje RLS rekurzija. Pripremljena migracija mijenja samo to pravilo da poziva pomoćnu funkciju iz sheme `costay_private`. Funkcija koristi identitet trenutačnog korisnika, vraća samo boolean i izvodi provjeru s pravima vlasnika postgres. `search_path` je prazan, objekti imaju pune nazive, a izvršavanje je dopušteno samo ulozi authenticated. Tu shemu ne dodavati u Supabase Exposed schemas.
 - KORISNIK SELECT još nije pregledan. Mora omogućiti čitanje vlastitog profila i imena sugovornika. Ako se razgovor prikazuje kao „Korisnik”, provjeriti to pravilo.
 - Administratorska ALL pravila nisu pregledana niti promijenjena. Ako sama uključuju rekurzivne upite, trebaju zaseban pregled.
-- Običnim korisnicima za ovu početnu verziju nisu potrebni INSERT na RAZGOVOR/SUGOVORNIK niti UPDATE/DELETE na PORUKA. Testni razgovor priprema administrator kroz SQL Editor.
+- Stvaranje izravnog razgovora provodi funkcija `otvori_izravan_razgovor`, koja provjerava identitet i profil pozivatelja te autora objave. Izravne INSERT politike na RAZGOVOR/SUGOVORNIK i UPDATE/DELETE politike na PORUKA nisu potrebne za ovu funkcionalnost.
 
 Rješenje s pomoćnom funkcijom u neizloženoj shemi slijedi [Supabase dokumentaciju za RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
@@ -56,3 +56,11 @@ where schemaname = 'public'
 - `/inbox/realtime-session` koristi `requireRegistered` i vraća samo korisnikov trenutačni pristupni token. `refreshSession` po potrebi obnavlja token prije te rute. Token za obnovu ostaje u sesiji, a preglednik drži pristupni token u memoriji dok je veza otvorena.
 - Događaj o novoj poruci poziva postojeći dohvat razgovora i poruka. Isto se dogodi nakon ponovne pretplate, kako bi se dohvatilo što je stiglo tijekom prekida. Gumb „Osvježi” i povratak na karticu također pokreću dohvat.
 - U DevTools → Network → WS možeš provjeriti vezu i INSERT događaj. Testiraj s dva člana razgovora i računom koji mu ne pripada. Dostava događaja u zajedničkoj bazi ovisi o ispravnom RLS-u i publikaciji.
+
+## Pokretanje razgovora s objave
+
+- „Message” na zajedničkoj kartici (Discover i Search, uključujući naknadno učitane kartice) i na profilnim karticama spremljenih objava/zahtjeva vodi na `/inbox?objava=ID_OBJAVE`. Gost se upućuje na prijavu.
+- Skripta Inboxa šalje `POST /inbox/razgovori` s JSON tijelom `{ "idObjava": "UUID" }`. Backend koristi korisnikov token i RPC `otvori_izravan_razgovor`; identitet pošiljatelja i autora ne prihvaća iz tijela zahtjeva.
+- Nakon uspjeha URL postaje `/inbox?razgovor=ID_RAZGOVORA`, taj se razgovor automatski odabire i učitavaju se poruke. Gumb „Osvježi” ponavlja pokušaj ako početno otvaranje nije uspjelo.
+- Za različite objave istog autora razgovori su zasebni jer je razgovor povezan s objavom. Klik na vlastitu objavu, nedostupnu objavu ili objavu neaktivnog autora odbija se.
+- Ručno provjeri: prvi klik stvara jedan razgovor i dva članstva; drugi klik otvara isti ID i zadržava poruke; dva istodobna klika ne stvaraju duplikat; grupni razgovor ne koristi se umjesto izravnog; treći korisnik dobiva vlastiti razgovor s autorom i nema pristup tuđem.

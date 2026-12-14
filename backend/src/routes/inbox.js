@@ -41,6 +41,43 @@ router.get("/realtime-session", requireRegistered, (req, res) => {
   return res.json({ accessToken: req.session.accessToken });
 });
 
+// POST /inbox/razgovori — otvori razgovor s autorom odabrane objave.
+router.post("/razgovori", requireRegistered, async (req, res, next) => {
+  if (!req.is("application/json")) {
+    return res.status(415).json({ error: "Očekuje se JSON zahtjev." });
+  }
+  if (typeof req.body?.idObjava !== "string" || !UUID.test(req.body.idObjava)) {
+    return res.status(400).json({ error: "Nevaljana objava." });
+  }
+
+  try {
+    const korisnickiSupabase = createClient(
+      process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY,
+      {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        global: { headers: { Authorization: `Bearer ${req.session.accessToken}` } },
+      },
+    );
+    const { data: id, error } = await korisnickiSupabase.rpc("otvori_izravan_razgovor", {
+      p_id_objava: req.body.idObjava,
+    });
+    if (error) {
+      if (["P0002", "42501", "22023"].includes(error.code)) {
+        const status = error.code === "P0002" ? 404 : error.code === "42501" ? 403 : 400;
+        return res.status(status).json({ error: error.message });
+      }
+      if (["PGRST202", "42883"].includes(error.code)) {
+        return res.status(503).json({ error: "Pokretanje razgovora još nije omogućeno. Potrebno je primijeniti SQL dopunu za Inbox." });
+      }
+      return next(error);
+    }
+    if (typeof id !== "string" || !UUID.test(id)) throw new Error("Nedostaje ID razgovora.");
+    return res.json({ id });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /inbox/razgovori
 router.get("/razgovori", requireRegistered, async (req, res, next) => {
   try {

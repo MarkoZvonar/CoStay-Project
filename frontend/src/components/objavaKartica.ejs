@@ -122,6 +122,8 @@
       </span>
     </div>
 
+    <a class="messageGumb" href="<%= jeGost ? '/login' : '/inbox?objava=' + encodeURIComponent(smjestaj.id_objava) %>">Message</a>
+
     <% if (jeGost) { %>
 
       <button
