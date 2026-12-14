@@ -204,3 +204,22 @@ document.addEventListener("click", async (event) => {
 
   await obradiZahtjev(gumb);
 });
+
+// Otvaranje dijaloškog prozora s pristiglim zahtjevima
+document.addEventListener("click", (event) => {
+  const gumb = event.target.closest(".pristigliZahtjeviGumb");
+
+  if (!gumb) return;
+
+  // Dohvat identifikatora odabrane objave
+  const idObjava = gumb.dataset.id;
+
+  // Dohvat odgovarajućeg dijaloškog prozora
+  const prozor = document.getElementById(
+    `zahtjeviProzor-${idObjava}`,
+  );
+
+  if (prozor) {
+    prozor.showModal();
+  }
+});

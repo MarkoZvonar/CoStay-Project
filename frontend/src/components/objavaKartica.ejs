@@ -134,13 +134,21 @@
 
     <!-- Vlastite objave -->
      <% if (vlastitaObjava) { %>
-
+      <% 
+        <!-- broj zahtjeva koji cekaju obradu -->
+         const brojZahtjeva = zahtjeviObjave.filter((zahtjev) => 
+          zahtjev.status_zahtjeva === "na_cekanju").length;
+      %>
       <a
         href="/edit/<%= smjestaj.id_objava %>"
         class="messageGumb"
       >
         Uredi
       </a>
+      <button type="button" class="pristigliZahtjeviGumb" data-id="<%= smjestaj.id_objava %>" aria-haspopup="dialog">
+        Zahtjevi
+      <span class="brojZahtjeva"><%= brojZahtjeva %></span>
+      </button>
 
     <% } else { %>
       <!-- Slanje poruke organizatoru -->

@@ -151,3 +151,227 @@
     width: 100%;
   }
 }
+
+/* Dijaloški prozor pristiglih zahtjeva */
+.zahtjeviProzor {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  width: min(600px, calc(100% - 32px));
+  max-height: 80dvh;
+  overflow-y: auto;
+
+  padding: 28px;
+  box-sizing: border-box;
+
+  background-color: white;
+  color: #263b30;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Zatamnjenje pozadine */
+.zahtjeviProzor::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+}
+
+/* Zaglavlje dijaloškog prozora */
+.zahtjeviZaglavlje {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.zahtjeviZaglavlje h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #344e41;
+}
+
+/* Gumb za zatvaranje */
+.zahtjeviZatvori {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: none;
+  border-radius: 8px;
+  background-color: #f2f5f1;
+  color: #344e41;
+
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.zahtjeviZatvori:hover {
+  background-color: #e2e8e3;
+}
+
+/* Lokacija i broj preostalih mjesta */
+.zahtjeviPodaci {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding: 14px 16px;
+  margin-bottom: 12px;
+
+  background-color: #f2f5f1;
+  border-radius: 10px;
+  color: #344e41;
+  font-size: 15px;
+}
+
+/* Popis zahtjeva */
+.listaZahtjeva {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pojedinačni zahtjev */
+.zahtjevStavka {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 18px 0;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.zahtjevStavka:last-child {
+  border-bottom: none;
+}
+
+/* Profilna fotografija podnositelja */
+.zahtjevProfilna {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Ime i datum prijave */
+.zahtjevKorisnik {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zahtjevKorisnik strong {
+  font-size: 17px;
+  color: #263b30;
+}
+
+.zahtjevDatum {
+  font-size: 14px;
+  color: #777;
+}
+
+/* Gumbi za obradu zahtjeva */
+.zahtjevAkcije {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zahtjevAkcije button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Prihvaćanje zahtjeva */
+.prihvatiZahtjev {
+  background-color: #344e41;
+  color: white;
+}
+
+.prihvatiZahtjev:hover:not(:disabled) {
+  background-color: #263b30;
+}
+
+/* Odbijanje zahtjeva */
+.odbijZahtjev {
+  background-color: #fbe9e9;
+  color: #b23a3a;
+}
+
+.odbijZahtjev:hover:not(:disabled) {
+  background-color: #f5d2d2;
+}
+
+/* Onemogućeni gumbi */
+.zahtjevAkcije button:disabled {
+  background-color: #eeeeee;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Statusi obrađenih zahtjeva */
+.statusPrihvacen,
+.statusOdbijen {
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.statusPrihvacen {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.statusOdbijen {
+  background-color: #fbe9e9;
+  color: #b23a3a;
+}
+
+/* Poruka kada nema zahtjeva */
+.nemaZahtjeva {
+  padding: 30px 0;
+  text-align: center;
+  color: #777;
+}
+
+/* Prilagodba mobilnim uređajima */
+@media (max-width: 550px) {
+  .zahtjeviProzor {
+    padding: 20px;
+  }
+
+  .zahtjeviZaglavlje h2 {
+    font-size: 20px;
+  }
+
+  .zahtjevStavka {
+    flex-wrap: wrap;
+  }
+
+  .zahtjevAkcije {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

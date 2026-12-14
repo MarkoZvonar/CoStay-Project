@@ -112,6 +112,31 @@ export async function dohvatiProfil(db, id) {
       .eq("id_autor", id),
   );
 
+  const mojeObjaveIds = mojeObjave.map((objava) => objava.id_objava);
+
+  // Dohvat pristiglih zahtjeva za vlastite objave
+  let pristigliZahtjevi = [];
+
+  if (mojeObjaveIds.length > 0) {
+    pristigliZahtjevi = await izvrsi(
+      db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+        .select(`
+          id_zahtjev,
+          id_objava,
+          id_podnositelja,
+          status_zahtjeva,
+          datum_kreiranja_zahtjeva,
+          podnositelj:id_podnositelja (
+            ime,
+            prezime,
+            profilna_slika_url
+          )
+        `)
+        .in("id_objava", mojeObjaveIds)
+        .neq("status_zahtjeva", "povucen"),
+    );
+  }
+
   // Dohvat korisnikovih zahtjeva i njihovih statusa
   const zahtjeviKorisnika = await izvrsi(
     db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
@@ -152,6 +177,7 @@ export async function dohvatiProfil(db, id) {
   zahtjeviKorisnika,
   spremljeneObjave,
   spremljeneObjaveIds,
+  pristigliZahtjevi,
   ...statistika(ocjene),
   };
 }

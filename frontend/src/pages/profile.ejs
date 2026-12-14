@@ -197,24 +197,109 @@
       <div id="mojeObjave" class="postovi">
         <% if (mojeObjave.length === 0) { %>
 
-          <p class="postoviPoruka">
-            Još niste izradili nijednu objavu.
-          </p>
+          <p class="postoviPoruka">Još niste izradili nijednu objavu.</p>
 
         <% } else { %>
-
           <% mojeObjave.forEach((smjestaj) => { %>
+            <% 
+              const zahtjeviObjave = pristigliZahtjevi.filter((zahtjev) =>
+                zahtjev.id_objava === smjestaj.id_objava);
+            %>
 
             <%- include('../components/objavaKartica', {
               smjestaj,
               kontekst: "mojeObjave",
               spremljeneObjaveIds,
               mojiZahtjevi: zahtjeviKorisnika,
+              zahtjeviObjave,
               jeGost: false
             }) %>
 
-          <% }); %>
+            <!-- Dijaloški okvir za pristigle zahtjeve -->
+            <dialog class="zahtjeviProzor" id="zahtjeviProzor-<%= smjestaj.id_objava %>" aria-labelledby="zahtjeviNaslov-<%= smjestaj.id_objava %>">
+              <div class="zahtjeviZaglavlje">
+                <h2 id="zahtjeviNaslov-<%= smjestaj.id_objava %>">Zahtjevi za pridruživanje</h2>
+                <form method="dialog">
+                  <button type="submit" class="zahtjeviZatvori" aria-label="Zatvori">
+                    &times;
+                  </button>
+                </form>
+              </div>
 
+              <!-- Podaci o objavi -->
+              <div class="zahtjeviPodaci">
+                <strong>
+                  <%= smjestaj.id_lokacije?.ime_lokacije %>,
+                  <%= smjestaj.id_lokacije?.ime_drzave %>
+                </strong>
+                <span>
+                  Preostala mjesta:
+                  <span class="brojPreostalihMjesta"><%= smjestaj.preostalih_mjesta %></span>
+                </span>
+              </div>
+
+              <!-- Popis pristiglih zahtjeva -->
+              <div class="listaZahtjeva">
+                <% if (zahtjeviObjave.length === 0) { %>
+                  <p class="nemaZahtjeva">
+                    Nema pristiglih zahtjeva za ovu objavu.
+                  </p>
+                <% } else { %>
+                  <% zahtjeviObjave.forEach((zahtjev) => { %>
+                    <div class="zahtjevStavka" data-id="<%= zahtjev.id_zahtjev %>">
+                      <!-- Profilna fotografija podnositelja -->
+                      <img
+                        class="zahtjevProfilna"
+                        src="<%= zahtjev.podnositelj?.profilna_slika_url
+                          || '/assets/defaultProfilePicture.jpg' %>"
+                        alt="Profilna slika"
+                      />
+
+                      <!-- Podaci o podnositelju zahtjeva -->
+                      <div class="zahtjevKorisnik">
+                        <strong>
+                          <%= zahtjev.podnositelj
+                            ? zahtjev.podnositelj.ime + " " +
+                              zahtjev.podnositelj.prezime
+                            : "Nepoznat korisnik" %>
+                        </strong>
+
+                        <span class="zahtjevDatum"><%= new Date(zahtjev.datum_kreiranja_zahtjeva).toLocaleDateString("hr-HR") %></span>
+                      </div>
+
+                      <!-- Status i obrada zahtjeva -->
+                      <div class="zahtjevAkcije">
+
+                        <% if (zahtjev.status_zahtjeva === "na_cekanju") { %>
+
+                          <button
+                            type="button"
+                            class="prihvatiZahtjev"
+                            data-id="<%= zahtjev.id_zahtjev %>"
+                            <%= smjestaj.preostalih_mjesta <= 0
+                              ? "disabled" : "" %>
+                          >
+                            Prihvati
+                          </button>
+
+                          <button type="button" class="odbijZahtjev" data-id="<%= zahtjev.id_zahtjev %>">
+                            Odbij
+                          </button>
+
+                        <% } else if (zahtjev.status_zahtjeva === "prihvacen") { %>
+
+                          <span class="statusPrihvacen">Prihvaćen</span>
+
+                        <% } else if (zahtjev.status_zahtjeva === "odbijen") { %>
+                          <span class="statusOdbijen">Odbijen</span>
+                        <% } %>
+                      </div>
+                    </div>
+                  <% }); %>
+                <% } %>
+              </div>
+            </dialog>
+          <% }); %>
         <% } %>
       </div>
 
@@ -222,14 +307,10 @@
       <div id="mojiZahtjevi" class="postovi" hidden>
         <% if (mojiZahtjevi.length === 0) { %>
 
-          <p class="postoviPoruka">
-            Još niste poslali nijedan zahtjev za pridruživanje.
-          </p>
+          <p class="postoviPoruka">Još niste poslali nijedan zahtjev za pridruživanje.</p>
 
         <% } else { %>
-
           <% mojiZahtjevi.forEach((smjestaj) => { %>
-
             <%- include('../components/objavaKartica', {
               smjestaj,
               kontekst: "mojiZahtjevi",
@@ -237,24 +318,16 @@
               mojiZahtjevi: zahtjeviKorisnika,
               jeGost: false
             }) %>
-
           <% }); %>
-
         <% } %>
       </div>
 
       <!-- Spremljene objave -->
       <div id="spremljeneObjave" class="postovi" hidden>
         <% if (spremljeneObjave.length === 0) { %>
-
-          <p class="postoviPoruka">
-            Još niste spremili nijednu objavu.
-          </p>
-
+          <p class="postoviPoruka">Još niste spremili nijednu objavu.</p>
         <% } else { %>
-
           <% spremljeneObjave.forEach((smjestaj) => { %>
-
             <%- include('../components/objavaKartica', {
               smjestaj,
               kontekst: "spremljeneObjave",
@@ -262,62 +335,32 @@
               mojiZahtjevi: zahtjeviKorisnika,
               jeGost: false
             }) %>
-
           <% }); %>
-
         <% } %>
       </div>
     </div>
 
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
-    <dialog
-      id="potvrdaProzor"
-      class="potvrdaProzor"
-      aria-labelledby="potvrdaNaslov"
-      aria-describedby="potvrdaOpis"
-    >
+    <dialog id="potvrdaProzor" class="potvrdaProzor" aria-labelledby="potvrdaNaslov" aria-describedby="potvrdaOpis">
       <div class="potvrdaZaglavlje">
         <h2 id="potvrdaNaslov">Povući zahtjev?</h2>
-
-        <button
-          type="button"
-          id="potvrdaZatvori"
-          class="potvrdaZatvori"
-          aria-label="Zatvori"
-        >
-        &times;
+        <button type="button" id="potvrdaZatvori" class="potvrdaZatvori" aria-label="Zatvori">
+          &times;
         </button>
       </div>
 
-      <p id="potvrdaOpis">
-        Jeste li sigurni da želite povući zahtjev za pridruživanje?
-      </p>
-
+      <p id="potvrdaOpis">Jeste li sigurni da želite povući zahtjev za pridruživanje?</p>
       <p class="potvrdaNapomena">
         Zahtjev možete ponovno poslati ako je objava još uvijek otvorena
         i ima slobodnih mjesta.
       </p>
 
       <form method="dialog" class="potvrdaGumbi">
-        <button
-          type="submit"
-          class="potvrdaOdustani"
-          value="odustani"
-        >
-          Odustani
-        </button>
-
-        <button
-          type="submit"
-          class="potvrdaPrihvati"
-          value="potvrdi"
-        >
-          Povuci zahtjev
-        </button>
+        <button type="submit" class="potvrdaOdustani" value="odustani">Odustani</button>
+        <button type="submit" class="potvrdaPrihvati" value="potvrdi">Povuci zahtjev</button>
       </form>
     </dialog>
     <div id="navbar"></div>
     <%- include('../components/navbar') %>
-
   </body>
 </html>

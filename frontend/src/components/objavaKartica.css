@@ -435,3 +435,48 @@
     display: inline;
   }
 }
+
+/* Gumb za pregled pristiglih zahtjeva */
+.pristigliZahtjeviGumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+
+  background-color: #e2e8e3;
+  color: #344e41;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pristigliZahtjeviGumb:hover {
+  background-color: #cedbd1;
+}
+
+/* Broj zahtjeva koji čekaju obradu */
+.brojZahtjeva {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+
+  background-color: #344e41;
+  color: white;
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: bold;
+}
