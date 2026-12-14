@@ -1,0 +1,134 @@
+import * as servis from "../services/profileService.js";
+
+//Kreiranje Supabase klijenta za prijavljenog korisnika
+function klijent(req) {
+  return servis.kreirajSupabase(req.session.accessToken);
+}
+
+//Prikaz korisničkog profila
+export async function prikaziProfil(req, res) {
+  if (!req.session.accessToken) {
+    return res
+      .status(401)
+      .send('Please log in again. <a href="/logout">Log out</a>');
+  }
+
+  const profil = await servis.dohvatiProfil(
+    klijent(req),
+    req.korisnik.id_korisnik,
+  );
+
+  if (!profil) {
+    return res.status(404).send("Profile not found.");
+  }
+
+  return res.render("profile", profil);
+}
+
+//Prikaz svih recenzija koje je korisnik primio
+export async function prikaziRecenzije(req, res) {
+  const podaci = await servis.dohvatiRecenzije(
+    klijent(req),
+    req.korisnik.id_korisnik,
+  );
+
+  return res.render("reviews", podaci);
+}
+
+//Dohvat svih dostupnih tagova u JSON obliku
+export async function popisTagova(req, res) {
+  try {
+    const tagovi = await servis.dohvatiTagove(klijent(req));
+
+    return res.json({ tagovi });
+  } catch (error) {
+    console.error("Dohvat tagova nije uspio:", error.message);
+
+    return res.status(500).json({
+      error: "Failed to load available tags.",
+    });
+  }
+}
+
+//Dodavanje taga na profil
+export async function dodajTag(req, res) {
+  const tagId = req.body?.id_tag;
+
+  if (typeof tagId !== "string" || !tagId.trim()) {
+    return res.status(400).json({
+      error: "Choose from available tags.",
+    });
+  }
+
+  const tag = await servis.dodajTag(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    tagId,
+  );
+
+  if (!tag) {
+    return res.status(404).json({
+      error: "The selected tag is not available.",
+    });
+  }
+
+  return res.status(201).json({ tag });
+}
+
+//Brisanje taga s profila
+export async function obrisiTag(req, res) {
+  await servis.obrisiTag(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    req.params.id,
+  );
+
+  return res.status(204).end();
+}
+
+//Prikaz stranice za uređivanje profila
+export async function prikaziUredivanje(req, res) {
+  const profil = await servis.osnovniPodaci(
+    klijent(req),
+    req.korisnik.id_korisnik,
+  );
+
+  if (!profil) {
+    return res.status(404).send("Profile not found.");
+  }
+
+  return res.render("edit-profile", profil);
+}
+
+//Spremanje izmjena korisničkog profila
+export async function spremiProfil(req, res, next) {
+  const podaci = servis.pripremiPodatke(req.body ?? {});
+
+  if (!podaci) {
+    return res.status(400).send(
+      "First name, last name and location are required.",
+    );
+  }
+
+  const ukloniSliku = req.body.ukloniSliku === "true";
+  const zapis = await servis.azurirajProfil(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    podaci,
+    req.file,
+    ukloniSliku,
+  );
+
+  if (!zapis) {
+    return res.status(403).send("Your profile could not be updated.");
+  }
+
+  //Ažuriranje podataka koje druge stranice čitaju iz sesije
+  Object.assign(req.session, podaci);
+
+  req.session.save((error) => {
+    if (error) return next(error);
+
+    return res.redirect(303, "/profile");
+  });
+}

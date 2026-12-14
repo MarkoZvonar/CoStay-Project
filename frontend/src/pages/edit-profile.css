@@ -11,14 +11,63 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
+  max-width: 420px;
 }
 
+/* Gumbi za upravljanje profilnom slikom */
+.gumbiProfilneSlike {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.gumbiProfilneSlike button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Gumb za promjenu profilne slike */
+#promijeniSliku {
+  background-color: #e2e8e3;
+  color: #344e41;
+}
+
+#promijeniSliku:hover {
+  background-color: #cedbd1;
+}
+/* Gumb za uklanjanje profilne slike */
+#ukloniProfilnuSliku {
+  background-color: #f2f2f2;
+  color: #555;
+}
+
+#ukloniProfilnuSliku:hover:not(:disabled) {
+  background-color: #fbe9e9;
+  color: #b23a3a;
+}
+
+#ukloniProfilnuSliku:disabled {
+  background-color: #f7f7f7;
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+/* Polja za uređivanje profila */
 .editProfileForm label {
   margin-top: 12px;
   font-weight: bold;
 }
 
-.editProfileForm input,
+.editProfileForm input:not([type="file"]):not([type="hidden"]),
 .editProfileForm textarea {
   box-sizing: border-box;
   width: 100%;
@@ -37,23 +86,13 @@
   resize: vertical;
 }
 
-.editProfileForm input[type="file"]::file-selector-button {
-  margin-right: 10px;
-  padding: 10px 14px;
-
-  background-color: #e2e8e3;
-  border: none;
-  border-radius: 8px;
-
-  color: #263b30;
-  cursor: pointer;
+/* Gumb za spremanje promjena */
+.editProfileForm .addGumb {
+  align-self: center;
+  margin-top: 20px;
 }
 
-.editProfileForm button {
-    align-self:center;
-    margin-top: 20px;
-}
-
+/* Odustajanje od uređivanja */
 .editProfileForm a {
   align-self: center;
   margin-top: 5px;

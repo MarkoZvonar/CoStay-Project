@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="/pages/profile.css" />
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/posts-profile.css" />
-    <script src="/pages/profile.js" defer></script>
+    <script src="/services/profile.js" defer></script>
     <script src="/components/info.js"></script>
     <title>Profile</title>
   </head>
@@ -47,7 +47,7 @@
       aria-labelledby="infoNaslov">
 
       <div class="infoZaglavlje">
-        <h2 id="infoNaslov">Kako funkcionira Discover?</h2>
+        <h2 id="infoNaslov">Kako funkcionira Profile?</h2>
 
         <button type="button" class="infoZatvori"
           id="infoZatvori" aria-label="Zatvori informacije">
@@ -56,61 +56,56 @@
       </div>
 
       <p>
-        Na Discover stranici možete pronaći zajedničke smještaje
-        i pridružiti se putovanjima drugih korisnika.
+        Na Profile stranici možete uređivati svoje osobne podatke, upravljati objavama
+        i zahtjevima za pridruživanje te pregledavati spremljene objave i primljene recenzije.
       </p>
 
       <div class="infoStavka">
-        <strong>Personalizirane preporuke</strong>
+        <strong>Uređivanje profila</strong>
         <p>
-          Najprije se prikazuju objave koje odgovaraju barem
-          jednom od vaših odabranih tagova na profilu.
-          Nakon njih prikazuju se ostale dostupne objave.
+          Odabirom opcije Edit Profile možete promijeniti ime, prezime, 
+          mjesto stanovanja, opis i profilnu fotografiju.
         </p>
       </div>
 
       <div class="infoStavka">
-        <strong>Spremanje objava</strong>
+        <strong>Interesi i tagovi</strong>
         <p>
-          Pritiskom na znak + možete spremiti objavu za kasnije.
-          Ponovnim pritiskom na srce uklanjate je iz spremljenih.
+          Dodavanjem tagova na profil određujete svoje interese. Na temelju odabranih
+          tagova prikazuju vam se personalizirane preporuke na stranici Discover.
+          Tagove možete dodavati i uklanjati u bilo kojem trenutku.
         </p>
       </div>
 
       <div class="infoStavka">
-        <strong>Zahtjevi za pridruživanje</strong>
+        <strong>Moje objave (My posts)</strong>
         <p>
-          Organizator odlučuje hoće li prihvatiti vaš zahtjev.
-          Poslani zahtjev možete naknadno povući.
-          Nije moguće poslati zahtjev na vlastitu, zatvorenu,
-          popunjenu ili isteklu objavu.
+          Pregled vlastitih objava omogućuje njihovo uređivanje i brisanje, praćenje broja
+          slobodnih mjesta te prihvaćanje ili odbijanje zahtjeva za pridruživanje.
         </p>
       </div>
 
       <div class="infoStavka">
-        <strong>Zašto ne vidim određene objave?</strong>
+        <strong>Moji zahtjevi (My requests)</strong>
         <p>
-          Vlastite i objave koje nisu otvorene ne prikazuju se
-          na Discover stranici prijavljenog korisnika.
-          Ako nema personaliziranih preporuka, pregledajte
-          ostale objave.
+          Pratite status zahtjeva za pridruživanje koje ste poslali drugim korisnicima.
+          Zahtjeve koji još nisu obrađeni možete povući.
         </p>
       </div>
 
       <div class="infoStavka">
-        <strong>Pregledavanje kao gost</strong>
+        <strong>Spremljene objave (Saved posts)</strong>
         <p>
-          Gosti mogu pregledavati smještaje, ali se moraju
-          prijaviti ili registrirati za spremanje objava
-          i slanje zahtjeva.
+          Sve objave koje ste spremili za kasnije dostupne su na jednom mjestu.
+          Spremljene objave možete u bilo kojem trenutku ukloniti s popisa.
         </p>
       </div>
 
       <div class="infoStavka">
-        <strong>Učitavanje novih objava</strong>
+        <strong>Ocjene i recenzije</strong>
         <p>
-          Dodatne objave automatski se učitavaju pomicanjem
-          prema dnu stranice.
+          Uz prosječnu ocjenu i ukupan broj primljenih recenzija dostupan je i
+          detaljan pregled pojedinačnih ocjena i komentara drugih korisnika.
         </p>
       </div>
 
@@ -123,7 +118,7 @@
       <div class="profile">
         <div class="profilnaSlika">
           <img
-            src="<%= profilnaSlikaUrl || '/assets/probnaSlikaKartica.jpg' %>"
+            src="<%= profilnaSlikaUrl || '/assets/defaultProfilePicture.jpg' %>"
             alt="Profilna slika"
           />
         </div>
@@ -199,21 +194,21 @@
       <div id="mojeObjave" class="postovi">
         <%- include('../components/profileposts', {
           objave: mojeObjave,
-          spremljene: false,
+          oznaka: "0",
           praznaPoruka: "You haven't posted anything yet."
         }) %>
       </div>
       <div id="mojiZahtjevi" class="postovi" hidden>
         <%- include('../components/profileposts', {
           objave: mojiZahtjevi,
-          spremljene: true,
+          oznaka: "1",
           praznaPoruka: "You haven't made any requests yet."
         }) %>
       </div>
       <div id="spremljeneObjave" class="postovi" hidden>
         <%- include('../components/profileposts', {
           objave: spremljeneObjave,
-          spremljene: true,
+          oznaka: "2",
           praznaPoruka: "You haven't saved any posts yet."
         }) %>
       </div>

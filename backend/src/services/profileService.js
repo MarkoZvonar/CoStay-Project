@@ -1,0 +1,302 @@
+import { createClient } from "@supabase/supabase-js";
+
+//Kreiranje Supabase klijenta s pristupnim tokenom korisnika
+export function kreirajSupabase(accessToken) {
+  return createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+      global: {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      },
+    },
+  );
+}
+
+//Izvršavanje upita prema bazi i obrada pogrešaka
+async function izvrsi(upit) {
+  const { data, error } = await upit;
+  if (error) throw error;
+  return data;
+}
+
+// Izračun prosječne ocjene i broja recenzija
+export function statistika(recenzije) {
+  const brojRecenzija = recenzije.length;
+  const zbroj = recenzije.reduce(
+    (suma, recenzija) => suma + Number(recenzija.ocjena),
+    0,
+  );
+
+  return {
+    brojRecenzija,
+    prosjecnaOcjena: brojRecenzija
+      ? (zbroj / brojRecenzija).toFixed(2)
+      : "0.00",
+  };
+}
+
+//Dohvat osnovnih podataka o korisniku
+export async function osnovniPodaci(db, id) {
+  const korisnik = await izvrsi(
+    db.from("KORISNIK")
+      .select("ime,prezime,mjesto_stanovanja,profilna_slika_url,opis")
+      .eq("id_korisnik", id)
+      .maybeSingle(),
+  );
+
+  if (!korisnik) return null;
+
+  return {
+    ime: korisnik.ime || "",
+    prezime: korisnik.prezime || "",
+    mjestoStanovanja: korisnik.mjesto_stanovanja || "",
+    profilnaSlikaUrl: korisnik.profilna_slika_url || "",
+    opis: korisnik.opis || "",
+  };
+}
+
+//Podaci potrebni za prikaz kartica objava
+const poljaObjave = `
+  *,
+  id_lokacije (ime_lokacije, ime_drzave),
+  id_autor (ime, prezime),
+  OBJAVA_SLIKA (id_slika, url_slika),
+  OBJAVA_TAG (TAG (ime_tag))
+`;
+
+//Dohvat objava povezanih s korisnikom preko druge tablice
+async function povezaneObjave(db, tablica, stupac, id) {
+  const zapisi = await izvrsi(
+    db.from(tablica)
+      .select("id_objava")
+      .eq(stupac, id),
+  );
+
+  if (!zapisi?.length) return [];
+
+  const ids = zapisi.map((zapis) => zapis.id_objava);
+
+  const objave = await izvrsi(
+    db.from("OBJAVA")
+      .select(poljaObjave)
+      .in("id_objava", ids),
+  );
+
+  return objave ?? [];
+}
+
+//Dohvat svih podataka potrebnih za prikaz profila
+export async function dohvatiProfil(db, id) {
+  //Osnovni podaci korisnika
+  const korisnik = await osnovniPodaci(db, id);
+
+  if (!korisnik) return null;
+
+  //Dohvat korisnikovih tagova
+  const zapisi = await izvrsi(
+    db.from("KORISNIK_TAGOVI")
+      .select("id_tag, TAG!inner(ime_tag)")
+      .eq("id_korisnik", id),
+  );
+
+  //Pretvaranje rezultata u oblik prikladan za prikaz
+  const tagovi = zapisi.map((zapis) => ({
+    id_tag: zapis.id_tag,
+    ime_tag: zapis.TAG.ime_tag,
+  }));
+
+  //Dohvat vlastitih objava
+  const mojeObjave = await izvrsi(
+    db.from("OBJAVA")
+      .select(poljaObjave)
+      .eq("id_autor", id),
+  );
+
+  //Dohvat objava na koje se korisnik prijavio
+  const mojiZahtjevi = await povezaneObjave(
+    db,
+    "ZAHTJEV_ZA_PRIDRUZIVANJE",
+    "id_podnositelja",
+    id,
+  );
+
+  //Dohvat spremljenih objava
+  const spremljeneObjave = await povezaneObjave(
+    db,
+    "SPREMLJENA_OBJAVA",
+    "id_korisnik",
+    id,
+  );
+
+  //Dohvat ocjena koje je korisnik primio
+  const ocjene = await izvrsi(
+    db.from("RECENZIJA")
+      .select("ocjena")
+      .eq("id_primatelj", id),
+  );
+
+  //Vraćanje svih podataka potrebnih za prikaz profila
+  return {
+    ...korisnik,
+    tagovi,
+    mojeObjave: mojeObjave ?? [],
+    mojiZahtjevi,
+    spremljeneObjave,
+    ...statistika(ocjene),
+  };
+}
+
+//Dohvat svih recenzija koje je korisnik primio
+export async function dohvatiRecenzije(db, id) {
+  const recenzije = await izvrsi(
+    db.from("RECENZIJA")
+      .select(`
+        id_recenzija,
+        ocjena,
+        komentar,
+        datum_objave_recenzije,
+        id_autor (
+          ime,
+          prezime,
+          profilna_slika_url
+        )
+      `)
+      .eq("id_primatelj", id)
+      .order("datum_objave_recenzije", { ascending: false }),
+  );
+
+  return {
+    recenzije,
+    ...statistika(recenzije),
+  };
+}
+
+//Dohvat svih dostupnih tagova
+export function dohvatiTagove(db) {
+  return izvrsi(
+    db.from("TAG")
+      .select("id_tag, ime_tag"),
+  );
+}
+
+//Dodavanje taga na profil korisnika
+export async function dodajTag(db, id, tagId) {
+  // Provjera postoji li odabrani tag u bazi
+  const tag = await izvrsi(
+    db.from("TAG")
+      .select("id_tag, ime_tag")
+      .eq("id_tag", tagId)
+      .maybeSingle(),
+  );
+
+  if (!tag) return null;
+
+  //Povezivanje taga s prijavljenim korisnikom
+  await izvrsi(
+    db.from("KORISNIK_TAGOVI")
+      .insert({
+        id_korisnik: id,
+        id_tag: tag.id_tag,
+      }),
+  );
+
+  return tag;
+}
+
+//Brisanje taga s profila prijavljenog korisnika
+export function obrisiTag(db, id, tagId) {
+  return izvrsi(
+    db.from("KORISNIK_TAGOVI")
+      .delete()
+      .eq("id_korisnik", id)
+      .eq("id_tag", tagId),
+  );
+}
+
+//Uklanjanje nepotrebnih razmaka iz unesenog teksta
+function tekst(vrijednost) {
+  return typeof vrijednost === "string" ? vrijednost.trim() : "";
+}
+
+//Priprema i provjera podataka iz obrasca za uređivanje profila
+export function pripremiPodatke(forma) {
+  const ime = tekst(forma.profilIme);
+  const prezime = tekst(forma.profilPrezime);
+  const mjesto_stanovanja = tekst(forma.profilLokacija);
+  const opis = tekst(forma.profilOpis);
+
+  if (!ime || !prezime || !mjesto_stanovanja) {
+    return null;
+  }
+
+  return {
+    ime,
+    prezime,
+    mjesto_stanovanja,
+    opis,
+  };
+}
+
+// Ažuriranje podataka korisničkog profila
+export async function azurirajProfil(
+  db,
+  id,
+  podaci,
+  slika,
+  ukloniSliku = false,
+) {
+  const promjene = { ...podaci };
+  const putanja = `${id}/profilna`;
+
+  // Spremanje nove profilne slike
+  if (slika) {
+    const spremnik = db.storage.from("profilne slike");
+
+    await izvrsi(
+      spremnik.upload(putanja, slika.buffer, {
+        contentType: slika.mimetype,
+        upsert: true,
+      }),
+    );
+
+    const url = spremnik.getPublicUrl(putanja).data.publicUrl;
+
+    // Dodavanje vremenske oznake radi osvježavanja slike
+    promjene.profilna_slika_url = `${url}?v=${Date.now()}`;
+  }
+
+  // Uklanjanje profilne slike
+  else if (ukloniSliku) {
+    promjene.profilna_slika_url = null;
+  }
+
+  // Ažuriranje podataka prijavljenog korisnika
+  const zapis = await izvrsi(
+    db.from("KORISNIK")
+      .update(promjene)
+      .eq("id_korisnik", id)
+      .select("id_korisnik")
+      .maybeSingle(),
+  );
+
+  // Brisanje fotografije iz Storagea nakon uspješnog ažuriranja
+  if (zapis && ukloniSliku && !slika) {
+    try {
+      await izvrsi(
+        db.storage.from("profilne slike").remove([putanja]),
+      );
+    } catch (error) {
+      console.error("Brisanje profilne slike nije uspjelo:", error.message);
+    }
+  }
+
+  return zapis;
+}
