@@ -131,6 +131,185 @@ body {
   border-radius: 10px;
 }
 
+/*NASLOV I LOGO*/
+.naslov {
+  min-height: 82px;
+  margin: 16px 24px 0;
+  padding: 0 30px;
+  width: 97%;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: white;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(38, 59, 48, 0.05);
+}
+
+.logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: #344e41;
+  text-decoration: none;
+}
+
+.ikone {
+  position: absolute;
+  right: 24px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ikone a {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #f2f5f1;
+  border-radius: 12px;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.ikone a:hover {
+  background-color: #e3eae3;
+  transform: translateY(-2px);
+}
+
+.ikone img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+/* INFO GUMB U ZAGLAVLJU */
+
+.ikone .infoGumb {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #f2f5f1;
+  color: #344e41;
+  border-radius: 12px;
+
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.ikone .infoGumb:hover {
+  background-color: #e3eae3;
+  transform: translateY(-2px);
+}
+
+.infoGumb:focus-visible,
+.infoProzor button:focus-visible {
+  outline: 2px solid #344e41;
+  outline-offset: 3px;
+}
+
+
+/* INFO PROZOR */
+
+.infoProzor {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+
+  width: min(520px, calc(100% - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+
+  padding: 28px;
+  border-radius: 20px;
+  background-color: white;
+  color: #344e41;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.infoProzor::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.infoZaglavlje {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+
+  margin-bottom: 20px;
+}
+
+.infoZaglavlje h2 {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.infoZatvori {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  border-radius: 8px;
+  background-color: #f2f5f1;
+  color: #344e41;
+
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.infoProzor p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #626b64;
+}
+
+.infoStavka {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eee8;
+}
+
+.infoStavka strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.infoPotvrdi {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+
+  border-radius: 10px;
+  background-color: #344e41;
+  color: white;
+
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.infoPotvrdi:hover {
+  background-color: #263b30;
+}
+
 /* Mobilna prilagodba (Responzivnost) za manje ekrane */
 @media (max-width: 600px) {
   .createTijelo {
