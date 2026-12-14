@@ -72,17 +72,9 @@ const poljaObjave = `
   OBJAVA_TAG (TAG (ime_tag))
 `;
 
-//Dohvat objava povezanih s korisnikom preko druge tablice
-async function povezaneObjave(db, tablica, stupac, id) {
-  const zapisi = await izvrsi(
-    db.from(tablica)
-      .select("id_objava")
-      .eq(stupac, id),
-  );
-
-  if (!zapisi?.length) return [];
-
-  const ids = zapisi.map((zapis) => zapis.id_objava);
+// Dohvat podataka o objavama prema njihovim identifikatorima
+async function dohvatiObjavePoId(db, ids) {
+  if (!ids.length) return [];
 
   const objave = await izvrsi(
     db.from("OBJAVA")
@@ -120,21 +112,29 @@ export async function dohvatiProfil(db, id) {
       .eq("id_autor", id),
   );
 
-  //Dohvat objava na koje se korisnik prijavio
-  const mojiZahtjevi = await povezaneObjave(
-    db,
-    "ZAHTJEV_ZA_PRIDRUZIVANJE",
-    "id_podnositelja",
-    id,
+  // Dohvat korisnikovih zahtjeva i njihovih statusa
+  const zahtjeviKorisnika = await izvrsi(
+    db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+      .select("id_objava, status_zahtjeva")
+      .eq("id_podnositelja", id),
   );
 
-  //Dohvat spremljenih objava
-  const spremljeneObjave = await povezaneObjave(
-    db,
-    "SPREMLJENA_OBJAVA",
-    "id_korisnik",
-    id,
+  // Dohvat objava na koje se korisnik prijavio
+  const zahtjevaneObjaveIds = zahtjeviKorisnika.map(
+    (zahtjev) => zahtjev.id_objava,
   );
+
+  const mojiZahtjevi = await dohvatiObjavePoId(db,zahtjevaneObjaveIds,);
+  // Dohvat ID-eva spremljenih objava
+  const spremljeniZapisi = await izvrsi(
+    db.from("SPREMLJENA_OBJAVA")
+      .select("id_objava")
+      .eq("id_korisnik", id),
+  );
+
+  const spremljeneObjaveIds = spremljeniZapisi.map((zapis) => zapis.id_objava);
+  // Dohvat spremljenih objava
+  const spremljeneObjave = await dohvatiObjavePoId(db,spremljeneObjaveIds,);
 
   //Dohvat ocjena koje je korisnik primio
   const ocjene = await izvrsi(
@@ -145,12 +145,14 @@ export async function dohvatiProfil(db, id) {
 
   //Vraćanje svih podataka potrebnih za prikaz profila
   return {
-    ...korisnik,
-    tagovi,
-    mojeObjave: mojeObjave ?? [],
-    mojiZahtjevi,
-    spremljeneObjave,
-    ...statistika(ocjene),
+  ...korisnik,
+  tagovi,
+  mojeObjave: mojeObjave ?? [],
+  mojiZahtjevi,
+  zahtjeviKorisnika,
+  spremljeneObjave,
+  spremljeneObjaveIds,
+  ...statistika(ocjene),
   };
 }
 

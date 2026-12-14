@@ -1,3 +1,6 @@
+@import url("/components/objavaKartica.css");
+
+/* Raspored objava na profilu */
 .postoviSekcija .postovi {
   display: flex;
   flex-wrap: wrap;
@@ -20,251 +23,131 @@
   text-align: center;
   color: #666;
 }
+/* Prozor za potvrdu povlačenja zahtjeva */
+.potvrdaProzor {
+  position: fixed;
+  inset: 0;
+  margin: auto;
 
+  width: min(440px, calc(100% - 32px));
+  padding: 28px;
+  box-sizing: border-box;
 
-.kartica {
+  background-color: white;
+  color: #263b30;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Zatamnjenje pozadine */
+.potvrdaProzor::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+}
+
+/* Zaglavlje prozora */
+.potvrdaZaglavlje {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
   gap: 15px;
-
-  width: 360px;
-  padding: 15px;
-
-  background-color: white;
-  border-radius: 15px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 18px;
 }
 
-.karticaSlika {
-  position: relative;
-  width: 100%;
-  height: 210px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 10px;
+.potvrdaProzor h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #344e41;
 }
 
-.karticaSlika > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.datum {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-
-  padding: 7px 10px;
-  background-color: white;
-  border-radius: 7px;
-
-  font-size: 14px;
-  font-weight: bold;
-}
-
-/* Gumb za spremanje objave */
-.spremiGumb {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-
-  width: 38px;
-  height: 38px;
-  padding: 0;
-
+/* Gumb za zatvaranje prozora */
+.potvrdaZatvori {
   display: flex;
   justify-content: center;
   align-items: center;
 
-  background-color: white;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 8px;
+  background-color: #f2f5f1;
   color: #344e41;
 
-  border-radius: 50%;
-  font-size: 25px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.potvrdaZatvori:hover {
+  background-color: #e2e8e3;
+}
+
+/* Tekst potvrde */
+.potvrdaProzor p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #444;
+}
+
+.potvrdaProzor .potvrdaNapomena {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #777;
+}
+
+/* Gumbi za potvrdu i odustajanje */
+.potvrdaGumbi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.potvrdaGumbi button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 9px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
   font-weight: bold;
-  line-height: 1;
 
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
-/* Povećava se samo znak, ne cijeli krug */
-.spremiGumb:hover {
-  background-color: #f2f5f1;
-  transform: none;
-}
-
-.spremiGumb:not(.spremljen):hover {
-  font-size: 30px;
-}
-
-.spremiGumb.spremljen {
-  color: #e63946;
-  font-size: 22px;
-}
-
-.spremiGumb.spremljen:hover {
-  font-size: 27px;
-}
-
-.spremiGumb:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.slikaDno {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-
-  padding: 25px 10px 10px;
-  color: white;
-
-  background: linear-gradient(
-    transparent,
-    rgba(0, 0, 0, 0.85)
-  );
-}
-
-.lokacija {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.lokacijaIkona {
-  font-size: 15px;
-  flex-shrink: 0;
-}
-
-
-.cijena {
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: bold;
-}
-
-.cijena span {
-  font-size: 10px;
-  font-weight: normal;
-}
-
-
-.karticaTagovi {
-  flex: 1;
-  min-width: 0;
-
-  display: flex;
-  align-content: flex-start;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 10px;
-
-  padding-top: 10px;
-
-}
-
-.karticaTagovi span {
-  padding: 8px 14px;
-  border-radius: 20px;
-  background-color: #dcfce7;
-  color: #166534;
-  font-size: 14px;
-}
-
-.karticaKapacitet {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 0;
-  border-top: 1px solid #eeeeee;
-  border-bottom: 1px solid #eeeeee;
-}
-
-.kapacitetStavka {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.kapacitetNaslov {
-  font-size: 12px;
-  color: gray;
-}
-
-.kapacitetVrijednost {
-  font-size: 15px;
-  font-weight: bold;
+.potvrdaOdustani {
+  background-color: #f0f2f0;
   color: #344e41;
 }
 
-
-.karticaKontakt {
-  width: 190px;
-  flex-shrink: 0;
-
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 90px;
-
-  padding: 10px 0 10px 20px;
-  border-left: 1px solid #eeeeee;
+.potvrdaOdustani:hover {
+  background-color: #e2e8e3;
 }
 
-.organizator {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 100px;
-}
-
-.organizatorNaslov {
-  font-size: 13px;
-  color: gray;
-}
-
-.organizatorIme {
-  font-size: 17px;
-  font-weight: bold;
-}
-
-.messageGumb {
-  padding: 11px 22px;
-  border-radius: 8px;
+.potvrdaPrihvati {
   background-color: #344e41;
   color: white;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  font-family: Arial, sans-serif;
 }
 
-.inboxAkcije {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-a.messageGumb {
-  text-decoration: none;
-}
-
-.messageGumb:hover {
+.potvrdaPrihvati:hover {
   background-color: #263b30;
+}
+
+/* Prilagodba manjim ekranima */
+@media (max-width: 480px) {
+  .potvrdaProzor {
+    padding: 20px;
+  }
+
+  .potvrdaGumbi {
+    flex-direction: column-reverse;
+  }
+
+  .potvrdaGumbi button {
+    width: 100%;
+  }
 }
