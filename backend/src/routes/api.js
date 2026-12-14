@@ -34,6 +34,8 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
     // 2. Izvlačenje podataka poslanih s forme
     const {
       lokacija,
+      latitude,
+      longitude,
       datumDolaska,
       datumOdlaska,
       ukupnaCijena,
@@ -48,6 +50,8 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
     // Osnovna validacija obaveznih polja
     if (
       !lokacija ||
+      !latitude ||
+      !longitude ||
       !datumDolaska ||
       !datumOdlaska ||
       !ukupnaCijena ||
@@ -62,13 +66,13 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
 
     // 3. Provjera postoji li odabrana lokacija u tablici LOKACIJA
     // (Dopušteni gradovi: Zagreb, Pula, Split, Opatija - s prvim velikim slovom)
-    const dozvoljeniGradovi = ["Zagreb", "Pula", "Split", "Opatija"];
+    const dozvoljeniGradovi = ["Zagreb", "Pula", "Split", "Opatija", "Leicester"];
     const cistaLokacija = typeof lokacija === "string" ? lokacija.trim() : "";
 
     if (!dozvoljeniGradovi.includes(cistaLokacija)) {
       return res.status(400).json({
         error:
-          "Odabrani grad ne postoji u bazi. Molimo odaberite jedan od ponuđenih gradova (Zagreb, Pula, Split, Opatija).",
+          "Odabrani grad ne postoji u bazi. Molimo odaberite jedan od ponuđenih gradova (Zagreb, Pula, Split, Opatija, Leicester).",
       });
     }
 
@@ -95,6 +99,8 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
         {
           id_autor: autorId,
           id_lokacije: lokacijaId,
+          latitude: Number(latitude),
+          longitude: Number(longitude),
           check_in: datumDolaska,
           check_out: datumOdlaska,
           ukupna_cijena: Number(ukupnaCijena),

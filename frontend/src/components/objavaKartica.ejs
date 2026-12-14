@@ -109,63 +109,136 @@
 
   <!-- 4. dio: Kontakt -->
 
-<div class="karticaKontakt">
-  <div class="organizator">
-    <span class="organizatorNaslov">Organizator</span>
-    <span class="organizatorIme">
-      <%= smjestaj.id_autor
-        ? (smjestaj.id_autor.ime + ' ' + smjestaj.id_autor.prezime)
-        : 'Ivan Horvat' %>
-    </span>
-  </div>
 
-  <% if (jeGost) { %>
+  <div class="karticaKontakt">
 
-    <button
-      type="button"
-      class="zahtjevGumb"
-      onclick="window.location.href='/login'"
-    >
-      PRIJAVA / REGISTRACIJA
-    </button>
+    <div class="organizator">
+      <span class="organizatorNaslov">Organizator</span>
 
-  <% } else { %>
+      <span class="organizatorIme">
+        <%= smjestaj.id_autor
+          ? (smjestaj.id_autor.ime + ' ' + smjestaj.id_autor.prezime)
+          : 'Nepoznat organizator' %>
+      </span>
+    </div>
 
-    <%
-      const mojZahtjev = (mojiZahtjevi || []).find(
-        zahtjev => String(zahtjev.id_objava) === String(smjestaj.id_objava)
-      );
-    %>
-
-    <% if (
-      mojZahtjev &&
-      ["na_cekanju", "prihvacen"].includes(mojZahtjev.status_zahtjeva)
-    ) { %>
+    <% if (jeGost) { %>
 
       <button
-        class="zahtjevGumb zahtjevPoslan"
-        id="zahtjev-<%= smjestaj.id_objava %>"
-        data-id="<%= smjestaj.id_objava %>"
-        data-status="<%= mojZahtjev.status_zahtjeva %>"
+        type="button"
+        class="zahtjevGumb"
+        onclick="window.location.href='/login'"
       >
-        <span class="tekstNormalno">ZAHTJEV POSLAN</span>
-        <span class="tekstHover">POVUCI ZAHTJEV</span>
+        PRIJAVA / REGISTRACIJA
       </button>
 
     <% } else { %>
 
-      <button
-        class="zahtjevGumb"
-        id="zahtjev-<%= smjestaj.id_objava %>"
-        data-id="<%= smjestaj.id_objava %>"
-        data-status="<%= mojZahtjev ? mojZahtjev.status_zahtjeva : 'nema' %>"
-      >
-        POŠALJI ZAHTJEV
-      </button>
+      <%
+        const mojZahtjev = (mojiZahtjevi || []).find(
+          zahtjev =>
+            String(zahtjev.id_objava) === String(smjestaj.id_objava)
+        );
+
+        const status = mojZahtjev
+          ? mojZahtjev.status_zahtjeva
+          : "nema";
+      %>
+
+
+      <% if (status === "na_cekanju") { %>
+
+        <!-- ZAHTJEV NA CEKANJU -->
+
+        <button
+          type="button"
+          class="zahtjevGumb zahtjevPoslan"
+          id="zahtjev-<%= smjestaj.id_objava %>"
+          data-id="<%= smjestaj.id_objava %>"
+          data-status="na_cekanju"
+        >
+          <span class="tekstNormalno">ZAHTJEV POSLAN</span>
+          <span class="tekstHover">POVUCI ZAHTJEV</span>
+        </button>
+
+
+      <% } else if (status === "prihvacen") { %>
+
+        <!-- PRIHVACEN ZAHTJEV -->
+
+        <button
+          type="button"
+          class="zahtjevGumb zahtjevPoslan zahtjevPrihvacen"
+          id="zahtjev-<%= smjestaj.id_objava %>"
+          data-id="<%= smjestaj.id_objava %>"
+          data-status="prihvacen"
+        >
+          <span class="tekstNormalno">ZAHTJEV PRIHVAĆEN</span>
+          <span class="tekstHover">POVUCI ZAHTJEV</span>
+        </button>
+
+
+      <% } else if (status === "odbijen") { %>
+
+        <!-- ODBIJEN ZAHTJEV -->
+
+        <button
+          type="button"
+          class="zahtjevGumb zahtjevOdbijen"
+          id="zahtjev-<%= smjestaj.id_objava %>"
+          data-id="<%= smjestaj.id_objava %>"
+          data-status="odbijen"
+          disabled
+        >
+          ZAHTJEV ODBIJEN
+        </button>
+
+
+      <% } else if (status === "povucen") { %>
+
+        <!-- POVUCEN ZAHTJEV -->
+
+        <button
+          type="button"
+          class="zahtjevGumb zahtjevPovucen"
+          id="zahtjev-<%= smjestaj.id_objava %>"
+          data-id="<%= smjestaj.id_objava %>"
+          data-status="povucen"
+        >
+          <span class="tekstNormalno">ZAHTJEV POVUČEN</span>
+          <span class="tekstHover">POŠALJI PONOVNO</span>
+        </button>
+
+
+      <% } else if (status === "nema") { %>
+
+        <!-- ZAHTJEV JOS NIJE POSLAN -->
+
+        <button
+          type="button"
+          class="zahtjevGumb"
+          id="zahtjev-<%= smjestaj.id_objava %>"
+          data-id="<%= smjestaj.id_objava %>"
+          data-status="nema"
+        >
+          POŠALJI ZAHTJEV
+        </button>
+
+      <% } else { %>
+
+        <button
+          type="button"
+          class="zahtjevGumb"
+          disabled
+        >
+          ZAHTJEV NEDOSTUPAN
+        </button>
+
+      <% } %>
 
     <% } %>
 
-  <% } %>
-</div>
+  </div>
+
 
 </div>

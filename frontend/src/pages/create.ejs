@@ -5,10 +5,126 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/pages/create.css" />
     <link rel="stylesheet" href="/pages/main.css" />
+    <script src="/components/map_create.js"></script>
+    <script src="/components/info.js"></script>
     <title>Create Post</title>
   </head>
 
   <body>
+
+    <div class="naslov">
+
+      <a class="logo">Create</a>
+
+      <div class="ikone">
+
+        <button
+          type="button"
+          class="infoGumb"
+          id="infoGumb"
+          aria-label="Informacije o Discover stranici"
+          aria-haspopup="dialog"
+          title="Informacije"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 11v5"/>
+            <path d="M12 7h.01"/>
+          </svg>
+        </button>
+
+        <a href="/inbox" class="obavijestiGumb" aria-label="Obavijesti">
+          <img src="/assets/notification.svg" alt="" />
+        </a>
+
+        <a href="/discover" class="izbornikGumb" aria-label="Izbornik">
+          <img src="/assets/menu.svg" alt="" />
+        </a>
+
+      </div>
+
+    </div>
+
+    <dialog class="infoProzor" id="infoProzor"
+      aria-labelledby="infoNaslov">
+
+      <div class="infoZaglavlje">
+        <h2 id="infoNaslov">Kako funkcionira Discover?</h2>
+
+        <button type="button" class="infoZatvori"
+          id="infoZatvori" aria-label="Zatvori informacije">
+          &times;
+        </button>
+      </div>
+
+      <p>
+        Na Discover stranici možete pronaći zajedničke smještaje
+        i pridružiti se putovanjima drugih korisnika.
+      </p>
+
+      <div class="infoStavka">
+        <strong>Personalizirane preporuke</strong>
+        <p>
+          Najprije se prikazuju objave koje odgovaraju barem
+          jednom od vaših odabranih tagova na profilu.
+          Nakon njih prikazuju se ostale dostupne objave.
+        </p>
+      </div>
+
+      <div class="infoStavka">
+        <strong>Spremanje objava</strong>
+        <p>
+          Pritiskom na znak + možete spremiti objavu za kasnije.
+          Ponovnim pritiskom na srce uklanjate je iz spremljenih.
+        </p>
+      </div>
+
+      <div class="infoStavka">
+        <strong>Zahtjevi za pridruživanje</strong>
+        <p>
+          Organizator odlučuje hoće li prihvatiti vaš zahtjev.
+          Poslani zahtjev možete naknadno povući.
+          Nije moguće poslati zahtjev na vlastitu, zatvorenu,
+          popunjenu ili isteklu objavu.
+        </p>
+      </div>
+
+      <div class="infoStavka">
+        <strong>Zašto ne vidim određene objave?</strong>
+        <p>
+          Vlastite i objave koje nisu otvorene ne prikazuju se
+          na Discover stranici prijavljenog korisnika.
+          Ako nema personaliziranih preporuka, pregledajte
+          ostale objave.
+        </p>
+      </div>
+
+      <div class="infoStavka">
+        <strong>Pregledavanje kao gost</strong>
+        <p>
+          Gosti mogu pregledavati smještaje, ali se moraju
+          prijaviti ili registrirati za spremanje objava
+          i slanje zahtjeva.
+        </p>
+      </div>
+
+      <div class="infoStavka">
+        <strong>Učitavanje novih objava</strong>
+        <p>
+          Dodatne objave automatski se učitavaju pomicanjem
+          prema dnu stranice.
+        </p>
+      </div>
+
+      <button type="button" class="infoPotvrdi" id="infoPotvrdi">
+        U redu
+      </button>
+
+    </dialog>
+
     <main class="createTijelo">
       <!-- Box za greške -->
       <div
@@ -41,6 +157,20 @@
             placeholder="e.g. Split, Croatia"
             required
           />
+        </div>
+
+        <div class="formGroup">
+          <input type="hidden" name="latitude" id="latitude">
+          <input type="hidden" name="longitude" id="longitude">
+
+          <div id="autocomplete-container"></div>
+
+          <div id="map"></div>
+
+          <script
+            async
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyArVnQ6kpduKhsjXhQT2_exD7nY-GWilIY&loading=async&libraries=places&callback=initMap">
+          </script>
         </div>
 
         <!-- Datumi (Dolazak i Odlazak) -->
