@@ -39,11 +39,9 @@ router.delete("/tags/:id", requireRegistered, profil.obrisiTag);
 router.get("/edit", requireRegistered, profil.prikaziUredivanje);
 
 // Spremanje izmjena profila
-router.post(
-  "/edit",
-  requireRegistered,
-  upload.single("profilnaSlika"),
-  profil.spremiProfil,
-);
+router.post("/edit", requireRegistered, upload.single("profilnaSlika"), profil.spremiProfil);
+
+//Prihvacanje ili odbijanje pristiglog zahtjeva
+router.patch("/zahtjevi/:id", requireRegistered, profil.obradiPristigliZahtjev);
 
 export default router;

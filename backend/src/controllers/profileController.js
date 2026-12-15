@@ -132,3 +132,41 @@ export async function spremiProfil(req, res, next) {
     return res.redirect(303, "/profile");
   });
 }
+
+//Prihvacanje ili odbijanje pristiglog zahtjeva
+export async function obradiPristigliZahtjev(req, res) {
+  const idZahtjev = req.params.id;
+  const noviStatus = req.body?.status;
+
+  //jesu li poslani potrebni podaci?
+  if(!idZahtjev || !noviStatus){
+    return res.status(400).json({
+      uspjeh:false,
+      poruka: "Nedostaju podaci za obradu zahtjeva."
+    });
+  }
+
+  //pozivanje servisa za obradu zahtjeva
+  const rezultat = await servis.obradiPristigliZahtjev(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    idZahtjev,
+    noviStatus
+  );
+
+  //Neuspjesni zahtjev
+  if(!rezultat.uspjeh){
+    return res.status(rezultat.status).json({
+      uspjeh: false,
+      poruka: rezultat.poruka
+    });
+  }
+
+  //vracanje azuriranih podataka frontendu
+  return res.status(200).json({
+    uspjeh: true,
+    zahtjev: rezultat.zahtjev,
+    preostalihMjesta: rezultat.preostalihMjesta,
+    poruka: rezultat.poruka
+  });
+}
