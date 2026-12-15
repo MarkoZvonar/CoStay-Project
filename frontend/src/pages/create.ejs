@@ -150,16 +150,19 @@
         <!-- Lokacija -->
         <div class="formGroup">
           <label for="lokacija" class="obavezno">Location</label>
+          <!-- Polje samo prikazuje lokaciju odabranu na karti, ne šalje se -->
           <input
             type="text"
             id="lokacija"
-            name="lokacija"
-            placeholder="e.g. Split, Croatia"
-            required
+            placeholder="Search or click on the map below"
+            readonly
           />
         </div>
 
         <div class="formGroup">
+          <!-- Vrijednosti koje postavlja karta (map_create.js) -->
+          <input type="hidden" name="lokacija" id="grad">
+          <input type="hidden" name="drzava" id="drzava">
           <input type="hidden" name="latitude" id="latitude">
           <input type="hidden" name="longitude" id="longitude">
 
@@ -167,9 +170,11 @@
 
           <div id="map"></div>
 
+          <p id="lokacijaPoruka" class="lokacijaPoruka" style="display: none"></p>
+
           <script
             async
-            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyArVnQ6kpduKhsjXhQT2_exD7nY-GWilIY&loading=async&libraries=places&callback=initMap">
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyArVnQ6kpduKhsjXhQT2_exD7nY-GWilIY&loading=async&libraries=places&language=hr&callback=initMap">
           </script>
         </div>
 

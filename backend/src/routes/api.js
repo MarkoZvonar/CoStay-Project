@@ -1,6 +1,7 @@
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
 import { requireRegistered } from "../middleware/requireRegistered.js";
+import { provjeriObjavu } from "../utils/postValidation.js";
 
 const router = express.Router();
 
@@ -31,84 +32,92 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
       },
     );
 
-    // 2. Izvlačenje podataka poslanih s forme
-    const {
-      lokacija,
-      latitude,
-      longitude,
-      datumDolaska,
-      datumOdlaska,
-      ukupnaCijena,
-      brojOsoba,
-      krajnjiRok,
-      slikeSmjestaja,
-      vanjskiOglas,
-      tagovi,
-      opis,
-    } = req.body;
+    // 2. Izvlačenje i provjera podataka poslanih s forme
+    // (datumi, rok prijave, cijena, kapacitet i koordinate)
+    const { slikeSmjestaja, vanjskiOglas, tagovi } = req.body;
 
-    // Osnovna validacija obaveznih polja
-    if (
-      !lokacija ||
-      !latitude ||
-      !longitude ||
-      !datumDolaska ||
-      !datumOdlaska ||
-      !ukupnaCijena ||
-      !brojOsoba ||
-      !krajnjiRok ||
-      !opis
-    ) {
-      return res
-        .status(400)
-        .json({ error: "Molimo ispunite sva obavezna polja." });
+    const provjera = provjeriObjavu(req.body);
+    if (provjera.error) {
+      return res.status(400).json({ error: provjera.error });
     }
+    const podaci = provjera.podaci;
 
-    // 3. Provjera postoji li odabrana lokacija u tablici LOKACIJA
-    // (Dopušteni gradovi: Zagreb, Pula, Split, Opatija - s prvim velikim slovom)
-    const dozvoljeniGradovi = ["Zagreb", "Pula", "Split", "Opatija", "Leicester"];
-    const cistaLokacija = typeof lokacija === "string" ? lokacija.trim() : "";
-
-    if (!dozvoljeniGradovi.includes(cistaLokacija)) {
-      return res.status(400).json({
-        error:
-          "Odabrani grad ne postoji u bazi. Molimo odaberite jedan od ponuđenih gradova (Zagreb, Pula, Split, Opatija, Leicester).",
-      });
-    }
-
-    let { data: existingLokacija, error: lokacijaQueryError } =
+    // 3. Pronalazak grada u tablici LOKACIJA ili dodavanje novog grada
+    let { data: lokacijaIzBaze, error: lokacijaQueryError } =
       await korisnickiSupabase
         .from("LOKACIJA")
         .select("id_lokacije")
-        .eq("ime_lokacije", cistaLokacija)
-        .single();
+        .eq("ime_lokacije", podaci.lokacija)
+        .maybeSingle();
 
-    if (lokacijaQueryError || !existingLokacija) {
-      return res.status(400).json({
-        error: "Lokacija nije pronađena u bazi podataka.",
-      });
+    if (lokacijaQueryError) {
+      throw lokacijaQueryError;
     }
 
-    const lokacijaId = existingLokacija.id_lokacije;
+    if (!lokacijaIzBaze) {
+      // Grad još ne postoji u bazi pa ga dodajemo.
+      // (LOKACIJA nema koordinate; točne koordinate spremaju se uz objavu.)
+      const { data: novaLokacija, error: lokacijaInsertError } =
+        await korisnickiSupabase
+          .from("LOKACIJA")
+          .insert([
+            {
+              ime_lokacije: podaci.lokacija,
+              ime_drzave: podaci.drzava,
+            },
+          ])
+          .select("id_lokacije")
+          .single();
+
+      if (lokacijaInsertError?.code === "23505") {
+        // Netko je u međuvremenu dodao isti grad, pa ga ponovno dohvaćamo
+        const { data: postojeca, error: ponovniUpitError } =
+          await korisnickiSupabase
+            .from("LOKACIJA")
+            .select("id_lokacije")
+            .eq("ime_lokacije", podaci.lokacija)
+            .single();
+        if (ponovniUpitError) throw ponovniUpitError;
+        lokacijaIzBaze = postojeca;
+      } else if (lokacijaInsertError) {
+        console.error(
+          "Greška pri dodavanju lokacije u bazu:",
+          lokacijaInsertError.message,
+        );
+        if (lokacijaInsertError.code === "42501") {
+          return res.status(403).json({
+            error: "Baza nije dopustila dodavanje novog grada zbog RLS pravila.",
+          });
+        }
+        throw lokacijaInsertError;
+      } else {
+        lokacijaIzBaze = novaLokacija;
+      }
+    }
+
+    const lokacijaId = lokacijaIzBaze.id_lokacije;
 
     // 4. Unos objave u tablicu OBJAVA
-    const kapacitet = Number(brojOsoba);
     const { data: postData, error: postError } = await korisnickiSupabase
       .from("OBJAVA")
       .insert([
         {
           id_autor: autorId,
           id_lokacije: lokacijaId,
-          latitude: Number(latitude),
-          longitude: Number(longitude),
-          check_in: datumDolaska,
-          check_out: datumOdlaska,
-          ukupna_cijena: Number(ukupnaCijena),
-          ukupni_kapacitet: kapacitet,
-          preostalih_mjesta: kapacitet,
-          opis: opis.trim(),
-          booking_url: vanjskiOglas ? vanjskiOglas.trim() : null,
-          rok_prijave: krajnjiRok,
+          latitude: podaci.latitude,
+          longitude: podaci.longitude,
+          check_in: podaci.datumDolaska,
+          check_out: podaci.datumOdlaska,
+          ukupna_cijena: podaci.ukupnaCijena,
+          ukupni_kapacitet: podaci.ukupniKapacitet,
+          // Kapacitet uključuje autora, pa je slobodno jedno mjesto manje
+          preostalih_mjesta: podaci.preostalihMjesta,
+          opis: podaci.opis,
+          booking_url:
+            typeof vanjskiOglas === "string" && vanjskiOglas.trim()
+              ? vanjskiOglas.trim()
+              : null,
+          rok_prijave: podaci.krajnjiRok,
           status_objave: "otvorena",
         },
       ])

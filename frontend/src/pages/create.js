@@ -1,3 +1,46 @@
+// Današnji datum kao "YYYY-MM-DD" po lokalnom vremenu korisnika
+function danasnjiDatum() {
+  const sada = new Date();
+  const mjesec = String(sada.getMonth() + 1).padStart(2, "0");
+  const dan = String(sada.getDate()).padStart(2, "0");
+  return `${sada.getFullYear()}-${mjesec}-${dan}`;
+}
+
+// Datumi u prošlosti ne mogu se odabrati u kalendaru
+for (const id of ["datumDolaska", "datumOdlaska", "krajnjiRok"]) {
+  document.getElementById(id).min = danasnjiDatum();
+}
+
+// Iste provjere kao na backendu (backend/src/utils/postValidation.js).
+// Vraća poruku o grešci ili null ako je sve ispravno.
+function provjeriPodatke(podaci) {
+  const danas = danasnjiDatum();
+
+  if (!podaci.lokacija || !podaci.latitude || !podaci.longitude) {
+    return "Odaberite lokaciju putem tražilice ili klikom na kartu.";
+  }
+  if (podaci.datumDolaska < danas) {
+    return "Datum dolaska ne smije biti u prošlosti.";
+  }
+  if (podaci.datumOdlaska <= podaci.datumDolaska) {
+    return "Datum odlaska mora biti nakon datuma dolaska.";
+  }
+  if (podaci.krajnjiRok < danas) {
+    return "Rok za prijavu ne smije biti u prošlosti.";
+  }
+  if (podaci.krajnjiRok > podaci.datumDolaska) {
+    return "Rok za prijavu ne smije biti nakon datuma dolaska.";
+  }
+  if (!(Number(podaci.ukupnaCijena) > 0)) {
+    return "Ukupna cijena mora biti broj veći od 0.";
+  }
+  const brojOsoba = Number(podaci.brojOsoba);
+  if (!Number.isInteger(brojOsoba) || brojOsoba < 2) {
+    return "Ukupan broj osoba mora biti cijeli broj, najmanje 2.";
+  }
+  return null;
+}
+
 document.getElementById("createForm").addEventListener("submit", async (e) => {
   e.preventDefault(); // Sprječava standardno osvježavanje stranice
 
@@ -12,20 +55,17 @@ document.getElementById("createForm").addEventListener("submit", async (e) => {
   const formData = new FormData(e.target);
   const podaci = Object.fromEntries(formData.entries());
 
-  // Validacija datuma na frontendu
-  const datumDolaska = new Date(podaci.datumDolaska);
-  const datumOdlaska = new Date(podaci.datumOdlaska);
-
-  if (datumOdlaska <= datumDolaska) {
+  // Validacija na frontendu (backend iste stvari provjerava ponovno)
+  const greska = provjeriPodatke(podaci);
+  if (greska) {
     if (errorAlert) {
-      errorAlert.textContent =
-        "Krivi unos: datum dolaska mora biti prije datuma odlaska.";
+      errorAlert.textContent = "Krivi unos: " + greska;
       errorAlert.style.display = "block";
       errorAlert.scrollIntoView({ behavior: "smooth" });
     } else {
-      alert("Krivi unos: datum dolaska mora biti prije datuma odlaska.");
+      alert("Krivi unos: " + greska);
     }
-    return; // Preida slanje forme
+    return; // Prekida slanje forme
   }
 
   try {
