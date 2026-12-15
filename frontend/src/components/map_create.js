@@ -2,6 +2,58 @@ let map;
 let marker;
 let selectedCoordinates = null;
 
+// Iz Googleovih dijelova adrese izvlači grad i državu.
+// Podržava oba oblika: Place (longText) i Geocoder (long_name).
+function izvuciGradIDrzavu(dijeloviAdrese) {
+    const dijelovi = dijeloviAdrese || [];
+
+    const nadiDio = (tipovi) => {
+        for (const tip of tipovi) {
+            const dio = dijelovi.find((d) => d.types && d.types.includes(tip));
+            if (dio) {
+                return dio.longText || dio.long_name || "";
+            }
+        }
+        return "";
+    };
+
+    return {
+        grad: nadiDio([
+            "locality",
+            "postal_town",
+            "administrative_area_level_3",
+            "administrative_area_level_2"
+        ]),
+        drzava: nadiDio(["country"])
+    };
+}
+
+// Prikazuje poruku ispod karte (prazan tekst je skriva).
+function prikaziPorukuLokacije(tekst) {
+    const poruka = document.getElementById("lokacijaPoruka");
+    if (!poruka) return;
+    poruka.textContent = tekst;
+    poruka.style.display = tekst ? "block" : "none";
+}
+
+// Upisuje grad, državu i koordinate u obrazac.
+// Ako grad nije poznat, sve se briše da se ne bi poslala nepovezana lokacija.
+function upisiLokacijuUObrazac(grad, drzava, lat, lng) {
+    const imaGrad = Boolean(grad);
+
+    document.getElementById("lokacija").value = imaGrad
+        ? (drzava ? `${grad}, ${drzava}` : grad)
+        : "";
+    document.getElementById("grad").value = imaGrad ? grad : "";
+    document.getElementById("drzava").value = imaGrad ? drzava : "";
+    document.getElementById("latitude").value = imaGrad ? lat : "";
+    document.getElementById("longitude").value = imaGrad ? lng : "";
+
+    prikaziPorukuLokacije(imaGrad
+        ? ""
+        : "Za odabranu točku nije pronađen grad. Odaberite drugu točku ili potražite mjesto u tražilici.");
+}
+
 async function initMap() {
     const mapElement = document.getElementById("map");
     const autocompleteContainer = document.getElementById("autocomplete-container");
@@ -16,6 +68,9 @@ async function initMap() {
         await google.maps.importLibrary("places");
     const { AdvancedMarkerElement } =
         await google.maps.importLibrary("marker");
+    const { Geocoder } = await google.maps.importLibrary("geocoding");
+
+    const geocoder = new Geocoder();
 
     map = new Map(mapElement, {
         center: { lat: 45.8150, lng: 15.9819 },
@@ -43,12 +98,13 @@ async function initMap() {
             // Pretvori prijedlog u Place objekt
             const place = placePrediction.toPlace();
 
-            // Dohvati potrebne podatke
+            // Dohvati potrebne podatke (uključujući dijelove adrese za grad i državu)
             await place.fetchFields({
                 fields: [
                     "displayName",
                     "location",
-                    "viewport"
+                    "viewport",
+                    "addressComponents"
                 ]
             });
 
@@ -57,31 +113,38 @@ async function initMap() {
                 return;
             }
 
-            // Postavi marker, kružnicu i spremi koordinate
-            selectLocation(
-                place.location,
-                place.displayName
-            );
+            const { grad, drzava } = izvuciGradIDrzavu(place.addressComponents);
+
+            // Postavi marker i upiši lokaciju u obrazac
+            selectLocation(place.location, grad, drzava, place.displayName);
 
             // Ako postoji viewport, prilagodi prikaz karte
             if (place.viewport) {
                 map.fitBounds(place.viewport);
             }
 
-            console.log("Odabrano mjesto:", place.displayName);
-            console.log("Latitude:", place.location.lat());
-            console.log("Longitude:", place.location.lng());
-
         } catch (error) {
             console.error("Greška pri odabiru lokacije:", error);
+            prikaziPorukuLokacije("Greška pri odabiru lokacije. Pokušajte ponovno.");
         }
     });
 
-    map.addListener("click", function(event) {
-        selectLocation(event.latLng);
+    map.addListener("click", async function(event) {
+        try {
+            // Za kliknutu točku dohvati adresu kako bi znali u kojem je gradu
+            const { results } = await geocoder.geocode({ location: event.latLng });
+            const { grad, drzava } = izvuciGradIDrzavu(
+                results && results[0] ? results[0].address_components : []
+            );
+
+            selectLocation(event.latLng, grad, drzava);
+        } catch (error) {
+            console.error("Greška pri dohvaćanju adrese za točku:", error);
+            selectLocation(event.latLng, "", "");
+        }
     });
 
-    function selectLocation(position, title = "Odabrana lokacija") {
+    function selectLocation(position, grad, drzava, title = "Odabrana lokacija") {
 
         const lat = typeof position.lat === "function"
             ? position.lat()
@@ -94,11 +157,8 @@ async function initMap() {
         // Spremi koordinate
         selectedCoordinates = { lat, lng };
 
-        console.log("Odabrane koordinate:", selectedCoordinates);
-
-        // Ažuriraj skrivene inpute
-        document.getElementById("latitude").value = lat;
-        document.getElementById("longitude").value = lng;
+        // Ažuriraj polje lokacije i skrivene inpute
+        upisiLokacijuUObrazac(grad, drzava, lat, lng);
 
         // Pomakni kartu
         map.setCenter({ lat, lng });
