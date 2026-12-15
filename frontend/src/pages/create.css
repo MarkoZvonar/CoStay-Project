@@ -131,6 +131,13 @@ body {
   border-radius: 10px;
 }
 
+/* Poruka ispod karte kada se za odabranu točku ne pronađe grad */
+.lokacijaPoruka {
+  margin: 6px 0 0;
+  color: #721c24;
+  font-size: 13px;
+}
+
 /*NASLOV I LOGO*/
 .naslov {
   min-height: 82px;
