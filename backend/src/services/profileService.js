@@ -349,7 +349,7 @@ export async function obradiPristigliZahtjev(db, idKorisnik, idZahtjev, noviStat
   
   if(!zahtjev) {
     return {
-      uspje: false,
+      uspjeh: false,
       status: 404, 
       poruka: "Zahtjev nije pronađen."
     }

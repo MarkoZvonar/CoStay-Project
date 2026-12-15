@@ -1,0 +1,295 @@
+/* Obavijest o ograničenjima uređivanja */
+.obavijestUredivanje {
+  padding: 14px 18px;
+  margin-bottom: 22px;
+
+  background-color: #edf3ee;
+  border-left: 4px solid #344e41;
+  border-radius: 8px;
+
+  color: #344e41;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Dodatne napomene ispod polja */
+.napomenaPolja {
+  font-size: 13px;
+  color: #777;
+  line-height: 1.4;
+}
+
+/* Polja koja nije moguće uređivati */
+#editPostForm input:disabled,
+#editPostForm input[readonly] {
+  background-color: #eeeeee;
+  color: #777;
+  border-color: #e0e0e0;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Prikaz pogrešaka */
+.greskaObjave {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+
+  background-color: #fbe9e9;
+  color: #b23a3a;
+  font-size: 14px;
+}
+
+/* Galerija fotografija smještaja */
+.uredivanjeGalerije {
+  position: relative;
+  width: 100%;
+  height: 320px;
+
+  overflow: hidden;
+  background-color: #f7f8f7;
+  border: 1px solid #e2e8e3;
+  box-sizing: border-box;
+}
+
+/* Fotografije bez zaobljenih rubova */
+.uredivanjeGalerije .galerijaSlika {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+}
+
+/* Prikaz kada nema fotografija */
+.praznaGalerija {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  color: #888;
+  font-size: 16px;
+  text-align: center;
+}
+
+/* Skrivanje elemenata galerije koji nisu potrebni */
+.uredivanjeGalerije [hidden] {
+  display: none;
+}
+
+/* Strelice za promjenu fotografija */
+.uredivanjeGalerije .galerijaStrelica {
+  width: 40px;
+  height: 40px;
+
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #344e41;
+
+  font-size: 20px;
+  transition: background-color 0.2s;
+}
+
+.uredivanjeGalerije .galerijaStrelica:hover {
+  background-color: white;
+}
+
+.uredivanjeGalerije .galerijaStrelica.lijevo {
+  left: 15px;
+}
+
+.uredivanjeGalerije .galerijaStrelica.desno {
+  right: 15px;
+}
+
+/* Brojač fotografija */
+.uredivanjeGalerije .galerijaBrojac {
+  bottom: 15px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+/* Uklanjanje trenutno prikazane fotografije */
+.ukloniSlikuObjave {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 4;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.95);
+  color: #344e41;
+
+  font-size: 24px;
+  cursor: pointer;
+
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.ukloniSlikuObjave:hover {
+  background-color: #fbe9e9;
+  color: #b23a3a;
+}
+
+/* Gumb za dodavanje fotografija */
+.dodajSlikeObjave {
+  align-self: flex-start;
+  margin-top: 5px;
+  padding: 11px 18px;
+
+  border: none;
+  border-radius: 9px;
+  background-color: #e2e8e3;
+  color: #344e41;
+
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+
+  transition: background-color 0.2s;
+}
+
+.dodajSlikeObjave:hover {
+  background-color: #cedbd1;
+}
+
+/* Unos tagova smještaja */
+.unosTagovaObjave {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.unosTagovaObjave input {
+  flex: 1;
+  min-width: 0;
+}
+
+#dodajTagObjave {
+  padding: 0 24px;
+
+  background-color: #344e41;
+  color: white;
+  border: none;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+
+  transition: background-color 0.2s;
+}
+
+#dodajTagObjave:hover {
+  background-color: #263b30;
+}
+
+/* Prikaz odabranih tagova */
+.tagoviObjave {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tagoviObjave:not(:empty) {
+  margin-top: 8px;
+}
+
+.tagObjave {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 8px 14px;
+  background-color: #dcfce7;
+  color: #166534;
+  border-radius: 20px;
+
+  font-size: 14px;
+}
+
+.ukloniTagObjave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  color: #166534;
+
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.ukloniTagObjave:hover {
+  color: #b23a3a;
+}
+
+/* Odustajanje od uređivanja */
+.odustaniUredivanje {
+  align-self: center;
+  color: #344e41;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.odustaniUredivanje:hover {
+  text-decoration: underline;
+}
+
+/* Onemogućen gumb za spremanje */
+#editPostForm .submitGumb:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Prilagodba mobilnim uređajima */
+@media (max-width: 600px) {
+  .uredivanjeGalerije {
+    height: 220px;
+  }
+
+  .uredivanjeGalerije .galerijaStrelica {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .ukloniSlikuObjave {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+    top: 10px;
+    right: 10px;
+  }
+
+  .dodajSlikeObjave {
+    width: 100%;
+  }
+
+  #dodajTagObjave {
+    padding: 0 16px;
+  }
+
+  .obavijestUredivanje {
+    font-size: 14px;
+  }
+}
+
+/* Dosegnut maksimalan broj fotografija */
+.dodajSlikeObjave:disabled {
+  background-color: #eeeeee;
+  color: #999;
+  cursor: not-allowed;
+}

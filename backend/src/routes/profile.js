@@ -5,20 +5,26 @@ import * as profil from "../controllers/profileController.js";
 
 const router = express.Router();
 
-// Postavke za učitavanje profilne slike
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 5 * 1024 * 1024, // maksimalno 5 MB
-  },
-  fileFilter(req, file, cb) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-      return cb(new Error("Dozvoljene su samo JPG, PNG i WEBP slike."));
-    }
+// Konfiguracija učitavanja fotografija
+function kreirajUpload(maksimalnaVelicinaMB) {
+  return multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: maksimalnaVelicinaMB * 1024 * 1024,
+    },
+    fileFilter(req, file, cb) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+        return cb(new Error("Dozvoljene su samo JPG, PNG i WEBP slike."));
+      }
 
-    cb(null, true);
-  },
-});
+      cb(null, true);
+    },
+  });
+}
+
+// Ograničenja prema postavkama Supabase Storagea
+const upload = kreirajUpload(3);
+const uploadObjave = kreirajUpload(4);
 
 // Prikaz korisničkog profila
 router.get("/", requireRegistered, profil.prikaziProfil);
@@ -44,4 +50,9 @@ router.post("/edit", requireRegistered, upload.single("profilnaSlika"), profil.s
 //Prihvacanje ili odbijanje pristiglog zahtjeva
 router.patch("/zahtjevi/:id", requireRegistered, profil.obradiPristigliZahtjev);
 
+//Prikaz stranice za uređivanje vlastite objave
+router.get("/edit/:idObjava", requireRegistered, profil.prikaziUredivanjeObjave);
+
+//Spremanje izmjena vlastite objave
+router.post("/edit/:idObjava", requireRegistered, uploadObjave.array("slikeSmjestaja", 10), profil.spremiIzmjeneObjave);
 export default router;
