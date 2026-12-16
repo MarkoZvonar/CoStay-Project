@@ -1,5 +1,5 @@
 function prikaziObavijest(poruka, tip = "uspjeh", naslov = "") {
-    console.log("Prikazujem obavijest:");
+
 
     const spremnik = document.getElementById("obavijestiSpremnik");
 
@@ -44,7 +44,11 @@ function prikaziObavijest(poruka, tip = "uspjeh", naslov = "") {
     obavijest.querySelector(".toastPoruka").textContent =
         poruka;
 
-    spremnik.appendChild(obavijest);
+    const detalji = document.querySelector(".details[open]");
+    const cilj = detalji || spremnik;
+    cilj.querySelector(".toastObavijest")?.remove();
+    obavijest.setAttribute("role", "status");
+    cilj.appendChild(obavijest);
 
     function zatvoriObavijest() {
         clearTimeout(timer);

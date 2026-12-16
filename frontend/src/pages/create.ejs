@@ -3,56 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/pages/create.css" />
+    <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
+    <link rel="stylesheet" href="/pages/create.css" />
     <script src="/components/map_create.js"></script>
     <script src="/components/info.js"></script>
-    <title>Create Post</title>
+    <title>Nova objava | CoStay</title>
   </head>
 
   <body>
-
-    <div class="naslov">
-
-      <a class="logo">Create</a>
-
-      <div class="ikone">
-
-        <button
-          type="button"
-          class="infoGumb"
-          id="infoGumb"
-          aria-label="Informacije o Discover stranici"
-          aria-haspopup="dialog"
-          title="Informacije"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round"
-            aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 11v5"/>
-            <path d="M12 7h.01"/>
-          </svg>
-        </button>
-
-        <a href="/inbox" class="obavijestiGumb" aria-label="Obavijesti">
-          <img src="/assets/notification.svg" alt="" />
-        </a>
-
-        <a href="/discover" class="izbornikGumb" aria-label="Izbornik">
-          <img src="/assets/menu.svg" alt="" />
-        </a>
-
-      </div>
-
-    </div>
+    <%- include('../components/navbar', { page: 'create' }) %>
 
     <dialog class="infoProzor" id="infoProzor"
       aria-labelledby="infoNaslov">
 
       <div class="infoZaglavlje">
-        <h2 id="infoNaslov">Kako funkcionira Discover?</h2>
+        <h2 id="infoNaslov">Nova objava</h2>
 
         <button type="button" class="infoZatvori"
           id="infoZatvori" aria-label="Zatvori informacije">
@@ -60,64 +26,7 @@
         </button>
       </div>
 
-      <p>
-        Na Discover stranici možete pronaći zajedničke smještaje
-        i pridružiti se putovanjima drugih korisnika.
-      </p>
-
-      <div class="infoStavka">
-        <strong>Personalizirane preporuke</strong>
-        <p>
-          Najprije se prikazuju objave koje odgovaraju barem
-          jednom od vaših odabranih tagova na profilu.
-          Nakon njih prikazuju se ostale dostupne objave.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Spremanje objava</strong>
-        <p>
-          Pritiskom na znak + možete spremiti objavu za kasnije.
-          Ponovnim pritiskom na srce uklanjate je iz spremljenih.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Zahtjevi za pridruživanje</strong>
-        <p>
-          Organizator odlučuje hoće li prihvatiti vaš zahtjev.
-          Poslani zahtjev možete naknadno povući.
-          Nije moguće poslati zahtjev na vlastitu, zatvorenu,
-          popunjenu ili isteklu objavu.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Zašto ne vidim određene objave?</strong>
-        <p>
-          Vlastite i objave koje nisu otvorene ne prikazuju se
-          na Discover stranici prijavljenog korisnika.
-          Ako nema personaliziranih preporuka, pregledajte
-          ostale objave.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Pregledavanje kao gost</strong>
-        <p>
-          Gosti mogu pregledavati smještaje, ali se moraju
-          prijaviti ili registrirati za spremanje objava
-          i slanje zahtjeva.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Učitavanje novih objava</strong>
-        <p>
-          Dodatne objave automatski se učitavaju pomicanjem
-          prema dnu stranice.
-        </p>
-      </div>
+      <p>Odaberi lokaciju na karti ili u tražilici. Unesi cijenu cijelog boravka i ukupan broj osoba, uključujući sebe. Rok prijave mora biti najkasnije na dan dolaska.</p>
 
       <button type="button" class="infoPotvrdi" id="infoPotvrdi">
         U redu
@@ -125,7 +34,7 @@
 
     </dialog>
 
-    <main class="createTijelo">
+    <main class="wrap createTijelo">
       <!-- Box za greške -->
       <div
         id="errorAlert"
@@ -139,7 +48,7 @@
           margin-bottom: 15px;
         "
       ></div>
-      <h1 class="createNaslov">Create Travel Post</h1>
+      <h1 class="createNaslov">Nova objava</h1>
 
       <form
         action="/api/posts"
@@ -147,14 +56,15 @@
         class="createForma"
         id="createForm"
       >
+        <section class="lokacijaPanel">
         <!-- Lokacija -->
         <div class="formGroup">
-          <label for="lokacija" class="obavezno">Location</label>
+          <label for="lokacija" class="obavezno">Odredište</label>
           <!-- Polje samo prikazuje lokaciju odabranu na karti, ne šalje se -->
           <input
             type="text"
             id="lokacija"
-            placeholder="Search or click on the map below"
+            placeholder="Pronađi mjesto ili klikni na kartu"
             readonly
           />
         </div>
@@ -178,14 +88,16 @@
           </script>
         </div>
 
+        </section>
+        <section class="podaciPanel">
         <!-- Datumi (Dolazak i Odlazak) -->
         <div class="formRow">
           <div class="formGroup">
-            <label for="datumDolaska" class="obavezno">Arrival Date</label>
+            <label for="datumDolaska" class="obavezno">Dolazak</label>
             <input type="date" id="datumDolaska" name="datumDolaska" required />
           </div>
           <div class="formGroup">
-            <label for="datumOdlaska" class="obavezno">Departure Date</label>
+            <label for="datumOdlaska" class="obavezno">Odlazak</label>
             <input type="date" id="datumOdlaska" name="datumOdlaska" required />
           </div>
         </div>
@@ -193,25 +105,25 @@
         <!-- Cijena i Broj osoba -->
         <div class="formRow">
           <div class="formGroup">
-            <label for="ukupnaCijena" class="obavezno">Total Price (€)</label>
+            <label for="ukupnaCijena" class="obavezno">Ukupna cijena (€)</label>
             <input
               type="number"
               id="ukupnaCijena"
               name="ukupnaCijena"
-              placeholder="e.g. 500"
+              placeholder="npr. 500"
               required
             />
           </div>
           <div class="formGroup">
             <label for="brojOsoba" class="obavezno"
-              >Total People (incl. you)</label
+              >Broj osoba s tobom</label
             >
             <input
               type="number"
               id="brojOsoba"
               name="brojOsoba"
               min="2"
-              placeholder="e.g. 4"
+              placeholder="npr. 4"
               required
             />
           </div>
@@ -219,23 +131,23 @@
 
         <!-- Krajnji rok za prikupljanje -->
         <div class="formGroup">
-          <label for="krajnjiRok" class="obavezno">Deadline for Buddies</label>
+          <label for="krajnjiRok" class="obavezno">Rok za prijavu</label>
           <input type="date" id="krajnjiRok" name="krajnjiRok" required />
         </div>
 
         <!-- Slike i Vanjski oglas -->
         <div class="formGroup">
-          <label for="slikeSmjestaja">Accommodation Images (URL)</label>
+          <label for="slikeSmjestaja">Fotografije smještaja (URL)</label>
           <input
             type="text"
             id="slikeSmjestaja"
             name="slikeSmjestaja"
-            placeholder="Paste image link..."
+            placeholder="Zalijepi poveznicu na fotografiju"
           />
         </div>
 
         <div class="formGroup">
-          <label for="vanjskiOglas">External Link (e.g. Booking)</label>
+          <label for="vanjskiOglas">Poveznica na smještaj (npr. Booking)</label>
           <input
             type="url"
             id="vanjskiOglas"
@@ -246,34 +158,33 @@
 
         <!-- Tagovi / Atmosfera -->
         <div class="formGroup">
-          <label for="tagovi">Vibe Tags (comma separated)</label>
+          <label for="tagovi">Oznake odvojene zarezom</label>
           <input
             type="text"
             id="tagovi"
             name="tagovi"
-            placeholder="e.g. beach, party, chill"
+            placeholder="npr. beach, party, chill"
           />
         </div>
 
         <!-- Opis -->
         <div class="formGroup">
-          <label for="opis" class="obavezno">Description</label>
+          <label for="opis" class="obavezno">Opis putovanja</label>
           <textarea
             id="opis"
             name="opis"
             rows="4"
-            placeholder="Describe your travel plan..."
+            placeholder="Što planiraš i koga tražiš za putovanje?"
             required
           ></textarea>
         </div>
 
-        <button type="submit" class="submitGumb">Publish Post</button>
+        <button type="submit" class="submitGumb">Objavi putovanje</button>
+        </section>
       </form>
     </main>
 
-    <div id="navbar"></div>
 
-    <%- include('../components/navbar') %>
 
     <script src="/pages/create.js"></script>
   </body>

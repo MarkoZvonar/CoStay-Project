@@ -3,22 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/login.css">
     <title>CoStay — dovršavanje profila</title>
 
     <link rel="stylesheet" href="/pages/signup3.css" />
   </head>
 
-  <body>
-    <div id="reg-box">
-      <h2 class="naslov">Napravi CoStay račun</h2>
-      <h1 class="opis">Zadnji korak...</h1>
-
-      <div id="progress">
-        <a id="prog1">████</a>
-        <a id="prog2">████</a>
-        <a id="prog3">████</a>
-      </div>
-
+  <body class="authPage">
+    <%- include('../components/authIntro') %>
+    <main class="authForm" id="reg-box">
+      <%- include('../components/wordmark', { home: '/' }) %>
+      <h1 class="naslov">Dovrši profil</h1>
+      <p>Korak 3 od 3</p>
+      <div id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
       <form id="form" action="/signup3" method="POST">
         <label for="opis">Opis — neobavezno:</label>
         <textarea
@@ -29,7 +28,7 @@
           maxlength="2000"
           placeholder="Unesi opis..."
         ><%= opis %></textarea>
-        
+
         <fieldset id="tagovi">
           <legend>Ključne riječi — neobavezno</legend>
 
@@ -55,7 +54,7 @@
       </form>
 
       <p>
-        <a href="/discover">Preskoči i nastavi na Discover</a>
+        <a href="/discover">Preskoči i istraži putovanja</a>
       </p>
 
       <div id="login-container">
@@ -63,6 +62,6 @@
           <p><a href="/signup2">Vrati se</a></p>
         </div>
       </div>
-    </div>
+    </main>
   </body>
 </html>

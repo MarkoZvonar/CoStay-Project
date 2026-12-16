@@ -3,50 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/pages/search.css" />
+    <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
+    <link rel="stylesheet" href="/pages/cards.css" />
+    <script defer src="/services/cards.js"></script>
+    <link rel="stylesheet" href="/pages/search.css" />
     <script src="/components/map.js"></script>
     <script src="/components/info.js"></script>
-    <title>Search</title>
+    <title>Pretraži putovanja | CoStay</title>
   </head>
 
   <body>
-    <div class="naslov">
-      <a class="logo">Search</a>
-      <div class="ikone">
-
-        <button
-          type="button"
-          class="infoGumb"
-          id="infoGumb"
-          aria-label="Informacije o Search stranici"
-          aria-haspopup="dialog"
-          title="Informacije"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round"
-            aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 11v5"/>
-            <path d="M12 7h.01"/>
-          </svg>
-        </button>
-
-        <a href="discover.html" class="obavijestiGumb"
-          ><img src="/assets/notification.svg" alt=""
-        /></a>
-        <a href="discover.html" class="izbornikGumb"
-          ><img src="/assets/menu.svg" alt=""
-        /></a>
-      </div>
-    </div>
-
+    <%- include('../components/navbar', { page: 'search' }) %>
     <dialog class="infoProzor" id="infoProzor"
       aria-labelledby="infoNaslov">
 
       <div class="infoZaglavlje">
-        <h2 id="infoNaslov">Kako funkcionira Discover?</h2>
+        <h2 id="infoNaslov">Pretraži putovanja</h2>
 
         <button type="button" class="infoZatvori"
           id="infoZatvori" aria-label="Zatvori informacije">
@@ -54,64 +27,7 @@
         </button>
       </div>
 
-      <p>
-        Na Discover stranici možete pronaći zajedničke smještaje
-        i pridružiti se putovanjima drugih korisnika.
-      </p>
-
-      <div class="infoStavka">
-        <strong>Personalizirane preporuke</strong>
-        <p>
-          Najprije se prikazuju objave koje odgovaraju barem
-          jednom od vaših odabranih tagova na profilu.
-          Nakon njih prikazuju se ostale dostupne objave.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Spremanje objava</strong>
-        <p>
-          Pritiskom na znak + možete spremiti objavu za kasnije.
-          Ponovnim pritiskom na srce uklanjate je iz spremljenih.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Zahtjevi za pridruživanje</strong>
-        <p>
-          Organizator odlučuje hoće li prihvatiti vaš zahtjev.
-          Poslani zahtjev možete naknadno povući.
-          Nije moguće poslati zahtjev na vlastitu, zatvorenu,
-          popunjenu ili isteklu objavu.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Zašto ne vidim određene objave?</strong>
-        <p>
-          Vlastite i objave koje nisu otvorene ne prikazuju se
-          na Discover stranici prijavljenog korisnika.
-          Ako nema personaliziranih preporuka, pregledajte
-          ostale objave.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Pregledavanje kao gost</strong>
-        <p>
-          Gosti mogu pregledavati smještaje, ali se moraju
-          prijaviti ili registrirati za spremanje objava
-          i slanje zahtjeva.
-        </p>
-      </div>
-
-      <div class="infoStavka">
-        <strong>Učitavanje novih objava</strong>
-        <p>
-          Dodatne objave automatski se učitavaju pomicanjem
-          prema dnu stranice.
-        </p>
-      </div>
+      <p>Upiši naziv grada ili odaberi područje na karti. Možeš birati datume, cijenu po osobi, kapacitet i oznake. Prazna polja ne ograničavaju pretragu.</p>
 
       <button type="button" class="infoPotvrdi" id="infoPotvrdi">
         U redu
@@ -119,28 +35,30 @@
 
     </dialog>
 
+    <main class="wrap">
     <% if (query == 0) { %>
-      <form id="form" action="/search" method="POST">
+      <h1>Pretraži putovanja</h1>
+      <form class="searchForm" id="form" action="/search" method="POST">
         <div class="formGrupa">
           <div class="location-group">
             <% if (map == 0) { %>
               <input type="hidden" name="mapq" id="mapq" value="<%= kriterijiPretrage.mapq || '0' %>">
               <div class="location-text">
-                <label for="location">Location:</label>
-                <input type="text" id="location" name="location" value="<%= kriterijiPretrage.location || '' %>" />
+                <label for="location">Odredište</label>
+                <input type="text" placeholder="Upiši grad" id="location" name="location" value="<%= kriterijiPretrage.location || '' %>" />
               </div>
 
               <button type="submit" formaction="/search/spremi-kriterije" formmethod="POST" class="map-button">
-                  Show Map
+                  Prikaži kartu
               </button>
             <% } else { %>
               <div class="location-text">
-                <label for="radius">Location Radius (km):</label>
-                <input type="number" id="radius" name="radius" min="0" step="0.1" max="100" placeholder="Default: 10" value="<%= kriterijiPretrage.radius || '10' %>"/>
+                <label for="radius">Udaljenost (km)</label>
+                <input type="number" id="radius" name="radius" min="0" step="0.1" max="100" placeholder="Zadano 10" value="<%= kriterijiPretrage.radius || '10' %>"/>
               </div>
 
               <a href="/search" class="map-button">
-                <span>Hide Map</span>
+                <span>Sakrij kartu</span>
               </a>
             <% } %>
           </div>
@@ -161,51 +79,51 @@
           <% } %>
         </div>
 
-        <div id="date">
+        <div class="datePair">
           <div id="in" class="formGrupa">
-            <label for="checkin">Date of Arrival:</label>
+            <label for="checkin">Dolazak</label>
             <input type="date" id="checkin" name="checkin" value="<%= kriterijiPretrage.checkin || '' %>" />
 
             <div class="radio">
               <label class="radio-option">
                   <input type="radio" name="rcheckin" value="before" <%= (kriterijiPretrage.rcheckin === "before") ? "checked" : "" %>>
-                  Before
+                  Prije
               </label>
               <label class="radio-option">
                   <input type="radio" name="rcheckin" value="exact" <%= (!kriterijiPretrage.rcheckin || kriterijiPretrage.rcheckin === "exact") ? "checked" : "" %>>
-                  Exact
+                  Točno
               </label>
               <label class="radio-option">
                   <input type="radio" name="rcheckin" value="after" <%= (kriterijiPretrage.rcheckin === "after") ? "checked" : "" %>>
-                  After
+                  Poslije
               </label>
             </div>
           </div>
 
           <div id="out" class="formGrupa">
-            <label for="checkout">Date of Departure:</label>
+            <label for="checkout">Odlazak</label>
             <input type="date" id="checkout" name="checkout" value="<%= kriterijiPretrage.checkout || '' %>" />
 
             <div class="radio">
               <label class="radio-option">
                   <input type="radio" name="rcheckout" value="before" <%= (kriterijiPretrage.rcheckout === "before") ? "checked" : "" %>>
-                  Before
+                  Prije
               </label>
               <label class="radio-option">
                   <input type="radio" name="rcheckout" value="exact" <%= (!kriterijiPretrage.rcheckout || kriterijiPretrage.rcheckout === "exact") ? "checked" : "" %>>
-                  Exact
+                  Točno
               </label>
               <label class="radio-option">
                   <input type="radio" name="rcheckout" value="after" <%= (kriterijiPretrage.rcheckout === "after") ? "checked" : "" %>>
-                  After
+                  Poslije
               </label>
             </div>
           </div>
         </div>
 
-        <div id="date">
+        <div class="datePair">
           <div class="formGrupa">
-            <label for="price">Price:</label>
+            <label for="price">Cijena po osobi (€)</label>
             <input type="number" id="price" name="price" value="<%= kriterijiPretrage.price || '' %>" />
 
             <div class="radio">
@@ -215,7 +133,7 @@
               </label>
               <label class="radio-option">
                   <input type="radio" name="rprice" value="exact" <%= (!kriterijiPretrage.rprice || kriterijiPretrage.rprice === "exact") ? "checked" : "" %>>
-                  Exact
+                  Točno
               </label>
               <label class="radio-option">
                   <input type="radio" name="rprice" value="max" <%= (kriterijiPretrage.rprice === "max") ? "checked" : "" %>>
@@ -225,7 +143,7 @@
           </div>
 
           <div class="formGrupa">
-            <label for="capacity">Capacity:</label>
+            <label for="capacity">Ukupni kapacitet</label>
             <input type="number" id="capacity" name="capacity" value="<%= kriterijiPretrage.capacity || '' %>" />
 
             <div class="radio">
@@ -235,18 +153,18 @@
               </label>
               <label class="radio-option">
                   <input type="radio" name="rcapacity" value="exact" <%= (!kriterijiPretrage.rcapacity || kriterijiPretrage.rcapacity === "exact") ? "checked" : "" %>>
-                  Exact
+                  Točno
               </label>
               <label class="radio-option">
                   <input type="radio" name="rcapacity" value="max" <%= (kriterijiPretrage.rcapacity === "max") ? "checked" : "" %>>
                   Max
               </label>
             </div>
-          </div>          
+          </div>
         </div>
 
         <div class="tagovi">
-          <a>Tags:</a>
+          <strong>Oznake</strong>
           <label>
             <input type="checkbox" name="tags" value="Pool" <%= (Array.isArray(kriterijiPretrage.tags)? kriterijiPretrage.tags : [kriterijiPretrage.tags]).includes("Pool") ? "checked" : "" %>/>
             Pool
@@ -329,31 +247,20 @@
         </div>
 
         <div class="formGrupa">
-          <label for="organizator">Organizator:</label>
-          <input type="text" id="organizator" name="organizator" value="<%= kriterijiPretrage.organizator || '' %>" />
+          <label for="organizator">Organizator</label>
+          <input type="text" placeholder="Ime i prezime" id="organizator" name="organizator" value="<%= kriterijiPretrage.organizator || '' %>" />
         </div>
 
-        <button type="submit">Traži</button>
+        <button type="submit">Pretraži putovanja</button>
       </form>
 
     <% } else { %>
-      <div class="brojac">
-        <div class="brojacTekst">
-          <span class="brojacNadnaslov">TVOJI REZULTATI PRETRAGE</span>
-          <h1>Pronađi svoj sljedeći boravak.</h1>
-
-          <div class="brojacDetalji">
-            <div class="brojacLokacija">
-              <img src="/assets/brojacSlika.png" alt="" />
-              <span>Zagreb, Hrvatska</span>
-            </div>
-
-            <span class="brojacBroj"><%= count %> smještaja</span>
-          </div>
-        </div>
+      <div class="line searchHeading">
+        <h1>Rezultati pretrage (<%= count %>)</h1>
+        <a class="chip" href="/search">Izmijeni filtre</a>
       </div>
 
-      <div class="tijelo">
+      <div class="tijelo grid">
 
         <div id="rezultatiPretrage" style="display: contents;">
           <% if (data && data.length > 0) { %>
@@ -388,174 +295,12 @@
       </div>
     <% } %>
 
-    <div id="navbar"></div>
 
-    <%- include('../components/navbar') %>
 
+    </main>
+    <div id="obavijestiSpremnik" class="obavijestiSpremnik" aria-live="polite"></div>
     <% if (query) { %>
     <script>
-
-      const tijelo = document.querySelector(".tijelo");
-
-      // Promjena slika u galeriji i spremanje objava
-      tijelo.addEventListener("click", async (event) => {
-
-        // 1. GALERIJA SLIKA
-        const strelica = event.target.closest(".galerijaStrelica");
-
-        if (strelica) {
-          const galerija = strelica.closest(".galerija");
-          const slike = galerija.querySelectorAll(".galerijaSlika");
-          const brojac = galerija.querySelector(".galerijaBrojac");
-
-          let trenutnaSlika = 0;
-
-          slike.forEach((slika, index) => {
-            if (slika.classList.contains("aktivna")) {
-              trenutnaSlika = index;
-            }
-          });
-
-          if (strelica.classList.contains("lijevo")) {
-            trenutnaSlika--;
-
-            if (trenutnaSlika < 0) {
-              trenutnaSlika = slike.length - 1;
-            }
-          } else {
-            trenutnaSlika++;
-
-            if (trenutnaSlika >= slike.length) {
-              trenutnaSlika = 0;
-            }
-          }
-
-          slike.forEach(slika => slika.classList.remove("aktivna"));
-          slike[trenutnaSlika].classList.add("aktivna");
-
-          if (brojac) {
-            brojac.textContent = `${trenutnaSlika + 1} / ${slike.length}`;
-          }
-
-          return;
-        }
-
-        // 2. SPREMANJE OBJAVE
-        const gumb = event.target.closest(".spremiGumb");
-
-        if (gumb) {
-          const idObjava = gumb.dataset.id;
-          const spremljeno = gumb.dataset.spremljeno === "true";
-
-          const metoda = spremljeno ? "DELETE" : "POST";
-
-          gumb.disabled = true;
-
-          try {
-            const odgovor = await fetch(`/search/spremi/${idObjava}`, {
-              method: metoda,
-            });
-
-            if (!odgovor.ok) {
-              throw new Error("Spremanje objave nije uspjelo.");
-            }
-
-            if (spremljeno) {
-              gumb.textContent = "+";
-              gumb.dataset.spremljeno = "false";
-              gumb.classList.remove("spremljen");
-              gumb.setAttribute("aria-label", "Spremi objavu");
-            } else {
-              gumb.textContent = "♥";
-              gumb.dataset.spremljeno = "true";
-              gumb.classList.add("spremljen");
-              gumb.setAttribute("aria-label", "Ukloni iz spremljenih");
-            }
-
-          } catch (error) {
-            console.error(error);
-            alert("Došlo je do greške. Pokušajte ponovno.");
-          } finally {
-            gumb.disabled = false;
-          }
-        }
-      });
-
-
-      // 3. SLANJE ZAHTJEVA ZA PRIDRUŽIVANJE
-      // 3. SLANJE ZAHTJEVA ZA PRIDRUŽIVANJE
-
-      async function obradiZahtjev(gumb) {
-        const idObjava = gumb.dataset.id;
-        const status = gumb.dataset.status;
-
-        const povlacenje =
-          status === "na_cekanju" || status === "prihvacen";
-
-        // Potvrda povlačenja zahtjeva
-        if (povlacenje) {
-          const potvrda = confirm(
-            "Jesi li siguran da želiš povući zahtjev?"
-          );
-
-          if (!potvrda) return;
-        }
-
-        gumb.disabled = true;
-
-        try {
-          const odgovor = await fetch(
-            `/search/pridruzi-se/${idObjava}`,
-            {
-              method: povlacenje ? "PATCH" : "POST"
-            }
-          );
-
-          const rezultat = await odgovor.json();
-
-          if (!odgovor.ok) {
-            throw new Error(
-              rezultat.poruka || "Zahtjev nije uspio."
-            );
-          }
-
-          if (povlacenje) {
-            // Zahtjev je povučen
-            gumb.dataset.status = "povucen";
-            gumb.classList.remove("zahtjevPoslan");
-
-            gumb.innerHTML = "POŠALJI ZAHTJEV";
-
-            alert("Zahtjev je uspješno povučen!");
-          } else {
-            // Zahtjev je ponovno poslan
-            gumb.dataset.status = "na_cekanju";
-            gumb.classList.add("zahtjevPoslan");
-
-            gumb.innerHTML = `
-                <span class="tekstNormalno">ZAHTJEV POSLAN</span>
-                <span class="tekstHover">POVUCI ZAHTJEV</span>
-            `;
-
-            alert("Zahtjev za pridruživanje uspješno je poslan!");
-          }
-
-        } catch (error) {
-          console.error("Greška:", error);
-          alert(error.message || "Došlo je do greške. Pokušajte ponovno.");
-        } finally {
-          gumb.disabled = false;
-        }
-      }
-
-      // Event listener mora biti IZVAN funkcije obradiZahtjev
-      tijelo.addEventListener("click", async function (event) {
-        const gumb = event.target.closest(".zahtjevGumb");
-
-        if (!gumb) return;
-
-        await obradiZahtjev(gumb);
-      });
 
       // 4. INFINITE SCROLL ZA SEARCH
 

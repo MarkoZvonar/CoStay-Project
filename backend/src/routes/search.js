@@ -51,10 +51,7 @@ async function filter(criteria) {
           ime_lokacije,
           ime_drzave
         ),
-        id_autor (
-          ime,
-          prezime
-        ),
+        id_autor (ime, prezime, profilna_slika_url),
         OBJAVA_TAG (
           TAG (
             ime_tag
@@ -166,6 +163,7 @@ router.get("/", async (req, res) => {
   res.render("search", {
     map: 0,
     query: 0,
+    jeGost: !req.session.user?.id,
     data: [],
     ukupanBroj: 0,
     imaJos: false,
@@ -179,6 +177,7 @@ router.get("/map", async (req, res) => {
   res.render("search", {
     map: 1,
     query: 0,
+    jeGost: !req.session.user?.id,
     data: [],
     ukupanBroj: 0,
     imaJos: false,

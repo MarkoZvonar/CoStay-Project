@@ -6,55 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="author" content="Lovro Krčmarić" />
   <meta name="application-name" content="Lab1 iz WEB-a" />
-  <link rel="stylesheet" href="/pages/discover.css" />
-  <link rel="stylesheet" href="/pages/main.css" />
+  <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css" />
+    <link rel="stylesheet" href="/pages/cards.css" />
+    <script defer src="/services/cards.js"></script>
+    <link rel="stylesheet" href="/pages/discover.css" />
   <script src="/components/info.js"></script>
-  <title>Discover</title>
+  <title>Otkrij | CoStay</title>
 </head>
 
 <body>
-
-<div class="naslov">
-
-  <a class="logo" href="/discover">Discover</a>
-
-  <div class="ikone">
-
-    <button
-      type="button"
-      class="infoGumb"
-      id="infoGumb"
-      aria-label="Informacije o Discover stranici"
-      aria-haspopup="dialog"
-      title="Informacije"
-    >
-      <svg width="22" height="22" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round"
-        aria-hidden="true">
-        <circle cx="12" cy="12" r="10"/>
-        <path d="M12 11v5"/>
-        <path d="M12 7h.01"/>
-      </svg>
-    </button>
-
-    <a href="/inbox" class="obavijestiGumb" aria-label="Obavijesti">
-      <img src="/assets/notification.svg" alt="" />
-    </a>
-
-    <a href="/discover" class="izbornikGumb" aria-label="Izbornik">
-      <img src="/assets/menu.svg" alt="" />
-    </a>
-
-  </div>
-
-</div>
+    <%- include('../components/navbar', { page: 'discover' }) %>
 
 <dialog class="infoProzor" id="infoProzor"
   aria-labelledby="infoNaslov">
 
   <div class="infoZaglavlje">
-    <h2 id="infoNaslov">Kako funkcionira Discover?</h2>
+    <h2 id="infoNaslov">Kako funkcionira Otkrij?</h2>
 
     <button type="button" class="infoZatvori"
       id="infoZatvori" aria-label="Zatvori informacije">
@@ -63,9 +31,15 @@
   </div>
 
   <p>
-    Na Discover stranici možete pronaći zajedničke smještaje
-    i pridružiti se putovanjima drugih korisnika.
+    Na stranici Otkrij možete pronaći zajedničke smještaje
+    i pridružiti se putovanjima drugih korisnika. Klikom na fotografiju
+    otvorite detalje putovanja. Za razgovor s organizatorom odaberite „Poruka”.
   </p>
+
+  <div class="infoStavka">
+    <strong>Filtriranje putovanja</strong>
+    <p>Odaberite temu prema oznakama objava ili otvorite filtre za cijenu po osobi i broj slobodnih mjesta.</p>
+  </div>
 
   <div class="infoStavka">
     <strong>Personalizirane preporuke</strong>
@@ -79,7 +53,7 @@
   <div class="infoStavka">
     <strong>Spremanje objava</strong>
     <p>
-      Pritiskom na znak + možete spremiti objavu za kasnije.
+      Pritiskom na srce možete spremiti objavu za kasnije.
       Ponovnim pritiskom na srce uklanjate je iz spremljenih.
     </p>
   </div>
@@ -98,7 +72,7 @@
     <strong>Zašto ne vidim određene objave?</strong>
     <p>
       Vlastite i objave koje nisu otvorene ne prikazuju se
-      na Discover stranici prijavljenog korisnika.
+      na stranici Otkrij prijavljenog korisnika.
       Ako nema personaliziranih preporuka, pregledajte
       ostale objave.
     </p>
@@ -127,55 +101,63 @@
 
 </dialog>
 
-<div class="brojac">
-  <div class="brojacTekst">
-
-    <span class="brojacNadnaslov">
-      <%= jeGost
-        ? "DOSTUPNI SMJEŠTAJI"
-        : "TVOJE PERSONALIZIRANE PREPORUKE"
-      %>
-    </span>
-
-    <h1>Pronađi svoj sljedeći boravak.</h1>
-
-    <div class="brojacDetalji">
-
-      <div class="brojacLokacija">
-        <img src="/assets/brojacSlika.png" alt="" />
-        <span>Sve lokacije</span>
+<main class="wrap">
+  <section class="hero" aria-label="Izdvojena putovanja" hidden>
+    <img class="panorama" alt="">
+    <div class="shade"></div>
+    <div class="intro">
+      <div class="eyebrow"><svg class="icon"><use href="/assets/icons.svg#Sun"/></svg>Izdvojeno putovanje</div>
+      <h1><span></span><em>.</em></h1>
+      <div class="meta">
+        <span><svg class="icon"><use href="/assets/icons.svg#MapPin"/></svg><b></b></span>
+        <span><svg class="icon"><use href="/assets/icons.svg#CalendarDays"/></svg><b></b></span>
+        <span><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg><b></b></span>
       </div>
-
-      <span class="brojacBroj">
-        <%= brojac %> smještaja
-      </span>
-
+      <button class="btn orange" id="izdvojeno">Pogledaj putovanje <svg class="icon"><use href="/assets/icons.svg#ArrowUpRight"/></svg></button>
     </div>
-
+    <div class="slideCtrl">
+      <b></b><div class="progress"><div></div></div><span></span>
+      <button class="round" aria-label="Prethodno putovanje"><svg class="icon"><use href="/assets/icons.svg#ArrowLeft"/></svg></button>
+      <button class="round" aria-label="Sljedeće putovanje"><svg class="icon"><use href="/assets/icons.svg#ArrowRight"/></svg></button>
+    </div>
+  </section>
+  <h2 class="sectionTitle"><%= jeGost ? "Otkrij putovanja" : "Putovanja za tebe" %></h2>
+  <div class="filters">
+    <div class="scroller">
+      <% for (const [ime, ikona, filter] of [
+        ['Sve','LayoutGrid',''], ['More','Waves','more,beach,sea,plaža'],
+        ['Planine','MountainSnow','planine,planinarenje,hiking,mountains,mountain'],
+        ['Gradovi','Building2','grad,gradovi,city,cities,city break'],
+        ['Avantura','TentTree','avantura,adventure'], ['Festivali','Music2','festival,festivali,party'],
+        ['Vikend','Sun','vikend,weekend']
+      ]) { %>
+        <button class="chip <%= !filter ? 'picked' : '' %>" aria-pressed="<%= !filter %>" data-filter="<%= filter %>">
+          <svg class="icon"><use href="/assets/icons.svg#<%= ikona %>"/></svg><%= ime %>
+        </button>
+      <% } %>
+    </div>
+    <button class="chip adjust" aria-label="Filtri"><svg class="icon"><use href="/assets/icons.svg#SlidersHorizontal"/></svg>Filtri</button>
   </div>
-</div>
-
-
-
-  <div class="tijelo">
-
-    <!-- Prvo prikazujemo objave koje odgovaraju tagovima korisnika -->
+  <dialog class="filterModal" aria-label="Filtri">
+    <form method="dialog">
+      <button type="button" class="close round" value="cancel" aria-label="Zatvori" formnovalidate>×</button>
+      <h2>Filtri</h2>
+      <label>Najviša cijena po osobi (€)<input type="number" min="0" name="price" step="0.01" placeholder="Bez ograničenja"></label>
+      <label>Najmanje slobodnih mjesta<input type="number" min="1" name="seats" placeholder="Bilo koliko"></label>
+      <div class="line"><button type="reset">Poništi filtre</button><button class="btn orange" value="apply">Prikaži putovanja</button></div>
+    </form>
+  </dialog>
+  <p id="nemaRezultata" hidden>Nema putovanja za ovaj odabir. Promijeni filtre ili <a href="/search">pretraži sve objave</a>.</p>
+  <div class="tijelo grid">
+    <!-- Preporuke za prijavljene korisnike ili početna lista za goste -->
     <div id="objaveSTagovima" style="display: contents;">
       <% if (smjestaji && smjestaji.length> 0) { %>
         <% smjestaji.forEach(smjestaj=> { %>
           <%- include('../components/objavaKartica', { smjestaj: smjestaj, spremljeneObjaveIds: spremljeneObjaveIds,
             mojiZahtjevi: mojiZahtjevi, jeGost: jeGost }) %>
             <% }) %>
-              <% } else { %>
-                <p style="grid-column: 1 / -1; text-align: center; font-size: 1.2rem; color: #666;">
-                  <%= jeGost
-                    ? "Trenutno nema dostupnih objava."
-                    : "Trenutno nema objava koje odgovaraju vašim tagovima."
-                  %>
-                </p>
-                <% } %>
+              <% } %>
     </div>
-
     <!-- Separator između personaliziranih i ostalih objava -->
 
       <% if (jeGost) { %>
@@ -204,18 +186,14 @@
 
       <% } %>
 
-
   </div>
 
-
-
-  <%- include('../components/navbar') %>
-
+</main>
+    <script defer src="/services/discover.js"></script>
     <div id="obavijestiSpremnik"
         class="obavijestiSpremnik"
         aria-live="polite">
     </div>
-
 
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
 
@@ -295,390 +273,14 @@
 
     </dialog>
 
-
     <script>
-      const tijelo = document.querySelector(".tijelo");
 
-      // Promjena slika u galeriji i spremanje objava
-      tijelo.addEventListener("click", async (event) => {
-
-        // 1. GALERIJA SLIKA
-        const strelica = event.target.closest(".galerijaStrelica");
-
-        if (strelica) {
-          const galerija = strelica.closest(".galerija");
-          const slike = galerija.querySelectorAll(".galerijaSlika");
-          const brojac = galerija.querySelector(".galerijaBrojac");
-
-          let trenutnaSlika = 0;
-
-          slike.forEach((slika, index) => {
-            if (slika.classList.contains("aktivna")) {
-              trenutnaSlika = index;
-            }
-          });
-
-          if (strelica.classList.contains("lijevo")) {
-            trenutnaSlika--;
-
-            if (trenutnaSlika < 0) {
-              trenutnaSlika = slike.length - 1;
-            }
-          } else {
-            trenutnaSlika++;
-
-            if (trenutnaSlika >= slike.length) {
-              trenutnaSlika = 0;
-            }
-          }
-
-          slike.forEach(slika => slika.classList.remove("aktivna"));
-          slike[trenutnaSlika].classList.add("aktivna");
-
-          if (brojac) {
-            brojac.textContent = `${trenutnaSlika + 1} / ${slike.length}`;
-          }
-
-          return;
-        }
-
-        // 2. SPREMANJE OBJAVE
-        const gumb = event.target.closest(".spremiGumb");
-
-        if (gumb) {
-          const idObjava = gumb.dataset.id;
-          const spremljeno = gumb.dataset.spremljeno === "true";
-
-          const metoda = spremljeno ? "DELETE" : "POST";
-
-          gumb.disabled = true;
-
-          try {
-            const odgovor = await fetch(`/discover/spremi/${idObjava}`, {
-              method: metoda,
-            });
-
-            if (!odgovor.ok) {
-              throw new Error("Spremanje objave nije uspjelo.");
-            }
-
-          if (spremljeno) {
-            gumb.textContent = "+";
-            gumb.dataset.spremljeno = "false";
-            gumb.classList.remove("spremljen");
-            gumb.setAttribute("aria-label", "Spremi objavu");
-
-            prikaziObavijest(
-              "Objava je uklonjena iz spremljenih objava.",
-              "info",
-              "Objava uklonjena"
-            );
-
-          } else {
-            gumb.textContent = "♥";
-            gumb.dataset.spremljeno = "true";
-            gumb.classList.add("spremljen");
-            gumb.setAttribute("aria-label", "Ukloni iz spremljenih");
-
-            prikaziObavijest(
-              "Objava je dodana u spremljene objave.",
-              "uspjeh",
-              "Objava spremljena"
-            );
-          }
-
-          } catch (error) {
-            console.error(error);
-            prikaziObavijest("Promjena spremljenih objava nije uspjela. Pokušajte ponovno.", "greska", "Spremanje nije uspjelo");
-          } finally {
-            gumb.disabled = false;
-          }
-        }
-      });
-      // 3. SLANJE I POVLAČENJE ZAHTJEVA
-
-
-      function azurirajGumbZahtjeva(gumb, status) {
-
-        // Uklanjamo prethodne klase
-
-        gumb.classList.remove(
-          "zahtjevPoslan",
-          "zahtjevPrihvacen",
-          "zahtjevOdbijen",
-          "zahtjevPovucen"
-        );
-
-        // Pamtimo novi status
-
-        gumb.dataset.status = status;
-
-        switch (status) {
-
-          case "na_cekanju":
-
-            gumb.classList.add("zahtjevPoslan");
-
-            gumb.innerHTML = `
-              <span class="tekstNormalno">ZAHTJEV POSLAN</span>
-              <span class="tekstHover">POVUCI ZAHTJEV</span>
-            `;
-
-            break;
-
-
-          case "prihvacen":
-
-            gumb.classList.add(
-              "zahtjevPoslan",
-              "zahtjevPrihvacen"
-            );
-
-            gumb.innerHTML = `
-              <span class="tekstNormalno">ZAHTJEV PRIHVAĆEN</span>
-              <span class="tekstHover">POVUCI ZAHTJEV</span>
-            `;
-
-            break;
-
-
-          case "odbijen":
-
-            gumb.classList.add("zahtjevOdbijen");
-
-            gumb.textContent = "ZAHTJEV ODBIJEN";
-
-            break;
-
-
-          case "povucen":
-
-            gumb.classList.add("zahtjevPovucen");
-
-            gumb.innerHTML = `
-              <span class="tekstNormalno">ZAHTJEV POVUČEN</span>
-              <span class="tekstHover">POŠALJI PONOVNO</span>
-            `;
-
-            break;
-
-
-          case "nema":
-
-            gumb.textContent = "POŠALJI ZAHTJEV";
-
-            break;
-
-
-          default:
-
-            gumb.textContent = "ZAHTJEV NEDOSTUPAN";
-
-            break;
-
-        }
-
-        gumb.disabled = ![
-          "nema",
-          "na_cekanju",
-          "prihvacen",
-          "povucen"
-        ].includes(status);
-
+      const potvrdaProzor = document.getElementById("potvrdaProzor");
+      for (const id of ["potvrdaZatvori", "potvrdaOdustani", "potvrdaPrihvati"]) {
+        document.getElementById(id).onclick = () => potvrdaProzor.close(id === "potvrdaPrihvati" ? "potvrdi" : "odustani");
       }
 
-
-
-      // PROZOR ZA POTVRDU POVLACENJA ZAHTJEVA
-
-      const potvrdaProzor =
-        document.getElementById("potvrdaProzor");
-
-      const potvrdaZatvori =
-        document.getElementById("potvrdaZatvori");
-
-      const potvrdaOdustani =
-        document.getElementById("potvrdaOdustani");
-
-      const potvrdaPrihvati =
-        document.getElementById("potvrdaPrihvati");
-
-
-      potvrdaZatvori.addEventListener("click", () => {
-        potvrdaProzor.close("odustani");
-      });
-
-
-      potvrdaOdustani.addEventListener("click", () => {
-        potvrdaProzor.close("odustani");
-      });
-
-
-      potvrdaPrihvati.addEventListener("click", () => {
-        potvrdaProzor.close("potvrdi");
-      });
-
-
-      // Zatvaranje tipkom Escape
-
-      potvrdaProzor.addEventListener("cancel", (event) => {
-        event.preventDefault();
-
-        potvrdaProzor.close("odustani");
-      });
-
-
-      // Otvaranje prozora i cekanje odgovora korisnika
-
-      function potvrdiPovlacenje() {
-
-        return new Promise((resolve) => {
-
-          potvrdaProzor.returnValue = "odustani";
-
-          potvrdaProzor.addEventListener(
-            "close",
-            () => {
-              resolve(
-                potvrdaProzor.returnValue === "potvrdi"
-              );
-            },
-            { once: true }
-          );
-
-          potvrdaProzor.showModal();
-
-        });
-
-      }
-
-
-      
-      async function obradiZahtjev(gumb) {
-
-        const idObjava = gumb.dataset.id;
-        const status = gumb.dataset.status;
-
-        if (!idObjava || gumb.disabled) return;
-
-        if (![
-          "nema",
-          "povucen",
-          "na_cekanju",
-          "prihvacen"
-        ].includes(status)) return;
-
-
-        const povlacenje =
-          status === "na_cekanju" ||
-          status === "prihvacen";
-
-
-        // Potvrda povlacenja
-
-        if (povlacenje) {
-
-          const potvrda = await potvrdiPovlacenje();
-
-          if (!potvrda) return;
-
-        }
-
-
-        // Sprjecavanje visestrukih klikova
-
-        gumb.disabled = true;
-
-
-        try {
-
-          const odgovor = await fetch(
-            `/discover/pridruzi-se/${idObjava}`,
-            {
-              method: povlacenje ? "PATCH" : "POST"
-            }
-          );
-
-          const rezultat = await odgovor.json().catch(() => ({}));
-
-          if (!odgovor.ok) {
-
-            throw new Error(
-              rezultat.poruka || "Zahtjev nije uspio."
-            );
-
-          }
-
-
-          if (povlacenje) {
-
-            // Zahtjev je uspjesno povucen
-
-            azurirajGumbZahtjeva(gumb, "povucen");
-
-            prikaziObavijest(
-              "Uspješno ste povukli zahtjev za pridruživanje.",
-              "info",
-              "Zahtjev povučen"
-            );
-
-          } else {
-
-            // Zahtjev je uspjesno poslan
-
-            azurirajGumbZahtjeva(
-              gumb,
-              rezultat.zahtjev?.status_zahtjeva || "na_cekanju"
-            );
-
-            prikaziObavijest(
-              "Pričekajte da organizator odgovori na vaš zahtjev.",
-              "uspjeh",
-              "Zahtjev uspješno poslan"
-            );
-
-          }
-
-        } catch (error) {
-
-          console.error("Greška:", error);
-
-          prikaziObavijest(
-            error.message || "Došlo je do greške. Pokušajte ponovno.",
-            "greska",
-            povlacenje
-              ? "Povlačenje zahtjeva nije uspjelo"
-              : "Slanje zahtjeva nije uspjelo"
-          );
-
-        } finally {
-
-          gumb.disabled = ![
-            "nema",
-            "povucen",
-            "na_cekanju",
-            "prihvacen"
-          ].includes(gumb.dataset.status);
-
-        }
-
-      }
-
-      // Event listener za sve kartice
-
-      tijelo.addEventListener("click", async function (event) {
-
-        const gumb = event.target.closest(".zahtjevGumb[data-id]");
-
-        if (!gumb || gumb.disabled) return;
-
-        await obradiZahtjev(gumb);
-
-      });
-
-
-     // 4. INFINITE SCROLL ZA GOSTA I PRIJAVLJENOG KORISNIKA
-
+      // 4. INFINITE SCROLL ZA GOSTA I PRIJAVLJENOG KORISNIKA
 
       const jeGost = <%- JSON.stringify(jeGost) %>;
 
@@ -697,7 +299,6 @@
       const ucitavanjeOstalih =
         document.getElementById("ucitavanjeOstalih");
 
-
       if (ucitavanjeOstalih) {
 
         // Određujemo koju vrstu objava učitavamo
@@ -715,14 +316,12 @@
         let ucitavanjeUTijeku = false;
         let imaJosObjava = true;
 
-
         // Sakrivamo separator dok učitavamo preporučene objave
 
         if (separatorObjava) {
           separatorObjava.style.display =
             vrsta === "preporucene" ? "none" : "flex";
         }
-
 
         async function ucitajOstaleObjave() {
 
@@ -752,7 +351,6 @@
 
             const rezultat = await odgovor.json();
 
-
             // Odabir spremnika za nove kartice
 
             const spremnikObjava = vrsta === "ostale"
@@ -764,11 +362,9 @@
               rezultat.html
             );
 
-
             // Pamtimo poziciju sljedećeg učitavanja
 
             offset = rezultat.sljedeciOffset;
-
 
             // Provjeravamo postoje li još objave
 
@@ -820,7 +416,6 @@
 
         }
 
-
         // Pratimo približavanje korisnika dnu stranice
 
         const observer = new IntersectionObserver(
@@ -842,16 +437,12 @@
           }
         );
 
-
         observer.observe(ucitavanjeOstalih);
 
       }
 
-
-
-
-
     </script>
 </body>
 
+</html>
 </html>

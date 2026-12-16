@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/login.css">
     <title>CoStay</title>
 
     <link rel="stylesheet" href="/pages/signup2.css" />
   </head>
-  <body>
-    <div id="reg-box">
-      <h2 class="naslov">Napravi CoStay račun</h2>
-      <h1 class="opis">Sve si bliže avanturama!</h1>
-      <div id="progress">
-        <a id="prog1">████</a>
-        <a id="prog2">████</a>
-        <a id="prog3">████</a>
-      </div>
-
+  <body class="authPage">
+    <%- include('../components/authIntro') %>
+    <main class="authForm" id="reg-box">
+      <%- include('../components/wordmark', { home: '/' }) %>
+      <h1 class="naslov">Osobni podaci</h1>
+      <p>Korak 2 od 3</p>
+      <div id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
       <form id="form" action="/signup2" method="POST">
         <div id="name">
           <label for="ime">Ime:</label>
@@ -61,6 +61,6 @@
           <p><a href="/signup1">Vrati se</a></p>
         </div>
       </div>
-    </div>
+    </main>
   </body>
 </html>

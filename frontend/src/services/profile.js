@@ -27,13 +27,13 @@ async function getAllTags() {
     try {
         const response = await fetch("/profile/tags");
         if (response.redirected) {
-            throw new Error("Please log in again.");
+            throw new Error("Ponovno se prijavi.");
         }
 
         const data = await response.json();
 
         if(!response.ok) {
-            throw new Error(data.error || "Failed to load available tags.");
+            throw new Error(data.error || "Učitavanje oznaka nije uspjelo.");
         }
 
         sviTagovi = data.tagovi;
@@ -73,7 +73,7 @@ dodajTag.addEventListener("click", async () => {
         tag.ime_tag === unosTaga.value.trim());
 
     if (!odabraniTag) {
-        showMessage("Choose from available tags.");
+        showMessage("Odaberi neku od ponuđenih oznaka.");
         return;
     }
 
@@ -98,9 +98,9 @@ dodajTag.addEventListener("click", async () => {
         });
 
         if (response.redirected) {
-            throw new Error("Please log in again.");
+            throw new Error("Ponovno se prijavi.");
         } else if (!response.ok) {
-            throw new Error("Failed to add the tag.");
+            throw new Error("Dodavanje oznake nije uspjelo.");
         }
 
         const data = await response.json();
@@ -133,9 +133,9 @@ listaTagova.addEventListener("click", async(event) => {
             {method: "DELETE"});
 
         if (response.redirected) {
-            throw new Error("Please log in again.");
+            throw new Error("Ponovno se prijavi.");
         } else if (!response.ok) {
-            throw new Error("Failed to remove the tag.");
+            throw new Error("Uklanjanje oznake nije uspjelo.");
         }
 
         gumb.closest(".tag").remove();
@@ -146,34 +146,28 @@ listaTagova.addEventListener("click", async(event) => {
     }
 });
 
-//promjena foldera my posts/my requests/saved posts
-tabMojeObjave.addEventListener("click", () => {
-    mojeObjave.hidden = false;
-    mojiZahtjevi.hidden = true;
-    spremljeneObjave.hidden = true;
-
-    tabMojeObjave.className = "postoviTabAktivan";
-    tabMojiZahtjevi.className = "postoviTab";
-    tabSpremljeneObjave.className = "postoviTab";
-});
-tabMojiZahtjevi.addEventListener("click", () => {
-    mojiZahtjevi.hidden = false;
-    mojeObjave.hidden = true;
-    spremljeneObjave.hidden = true;
-
-    tabMojiZahtjevi.className = "postoviTabAktivan";
-    tabMojeObjave.className = "postoviTab";
-    tabSpremljeneObjave.className = "postoviTab";
-});
-tabSpremljeneObjave.addEventListener("click", () => {
-    spremljeneObjave.hidden = false;
-    mojeObjave.hidden = true;
-    mojiZahtjevi.hidden = true;
-
-    tabSpremljeneObjave.className = "postoviTabAktivan";
-    tabMojeObjave.className = "postoviTab";
-    tabMojiZahtjevi.className = "postoviTab";
-});
+// Izravna poveznica iz navigacije i povratak kroz povijest preglednika.
+const karticeProfila = [
+  [tabMojeObjave, mojeObjave, ""],
+  [tabMojiZahtjevi, mojiZahtjevi, "#zahtjevi"],
+  [tabSpremljeneObjave, spremljeneObjave, "#spremljeno"],
+];
+function prikaziKarticu() {
+  const aktivna = karticeProfila.find(([, , hash]) => hash === location.hash) || karticeProfila[0];
+  for (const [gumb, dio] of karticeProfila) {
+    dio.hidden = dio !== aktivna[1];
+    gumb.className = dio.hidden ? "postoviTab" : "postoviTabAktivan";
+    gumb.setAttribute("aria-pressed", String(!dio.hidden));
+  }
+  const spremljeno = aktivna[1] === spremljeneObjave;
+  document.querySelector(".savedGumb").setAttribute("aria-current", spremljeno ? "page" : "false");
+  document.querySelector(".profileGumb").setAttribute("aria-current", spremljeno ? "false" : "page");
+}
+for (const [gumb, , hash] of karticeProfila) {
+  gumb.addEventListener("click", () => { location.hash = hash; });
+}
+window.addEventListener("hashchange", prikaziKarticu);
+prikaziKarticu();
 
 spremljeneObjave.addEventListener("click", async (event) => {
   const gumb = event.target.closest(".spremiGumb");
@@ -189,11 +183,11 @@ spremljeneObjave.addEventListener("click", async (event) => {
     );
 
     if (odgovor.redirected) {
-      throw new Error("Please log in again.");
+      throw new Error("Ponovno se prijavi.");
     }
 
     if (!odgovor.ok) {
-      throw new Error("Failed to remove the saved post.");
+      throw new Error("Uklanjanje objave nije uspjelo.");
     }
 
     gumb.closest(".kartica").remove();
@@ -201,7 +195,7 @@ spremljeneObjave.addEventListener("click", async (event) => {
     if (!spremljeneObjave.querySelector(".kartica")) {
       const poruka = document.createElement("p");
       poruka.className = "postoviPoruka";
-      poruka.textContent = "You haven't saved any posts yet.";
+      poruka.textContent = "Još nemaš spremljenih objava.";
       spremljeneObjave.replaceChildren(poruka);
     }
   } catch (error) {

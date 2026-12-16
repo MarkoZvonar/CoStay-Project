@@ -13,7 +13,7 @@
     display: inline-block;
     margin-bottom: 20px;
 
-    color: #344e41;
+    color: var(--ink);
     font-size: 14px;
     text-decoration: none;
 }
@@ -25,7 +25,7 @@
 .recenzijeHeader h1 {
     margin-bottom: 15px;
 
-    color: #263b30;
+    color: var(--ink);
     font-size: 30px;
 }
 
@@ -34,11 +34,11 @@
     align-items: center;
     gap: 7px;
 
-    color: #263b30;
+    color: var(--ink);
 }
 
 .velikaZvjezdica {
-    color: #e5a900;
+    color: var(--orange);
     font-size: 27px;
 }
 
@@ -99,7 +99,7 @@
 }
 
 .autorIme {
-    color: #263b30;
+    color: var(--ink);
     font-size: 16px;
     font-weight: bold;
 }
@@ -111,13 +111,13 @@
 
 .recenzijaOcjena {
     flex-shrink: 0;
-    color: #263b30;
+    color: var(--ink);
     font-size: 15px;
     font-weight: bold;
 }
 
 .recenzijaOcjena span {
-    color: #e5a900;
+    color: var(--orange);
     font-size: 19px;
 }
 
@@ -141,7 +141,7 @@
 
 .prazneRecenzije h2 {
     margin-bottom: 10px;
-    color: #263b30;
+    color: var(--ink);
     font-size: 21px;
 }
 

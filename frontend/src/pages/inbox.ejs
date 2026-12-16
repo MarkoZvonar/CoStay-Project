@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/inbox.css" />
     <title>Inbox | CoStay</title>
@@ -11,37 +12,7 @@
     <script src="/components/info.js"></script>
   </head>
   <body>
-    <div class="naslov">
-      <a class="logo">Inbox</a>
-      <div class="ikone">
-
-        <button
-          type="button"
-          class="infoGumb"
-          id="infoGumb"
-          aria-label="Kako koristiti Inbox"
-          aria-haspopup="dialog"
-          title="Informacije"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round"
-            aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 11v5"/>
-            <path d="M12 7h.01"/>
-          </svg>
-        </button>
-
-        <a href="discover.html" class="obavijestiGumb"
-          ><img src="/assets/notification.svg" alt=""
-        /></a>
-        <a href="discover.html" class="izbornikGumb"
-          ><img src="/assets/menu.svg" alt=""
-        /></a>
-      </div>
-    </div>
-
+    <%- include('../components/navbar', { page: 'inbox' }) %>
     <dialog class="infoProzor" id="infoProzor"
       aria-labelledby="infoNaslov">
 
@@ -62,7 +33,7 @@
       <div class="infoStavka">
         <strong>Započni razgovor</strong>
         <p>
-          Klikni na „Message” na tuđoj objavi i otvorit će se razgovor
+          Klikni na „Poruka” na tuđoj objavi i otvorit će se razgovor
           s autorom. Ako već razgovaraš s tom osobom, otvorit će se
           vaš postojeći razgovor, neovisno o objavi.
         </p>
@@ -79,7 +50,7 @@
       <div class="infoStavka">
         <strong>Pošalji poruku</strong>
         <p>
-          Napiši poruku u polje „Tvoja poruka” i klikni „Pošalji”.
+          Napiši poruku u polje na dnu razgovora i pritisni narančasti gumb za slanje.
           Jedna poruka može imati do 2000 znakova.
         </p>
       </div>
@@ -113,16 +84,16 @@
 
     </dialog>
     <main
-      class="inboxTijelo"
+      class="wrap inboxTijelo"
       data-supabase-url="<%= supabaseUrl %>"
       data-supabase-key="<%= supabaseKey %>"
     >
       <header class="inboxZaglavlje">
         <div>
-          <h1>Inbox</h1>
+          <h1>Poruke</h1>
           <p>Dogovori sljedeće putovanje.</p>
         </div>
-        <button id="osvjezi" type="button" class="sekundarniGumb">
+        <button id="osvjezi" type="button" class="chip">
           Osvježi
         </button>
       </header>
@@ -139,9 +110,14 @@
         </section>
         <section class="chat" aria-labelledby="chatNaslov">
           <header class="chatZaglavlje">
-            <h2 id="chatNaslov">Odaberi razgovor</h2>
-            <p id="chatSudionici" class="chatNapomena" hidden></p>
-            <p class="chatNapomena">Prikazuje se do 100 najnovijih poruka.</p>
+            <button type="button" class="back" id="natrag" aria-label="Natrag na razgovore">
+              <svg class="icon"><use href="/assets/icons.svg#ArrowLeft"/></svg>
+            </button>
+            <div id="chatSlika"></div>
+            <div>
+              <h2 id="chatNaslov">Odaberi razgovor</h2>
+              <p id="chatSudionici" class="chatNapomena" hidden></p>
+            </div>
           </header>
           <div
             id="porukeLista"
@@ -155,18 +131,20 @@
             </p>
           </div>
           <form id="porukaObrazac" class="porukaObrazac">
-            <label for="sadrzaj">Tvoja poruka</label>
+
             <div class="unosRed">
               <textarea
                 id="sadrzaj"
                 name="sadrzaj"
-                rows="2"
+                rows="1" aria-label="Tvoja poruka"
                 maxlength="2000"
                 required
                 disabled
                 placeholder="Napiši poruku…"
               ></textarea>
-              <button id="posalji" type="submit" disabled>Pošalji</button>
+              <button id="posalji" type="submit" disabled aria-label="Pošalji">
+                <svg class="icon"><use href="/assets/icons.svg#Send"/></svg>
+              </button>
             </div>
             <p id="slanjeStatus" role="status" aria-live="polite"></p>
           </form>
@@ -174,6 +152,6 @@
       </div>
       <noscript>Za razmjenu poruka uključi JavaScript u pregledniku.</noscript>
     </main>
-    <%- include('../components/navbar') %>
+
   </body>
 </html>

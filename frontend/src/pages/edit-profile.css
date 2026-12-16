@@ -1,106 +1,42 @@
-.editProfilePage .profilGornjiDio {
-  grid-template-columns: minmax(0, 1fr);
-  width: calc(100% - 32px);
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
-  min-height: calc(100dvh - 130px);
+.editProfilePage main {
+  max-width: 530px;
 }
-
+.editProfilePage .profile {
+  display: block;
+  margin-top: 24px;
+}
+.editProfilePage #pregledProfilne {
+  margin: auto;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+}
 .editProfileForm {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  max-width: 420px;
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 9px;
 }
-
-/* Gumbi za upravljanje profilnom slikom */
+.editProfileForm label {
+  margin-top: 8px;
+  font-weight: 650;
+}
 .gumbiProfilneSlike {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
+  gap: 18px;
+  margin: 12px 0;
+  font-size: 14px;
 }
-
-.gumbiProfilneSlike button {
-  padding: 9px 16px;
-  border: none;
-  border-radius: 9px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-/* Gumb za promjenu profilne slike */
 #promijeniSliku {
-  background-color: #e2e8e3;
-  color: #344e41;
+  font-weight: 750;
 }
-
-#promijeniSliku:hover {
-  background-color: #cedbd1;
-}
-/* Gumb za uklanjanje profilne slike */
-#ukloniProfilnuSliku {
-  background-color: #f2f2f2;
-  color: #555;
-}
-
-#ukloniProfilnuSliku:hover:not(:disabled) {
-  background-color: #fbe9e9;
-  color: #b23a3a;
-}
-
-#ukloniProfilnuSliku:disabled {
-  background-color: #f7f7f7;
-  color: #aaa;
-  cursor: not-allowed;
-}
-
-/* Polja za uređivanje profila */
-.editProfileForm label {
+.editProfilePage .profile form .addGumb {
+  background: var(--orange);
   margin-top: 12px;
-  font-weight: bold;
+  padding: 14px;
+  font-size: 16px;
 }
-
-.editProfileForm input:not([type="file"]):not([type="hidden"]),
-.editProfileForm textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px;
-
-  background-color: #f7f8f7;
-  border: 1px solid #e2e8e3;
-  border-radius: 9px;
-
-  font: inherit;
-  color: #263b30;
-}
-
-.editProfileForm textarea {
-  min-height: 120px;
-  resize: vertical;
-}
-
-/* Gumb za spremanje promjena */
-.editProfileForm .addGumb {
-  align-self: center;
-  margin-top: 20px;
-}
-
-/* Odustajanje od uređivanja */
 .editProfileForm a {
-  align-self: center;
-  margin-top: 5px;
-
-  color: #344e41;
-  text-decoration: none;
-}
-
-.editProfileForm a:hover {
-  text-decoration: underline;
+  text-align: center;
+  padding: 10px;
 }

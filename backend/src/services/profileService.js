@@ -67,7 +67,7 @@ export async function osnovniPodaci(db, id) {
 const poljaObjave = `
   *,
   id_lokacije (ime_lokacije, ime_drzave),
-  id_autor (ime, prezime),
+  id_autor (ime, prezime, profilna_slika_url),
   OBJAVA_SLIKA (id_slika, url_slika),
   OBJAVA_TAG (TAG (ime_tag))
 `;

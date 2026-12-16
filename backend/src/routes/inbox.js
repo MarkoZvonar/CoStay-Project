@@ -113,7 +113,7 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
       .select(`
         id_razgovor,
         razgovor_tip,
-        sudionici:SUGOVORNIK(id_sugovornik,korisnik:KORISNIK(ime,prezime)),
+        sudionici:SUGOVORNIK(id_sugovornik,korisnik:KORISNIK(ime,prezime,profilna_slika_url)),
         zadnja:PORUKA(id_poruka,poruka,vrijeme_slanja)
       `)
       .in("id_razgovor", razgovorIds)
@@ -144,6 +144,7 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
         id: razgovor.id_razgovor,
         naziv: grupni ? `Grupa · ${naziv || "Razgovor"}` : naziv || "Razgovor",
         grupni,
+        slika: grupni ? null : sugovornici[0]?.korisnik?.profilna_slika_url || null,
         sudionici,
         zadnjaPoruka: zadnjaPoruka?.poruka || "",
         vrijeme: zadnjaPoruka?.vrijeme_slanja || null,
