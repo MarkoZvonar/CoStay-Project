@@ -1,3 +1,4 @@
+import { notice } from "../utils/notice.js";
 import * as servis from "../services/profileService.js";
 import * as postServis from "../services/postService.js";
 
@@ -9,9 +10,7 @@ function klijent(req) {
 //Prikaz korisničkog profila
 export async function prikaziProfil(req, res) {
   if (!req.session.accessToken) {
-    return res
-      .status(401)
-      .send('Please log in again. <a href="/logout">Log out</a>');
+    return notice(res, 401, "Odjavi se pa se ponovno prijavi.", "/logout");
   }
 
   const profil = await servis.dohvatiProfil(
@@ -20,7 +19,7 @@ export async function prikaziProfil(req, res) {
   );
 
   if (!profil) {
-    return res.status(404).send("Profile not found.");
+    return notice(res, 404, "Profil nije pronađen.");
   }
 
   return res.render("profile", profil);
@@ -95,7 +94,7 @@ export async function prikaziUredivanje(req, res) {
   );
 
   if (!profil) {
-    return res.status(404).send("Profile not found.");
+    return notice(res, 404, "Profil nije pronađen.");
   }
 
   return res.render("edit-profile", profil);
@@ -106,9 +105,7 @@ export async function spremiProfil(req, res, next) {
   const podaci = servis.pripremiPodatke(req.body ?? {});
 
   if (!podaci) {
-    return res.status(400).send(
-      "First name, last name and location are required.",
-    );
+    return notice(res, 400, "Unesi ime, prezime i mjesto stanovanja.", "/profile/edit");
   }
 
   const ukloniSliku = req.body.ukloniSliku === "true";
@@ -121,7 +118,7 @@ export async function spremiProfil(req, res, next) {
   );
 
   if (!zapis) {
-    return res.status(403).send("Your profile could not be updated.");
+    return notice(res, 403, "Promjene profila nisu spremljene.", "/profile/edit");
   }
 
   //Ažuriranje podataka koje druge stranice čitaju iz sesije

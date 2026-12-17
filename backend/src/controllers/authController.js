@@ -1,3 +1,5 @@
+import { notice } from "../utils/notice.js";
+import { clearSessionCookie } from "../config/cookie.js";
 import "../config/env.js";
 import { createAuthClient } from "../config/supabase.js";
 import { createOAuthClient } from "../config/oauthClient.js";
@@ -46,9 +48,7 @@ async function startOAuth(provider, req, res, next) {
       delete req.session.oauthStorage;
       delete req.session.oauthStartedAt;
       await saveSession(req);
-      return res
-        .status(503)
-        .send("Prijavu trenutačno nije moguće pokrenuti. Pokušaj ponovno.");
+      return notice(res, 503, "Prijavu trenutačno nije moguće pokrenuti. Pokušaj ponovno.", "/login");
     }
     // PKCE podatke moramo spremiti PRIJE odlaska na Google/GitHub.
     await saveSession(req);
@@ -84,12 +84,7 @@ export const authCallback = async (req, res, next) => {
       delete req.session.oauthStorage;
       delete req.session.oauthStartedAt;
       await saveSession(req);
-      return res
-        .status(400)
-        .send(
-          "Prijava je otkazana, istekla ili nije pokrenuta u ovom pregledniku. " +
-            '<a href="/login">Pokreni prijavu ponovno.</a>',
-        );
+      return notice(res, 400, "Prijava je otkazana, istekla ili nije pokrenuta u ovom pregledniku.", "/login");
     }
     // Preuzimamo PKCE podatke i uklanjamo ih iz Express sesije.
     const oauthStorage = req.session.oauthStorage;
@@ -104,21 +99,11 @@ export const authCallback = async (req, res, next) => {
     if (error || !data?.session || !data?.user) {
       const temporaryError =
         error && (!error.status || error.status >= 500 || error.status === 429);
-      return res
-        .status(temporaryError ? 503 : 401)
-        .send(
-          "Prijavu nije moguće dovršiti. " +
-            '<a href="/login">Pokreni prijavu ponovno.</a>',
-        );
+      return notice(res, temporaryError ? 503 : 401, "Prijavu nije moguće dovršiti.", "/login");
     }
     const { user, session: authSession } = data;
     if (!user.email || !user.email_confirmed_at) {
-      return res
-        .status(403)
-        .send(
-          "Za prijavu je potrebna potvrđena email adresa. " +
-            '<a href="/login">Povratak na prijavu.</a>',
-        );
+      return notice(res, 403, "Za prijavu je potrebna potvrđena adresa.", "/login");
     }
     // Nakon uspješne autentifikacije mijenjamo ID Express sesije.
     await regenerateSession(req);
@@ -155,7 +140,7 @@ export const emailLogin = async (req, res, next) => {
     !password ||
     password.length > 128
   ) {
-    return res.status(400).send("Unesi email i lozinku.");
+    return notice(res, 400, "Unesi adresu e-pošte i lozinku.", "/login");
   }
   try {
     // Zaseban klijent za ovaj pokušaj prijave.
@@ -166,18 +151,12 @@ export const emailLogin = async (req, res, next) => {
     });
     if (error) {
       if (!error.status || error.status >= 500) {
-        return res
-          .status(503)
-          .send("Prijava trenutačno nije dostupna. Pokušaj ponovno.");
+        return notice(res, 503, "Prijava trenutačno nije dostupna. Pokušaj ponovno.", "/login");
       }
-      return res
-        .status(401)
-        .send(
-          "Prijava nije uspjela. Provjeri email, lozinku i je li email adresa potvrđena.",
-        );
+      return notice(res, 401, "Provjeri adresu e-pošte i lozinku te je li adresa potvrđena.", "/login", { title: "Prijava nije uspjela", showRecovery: true });
     }
     if (!data.user || !data.session) {
-      return res.status(401).send("Prijava nije dovršena.");
+      return notice(res, 401, "Prijava nije dovršena.", "/login");
     }
     await regenerateSession(req);
     // Spremamo potvrđeni identitet, ne lozinku.
@@ -203,7 +182,7 @@ export const emailLogin = async (req, res, next) => {
 export const forgotPassword = async (req, res, next) => {
   const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
   if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).send("Unesi ispravnu email adresu.");
+    return notice(res, 400, "Unesi ispravnu adresu.", "/forgot-password");
   }
   try {
     res.set("Cache-Control", "no-store");
@@ -222,14 +201,10 @@ export const forgotPassword = async (req, res, next) => {
       // Ne ispisujemo email, tokene ili sadržaj poveznice.
       console.error("Oporavak lozinke — kod:", error.code || "UNKNOWN");
       if (error.status === 429) {
-        return res
-          .status(429)
-          .send("Previše pokušaja. Pričekaj prije ponovnog slanja zahtjeva.");
+        return notice(res, 429, "Previše pokušaja. Pričekaj prije ponovnog slanja zahtjeva.", "/forgot-password");
       }
       if (!error.status || error.status >= 500) {
-        return res
-          .status(503)
-          .send("Slanje trenutačno nije dostupno. Pokušaj ponovno kasnije.");
+        return notice(res, 503, "Slanje trenutačno nije dostupno. Pokušaj ponovno kasnije.", "/forgot-password");
       }
       // Za ostale odgovore ne otkrivamo postoji li račun.
     } else {
@@ -237,17 +212,13 @@ export const forgotPassword = async (req, res, next) => {
       req.session.recoveryRequest = recoveryRequest;
       await saveSession(req);
     }
-    return res.status(200).send(`
-      <h2>Provjeri email</h2>
-      <p>
-        Ako je oporavak moguć za unesenu adresu,
-        dobit ćeš poveznicu za postavljanje nove lozinke.
-      </p>
-      <p>
-        Poveznicu otvori u istom pregledniku u kojem si poslala zahtjev.
-      </p>
-      <a href="/login">Povratak na prijavu</a>
-    `);
+    return notice(res, 200,
+      "Ako je za ovu adresu moguć oporavak računa, stići će ti poveznica za novu lozinku. Otvori je u istom pregledniku iz kojeg je poslan zahtjev.",
+      "/login", {
+        title: "Provjeri e-poštu",
+        detail: "Ako poruka ne stigne za nekoliko minuta, provjeri mapu neželjene pošte.",
+      },
+    );
   } catch (error) {
     next(error);
   }
@@ -268,12 +239,7 @@ export const recoveryCallback = async (req, res, next) => {
       elapsed <= 30 * 60 * 1000 &&
       recoveryRequest?.oauthStorage;
     if (req.query.error || !code || !validRequest) {
-      return res
-        .status(400)
-        .send(
-          "Poveznica nije valjana, pokušaj je istekao ili je otvoren u drugom pregledniku. " +
-            '<a href="/forgot-password">Zatraži novu poveznicu.</a>',
-        );
+      return notice(res, 400, "Poveznica nije valjana, pokušaj je istekao ili je otvoren u drugom pregledniku.", "/forgot-password", { title: "Oporavak lozinke" });
     }
     // Pokušaj oporavka trošimo prije razmjene koda.
     delete req.session.recoveryRequest;
@@ -290,23 +256,14 @@ export const recoveryCallback = async (req, res, next) => {
     ) {
       const unavailable =
         error && (!error.status || error.status >= 500 || error.status === 429);
-      return res
-        .status(unavailable ? 503 : 400)
-        .send(
-          "Oporavak nije moguće potvrditi. " +
-            '<a href="/forgot-password">Zatraži novu poveznicu.</a>',
-        );
+      return notice(res, unavailable ? 503 : 400, "Oporavak nije moguće potvrditi.", "/forgot-password", { title: "Oporavak lozinke" });
     }
     const tokenExpiresAt = data.session.expires_at;
     if (
       !Number.isFinite(tokenExpiresAt) ||
       tokenExpiresAt * 1000 <= Date.now()
     ) {
-      return res
-        .status(400)
-        .send(
-          'Poveznica je istekla. <a href="/forgot-password">Zatraži novu.</a>',
-        );
+      return notice(res, 400, "Poveznica je istekla.", "/forgot-password", { title: "Oporavak lozinke" });
     }
     // Nova Express sesija: ne prenosimo eventualnu staru prijavu.
     await regenerateSession(req);
@@ -337,12 +294,7 @@ export const showResetPassword = (req, res) => {
     !Number.isFinite(recovery.expiresAt) ||
     recovery.expiresAt <= Date.now()
   ) {
-    return res
-      .status(401)
-      .send(
-        "Za postavljanje lozinke potrebna je valjana poveznica iz emaila. " +
-          '<a href="/forgot-password">Zatraži novu poveznicu.</a>',
-      );
+    return notice(res, 401, "Za postavljanje lozinke potrebna je valjana poveznica iz emaila.", "/forgot-password", { title: "Oporavak lozinke" });
   }
   return res.render("reset-password", {
     formToken: recovery.formToken,
@@ -362,11 +314,7 @@ export const resetPassword = async (req, res, next) => {
     !Number.isFinite(recovery.expiresAt) ||
     recovery.expiresAt <= Date.now()
   ) {
-    return res
-      .status(401)
-      .send(
-        'Oporavak je istekao. <a href="/forgot-password">Zatraži novu poveznicu.</a>',
-      );
+    return notice(res, 401, "Oporavak je istekao.", "/forgot-password", { title: "Oporavak lozinke" });
   }
   const receivedToken = req.body?.recoveryFormToken;
   const validTokenFormat = (value) =>
@@ -379,9 +327,7 @@ export const resetPassword = async (req, res, next) => {
       Buffer.from(recovery.formToken, "hex"),
     )
   ) {
-    return res
-      .status(403)
-      .send("Zahtjev nije potvrđen. Osvježi obrazac i pokušaj ponovno.");
+    return notice(res, 403, "Zahtjev nije potvrđen. Osvježi obrazac i pokušaj ponovno.", "/auth/reset-password");
   }
   const password = req.body?.password;
   const passwordConfirm = req.body?.passwordConfirm;
@@ -391,19 +337,15 @@ export const resetPassword = async (req, res, next) => {
     password.length < 12 ||
     password.length > 128
   ) {
-    return res
-      .status(400)
-      .send("Lozinka mora imati između 12 i 128 znakova. Vrati se na obrazac.");
+    return notice(res, 400, "Lozinka mora imati između 12 i 128 znakova. Vrati se na obrazac.", "/auth/reset-password");
   }
 
   if (typeof passwordConfirm !== "string" || password !== passwordConfirm) {
-    return res
-      .status(400)
-      .send("Lozinke se ne podudaraju. Vrati se na obrazac.");
+    return notice(res, 400, "Lozinke se ne podudaraju. Vrati se na obrazac.", "/auth/reset-password");
   }
   const sessionId = req.sessionID;
   if (passwordUpdatesInProgress.has(sessionId)) {
-    return res.status(409).send("Promjena lozinke već je u tijeku. Pričekaj.");
+    return notice(res, 409, "Promjena lozinke već je u tijeku. Pričekaj.", "/auth/reset-password");
   }
   passwordUpdatesInProgress.add(sessionId);
   try {
@@ -418,16 +360,12 @@ export const resetPassword = async (req, res, next) => {
         !userError.status ||
         userError.status >= 500 ||
         userError.status === 429;
-      return res
-        .status(unavailable ? 503 : 401)
-        .send(
-          unavailable
+      return notice(res, unavailable ? 503 : 401, unavailable
             ? "Provjera trenutačno nije dostupna. Pokušaj ponovno."
-            : "Oporavak više nije valjan. Zatraži novu poveznicu.",
-        );
+            : "Oporavak više nije valjan. Zatraži novu poveznicu.", "/auth/reset-password");
     }
     if (!user || user.id !== recovery.userId) {
-      return res.status(401).send("Identitet za oporavak nije potvrđen.");
+      return notice(res, 401, "Identitet za oporavak nije potvrđen.", "/forgot-password", { title: "Oporavak lozinke" });
     }
     // Sesiju postavljamo samo na ovaj zasebni Supabase klijent.
     const { error: sessionError } = await authClient.auth.setSession({
@@ -435,11 +373,7 @@ export const resetPassword = async (req, res, next) => {
       refresh_token: recovery.refreshToken,
     });
     if (sessionError) {
-      return res
-        .status(401)
-        .send(
-          "Sesiju oporavka nije moguće pripremiti. Zatraži novu poveznicu.",
-        );
+      return notice(res, 401, "Sesiju oporavka nije moguće pripremiti. Zatraži novu poveznicu.", "/forgot-password", { title: "Oporavak lozinke" });
     }
     const { data, error } = await authClient.auth.updateUser({
       password,
@@ -448,41 +382,22 @@ export const resetPassword = async (req, res, next) => {
       console.error("Promjena lozinke — kod:", error.code || "UNKNOWN");
       const unavailable =
         !error.status || error.status >= 500 || error.status === 429;
-      return res
-        .status(unavailable ? 503 : 400)
-        .send(
-          unavailable
+      return notice(res, unavailable ? 503 : 400, unavailable
             ? "Promjena trenutačno nije dostupna. Pokušaj ponovno kasnije."
-            : "Lozinka nije promijenjena. Odaberi novu lozinku koja zadovoljava pravila računa.",
-        );
+            : "Lozinka nije promijenjena. Odaberi novu lozinku koja zadovoljava pravila računa.", "/auth/reset-password");
     }
     if (!data.user || data.user.id !== recovery.userId) {
-      return res
-        .status(500)
-        .send("Rezultat promjene nije moguće potvrditi. Pokušaj se prijaviti.");
+      return notice(res, 500, "Rezultat promjene nije moguće potvrditi. Pokušaj se prijaviti.", "/login");
     }
     // Lozinka je promijenjena; uklanjamo lokalnu sesiju oporavka.
     return req.session.destroy((destroyError) => {
       passwordUpdatesInProgress.delete(sessionId);
-      res.clearCookie("app.sid", {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax",
-      });
+      clearSessionCookie(res);
       if (destroyError) {
         console.error("Brisanje sesije oporavka nije uspjelo.");
-        return res
-          .status(500)
-          .send(
-            "Lozinka je promijenjena, ali završetak sesije nije uspio. " +
-              '<a href="/login">Prijavi se novom lozinkom.</a>',
-          );
+        return notice(res, 500, "Lozinka je promijenjena, ali završetak sesije nije uspio.", "/login");
       }
-      return res.send(`
-        <h2>Lozinka je promijenjena</h2>
-        <p>Sada se možeš prijaviti svojim emailom i novom CoStay lozinkom.</p>
-        <a href="/login">Idi na prijavu</a>
-      `);
+      return notice(res, 200, "Sada se možeš prijaviti novom lozinkom.", "/login", { title: "Lozinka je promijenjena" });
     });
   } catch (error) {
     next(error);

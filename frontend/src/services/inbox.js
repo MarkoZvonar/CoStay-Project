@@ -24,9 +24,11 @@ let povezivanjeRealtime = false;
 async function api(url, options = {}) {
   const odgovor = await fetch(url, { ...options, headers: { "Content-Type": "application/json", ...options.headers } });
   if (odgovor.redirected) {
+    window.location.replace(odgovor.url);
     throw new Error("Za pristup inboxu prijavi se i dovrši profil.");
   }
   if (odgovor.status === 401) {
+    window.location.replace("/login");
     throw new Error("Prijava je istekla. Ponovno se prijavi za pristup porukama.");
   }
   if (!odgovor.ok) {
@@ -112,7 +114,9 @@ function prikaziRazgovore(razgovori) {
       prazno(poruke, "Učitavanje poruka…");
       try {
         await ucitajPoruke();
-      } catch (error) { status.textContent = error.message; }
+      } catch (error) {
+        if (odabrani?.id === razgovor.id) prazno(poruke, error.message);
+      }
     });
     lista.append(gumb);
   }

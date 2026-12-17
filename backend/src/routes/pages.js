@@ -1,3 +1,5 @@
+import { notice } from "../utils/notice.js";
+import { clearSessionCookie } from "../config/cookie.js";
 import express from "express";
 import { requireRegistered } from "../middleware/requireRegistered.js";
 import { createAuthClient, createUserClient } from "../config/supabase.js";
@@ -85,14 +87,14 @@ router.post("/signup1", async (req, res, next) => {
   const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
   const password = req.body.password;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
-    return res.status(400).send("Unesi ispravnu email adresu.");
+    return notice(res, 400, "Unesi ispravnu adresu.", "/signup1");
   }
   if (
     typeof password !== "string" ||
     password.length < 12 ||
     password.length > 128
   ) {
-    return res.status(400).send("Lozinka mora imati između 12 i 128 znakova.");
+    return notice(res, 400, "Lozinka mora imati između 12 i 128 znakova.", "/signup1");
   }
   // Uklanjamo eventualnu lozinku iz starog toka registracije.
   delete req.session.password;
@@ -109,30 +111,18 @@ router.post("/signup1", async (req, res, next) => {
     if (error) {
       console.error("Email registracija — kod:", error.code || "UNKNOWN");
       if (error.status === 429) {
-        return res
-          .status(429)
-          .send(
-            "Previše pokušaja ili slanja emailova. Pričekaj prije ponovnog pokušaja.",
-          );
+        return notice(res, 429, "Pričekaj nekoliko minuta prije ponovnog slanja.", "/signup1");
       }
-      return res
-        .status(400)
-        .send(
-          "Registracija nije uspjela. Provjeri podatke i postavke slanja emaila.",
-        );
+      return notice(res, 400, "Registracija nije uspjela. Provjeri unesene podatke i pokušaj ponovno.", "/signup1");
     }
-    return res.send(`
-      <h2>Provjeri email</h2>
-      <p>
-        Ako je registracija moguća, dobit ćeš poveznicu
-        za potvrdu email adrese.
-      </p>
-      <p>
-        Nakon potvrde prijavi se svojim emailom i lozinkom.
-        Ako račun već postoji, koristi prijavu.
-      </p>
-      <a href="/login">Idi na prijavu</a>
-    `);
+    return notice(res, 200,
+      "Za potvrdu adrese otvori poveznicu iz e-pošte u istom pregledniku u kojem je započeta registracija.",
+      "/login", {
+        title: "Provjeri e-poštu",
+        detail: "Ako već imaš potvrđen račun s tom adresom, nova poruka za potvrdu neće stići. Prijavi se postojećom lozinkom.",
+        showRecovery: true,
+      },
+    );
   } catch (error) {
     next(error);
   }
@@ -142,11 +132,7 @@ router.get("/signup2", requireIdentity, async (req, res, next) => {
   try {
     const accessToken = req.session.accessToken;
     if (!accessToken) {
-      return res
-        .status(401)
-        .send(
-          'Potrebna je nova prijava. <a href="/logout">Odjavi se</a> pa se ponovno prijavi.',
-        );
+      return notice(res, 401, "Potrebna je nova prijava.", "/logout");
     }
     const korisnickiSupabase = createUserClient(accessToken);
     const { data: profil, error } = await korisnickiSupabase
@@ -176,42 +162,32 @@ router.post("/signup2", requireIdentity, async (req, res, next) => {
   const mjestoStanovanja = tekst(req.body.mjesto_stanovanja);
 
   if (!ime || !prezime || !mjestoStanovanja) {
-    return res
-      .status(400)
-      .send("Ime, prezime i mjesto stanovanja su obavezni.");
+    return notice(res, 400, "Ime, prezime i mjesto stanovanja su obavezni.", "/signup2");
   }
 
   if (!["muški", "ženski", "ostalo"].includes(spol)) {
-    return res.status(400).send("Odaberi valjanu vrijednost za spol.");
+    return notice(res, 400, "Odaberi valjanu vrijednost za spol.", "/signup2");
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) {
-    return res.status(400).send("Unesi valjan datum rođenja.");
+    return notice(res, 400, "Unesi valjan datum rođenja.", "/signup2");
   }
 
   const dobStatus = birthDateStatus(birthday);
 
   if (dobStatus === "invalid") {
-    return res
-      .status(400)
-      .send("Datum rođenja mora biti valjan i ne smije biti u budućnosti.");
+    return notice(res, 400, "Datum rođenja mora biti valjan i ne smije biti u budućnosti.", "/signup2");
   }
 
   if (dobStatus === "underage") {
-    return res
-      .status(400)
-      .send("Za registraciju moraš imati najmanje 18 godina.");
+    return notice(res, 400, "Za registraciju moraš imati najmanje 18 godina.", "/signup2");
   }
 
   try {
     const accessToken = req.session.accessToken;
 
     if (!accessToken) {
-      return res
-        .status(401)
-        .send(
-          'Sesija nema pristupni token. <a href="/logout">Odjavi se</a> pa se ponovno prijavi.',
-        );
+      return notice(res, 401, "Odjavi se pa se ponovno prijavi.", "/logout");
     }
     const korisnickiSupabase = createUserClient(accessToken);
     const {
@@ -220,23 +196,15 @@ router.post("/signup2", requireIdentity, async (req, res, next) => {
     } = await korisnickiSupabase.auth.getUser(accessToken);
     if (authError) {
       if (![400, 401, 403, 404].includes(authError.status)) {
-        return res
-          .status(503)
-          .send("Provjera prijave trenutačno nije dostupna. Pokušaj ponovno.");
+        return notice(res, 503, "Provjera prijave trenutačno nije dostupna. Pokušaj ponovno.", "/signup2");
       }
-      return res
-        .status(401)
-        .send(
-          'Prijava više nije valjana. <a href="/logout">Odjavi se</a> pa se ponovno prijavi.',
-        );
+      return notice(res, 401, "Prijava više nije valjana.", "/logout");
     }
     if (!user || user.id !== req.session.user.id) {
-      return res.status(401).send("Identitet korisnika nije potvrđen.");
+      return notice(res, 401, "Identitet korisnika nije potvrđen.", "/login");
     }
     if (!user.email || !user.email_confirmed_at) {
-      return res
-        .status(403)
-        .send("Za registraciju je potrebna potvrđena email adresa.");
+      return notice(res, 403, "Za registraciju je potrebna potvrđena adresa.", "/signup2");
     }
     // Korisnik je možda već dovršio registraciju,
     // npr. u drugoj kartici ili prije ponovnog slanja obrasca.
@@ -274,26 +242,14 @@ router.post("/signup2", requireIdentity, async (req, res, next) => {
       console.error("Spremanje profila — kod:", insertError.code);
 
       if (insertError.code === "23505") {
-        return res
-          .status(409)
-          .send(
-            "Profil s ovim identitetom ili emailom već postoji. Novi profil nije spremljen.",
-          );
+        return notice(res, 409, "Profil s ovim identitetom ili emailom već postoji. Novi profil nije spremljen.", "/signup2", { title: "Profil već postoji" });
       }
 
       if (insertError.code === "42501") {
-        return res
-          .status(403)
-          .send(
-            "Baza nije dopustila spremanje profila. Potrebno je provjeriti RLS pravilo i unesene podatke.",
-          );
+        return notice(res, 403, "Provjeri podatke i pokušaj ponovno spremiti profil.", "/signup2");
       }
 
-      return res
-        .status(500)
-        .send(
-          "Spremanje profila nije uspjelo. Provjeri kod greške u terminalu.",
-        );
+      return notice(res, 500, "Spremanje profila nije uspjelo. Pokušaj ponovno kasnije.", "/signup2");
     }
 
     // Tek nakon uspješnog upisa osvježavamo podatke u sesiji.
@@ -330,7 +286,7 @@ router.get("/signup3", requireRegistered, async (req, res, next) => {
       .maybeSingle();
     if (profilError) return next(profilError);
     if (!profil) {
-      return res.status(404).send("Profil nije pronađen.");
+      return notice(res, 404, "Profil nije pronađen.");
     }
     const { data: veze, error: vezeError } = await korisnickiSupabase
       .from("KORISNIK_TAGOVI")
@@ -357,13 +313,13 @@ router.post("/signup3", requireRegistered, async (req, res, next) => {
     const rawOpis = req.body.opis ?? "";
 
     if (typeof rawOpis !== "string") {
-      return res.status(400).send("Opis mora biti tekst.");
+      return notice(res, 400, "Opis mora biti tekst.", "/signup3");
     }
 
     const opis = rawOpis.trim();
 
     if (opis.length > 2000) {
-      return res.status(400).send("Opis može imati najviše 2000 znakova.");
+      return notice(res, 400, "Opis može imati najviše 2000 znakova.", "/signup3");
     }
 
     // Checkboxi šalju:
@@ -388,7 +344,7 @@ router.post("/signup3", requireRegistered, async (req, res, next) => {
         (tag) => typeof tag === "string" && uuidFormat.test(tag),
       )
     ) {
-      return res.status(400).send("Odabrane ključne riječi nisu valjane.");
+      return notice(res, 400, "Odabrane ključne riječi nisu valjane.", "/signup3");
     }
 
     const tagIds = [...new Set(odabraniTagovi.map((id) => id.toLowerCase()))];
@@ -407,12 +363,8 @@ router.post("/signup3", requireRegistered, async (req, res, next) => {
       if (provjeraError) throw provjeraError;
 
       if (!dostupniTagovi || dostupniTagovi.length !== tagIds.length) {
-        return res
-          .status(400)
-          .send(
-            "Neke ključne riječi više nisu dostupne. " +
-              "Osvježi obrazac i odaberi ih ponovno.",
-          );
+        return notice(res, 400, "Neke ključne riječi više nisu dostupne. " +
+              "Osvježi obrazac i odaberi ih ponovno.", "/signup3");
       }
     }
 
@@ -427,7 +379,7 @@ router.post("/signup3", requireRegistered, async (req, res, next) => {
     if (opisError) throw opisError;
 
     if (!profil) {
-      return res.status(403).send("Spremanje opisa nije dopušteno.");
+      return notice(res, 403, "Spremanje opisa nije dopušteno.", "/signup3");
     }
 
     opisSpremljen = true;
@@ -463,14 +415,9 @@ router.post("/signup3", requireRegistered, async (req, res, next) => {
   } catch (error) {
     console.error("Signup3 spremanje — kod:", error.code || "UNKNOWN");
 
-    return res
-      .status(500)
-      .send(
-        (opisSpremljen
-          ? "Opis je spremljen, ali spremanje ključnih riječi nije potvrđeno. "
-          : "Spremanje nije potvrđeno. ") +
-          'Otvori <a href="/signup3">obrazac</a>, provjeri podatke i pokušaj ponovno.',
-      );
+    return notice(res, 500, opisSpremljen
+        ? "Opis je spremljen. Provjeri ključne riječi i pokušaj ih ponovno spremiti."
+        : "Provjeri podatke i pokušaj ih ponovno spremiti.", "/signup3");
   }
 });
 
@@ -484,12 +431,9 @@ router.post("/logout", (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);
 
-    res.clearCookie("app.sid", {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-    });
+    clearSessionCookie(res);
 
+    if (req.accepts(["html", "json"]) === "json") return res.status(204).end();
     return res.redirect(303, "/start");
   });
 });

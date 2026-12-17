@@ -65,7 +65,7 @@ async function filter(criteria) {
     .order("id_objava", { ascending: true });
 
   if (error) {
-    return res.status(500).send(error.message);
+    throw error;
   }
 
   data.forEach(item => {
