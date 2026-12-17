@@ -1,3 +1,4 @@
+import { notice } from "../utils/notice.js";
 import { requireRegistered } from "./requireRegistered.js";
 
 export async function optionalRegistered(req, res, next) {
@@ -10,11 +11,7 @@ export async function optionalRegistered(req, res, next) {
   // Ako postoji sesija, ali nema access tokena,
   // ne tretiramo korisnika kao gosta.
   if (!req.session.accessToken) {
-    return res
-      .status(401)
-      .send(
-        'Potrebna je nova prijava. <a href="/logout">Odjavi se</a> pa se ponovno prijavi.'
-      );
+    return notice(res, 401, "Potrebna je nova prijava.", "/logout");
   }
 
   // Ako postoji sesija i access token, provjeravamo

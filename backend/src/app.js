@@ -1,14 +1,10 @@
+import { notice } from "./utils/notice.js";
 import "./config/env.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import http from "http";
 import express from "express";
-import session from "express-session";
-
-import {
-  refreshSession,
-  trackSessionResponseEnd,
-} from "./middleware/refreshSession.js";
+import { installSession } from "./config/session.js";
 
 import pageRoutes from "./routes/pages.js";
 import authRoutes from "./routes/auth.js";
@@ -47,24 +43,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(frontendSrcPath));
 
-// Mora biti prije Express sesije.
-app.use(trackSessionResponseEnd);
-
-app.use(
-  session({
-    name: "app.sid",
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      secure: false, // Za lokalni HTTP; prilagoditi pri HTTPS deployu.
-      sameSite: "lax",
-    },
-  }),
-);
-
-app.use(refreshSession);
+installSession(app);
 
 // Routeri za pojedine funkcionalnosti.
 app.use("/api", apiRoutes);
@@ -81,13 +60,18 @@ app.use("/profile", profileRoutes);
 // Početna stranica, registracija, odjava i ostale stranice.
 app.use("/", pageRoutes);
 
+app.use((req, res, next) => {
+  if (req.method !== "GET" || !req.accepts("html")) return next();
+  return notice(res, 404, "Provjeri poveznicu ili se vrati na početnu stranicu.");
+});
+
 // Globalna obrada grešaka.
 app.use((error, req, res, next) => {
   console.error("Zahtjev nije uspio:", error.message);
 
   if (res.headersSent) return next(error);
 
-  res.status(500).send("Došlo je do greške. Pokušaj ponovno.");
+  notice(res, 500, "Došlo je do greške. Pokušaj ponovno.");
 });
 
 const server = http.createServer(app);

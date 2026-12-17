@@ -9,6 +9,9 @@
     ["inbox", "/inbox", "MessageCircle", "Poruke"]
   ];
 %>
+<% if (!gost) { %>
+  <script defer src="/services/session.js"></script>
+<% } %>
 <header class="siteHeader">
   <div class="wrap bar">
     <%- include('./wordmark', { home: otkrij }) %>

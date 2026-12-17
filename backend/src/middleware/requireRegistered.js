@@ -1,3 +1,4 @@
+import { notice } from "../utils/notice.js";
 import { createUserClient } from "../config/supabase.js";
 import { birthDateStatus } from "../utils/birthDate.js";
 
@@ -7,11 +8,7 @@ export async function requireRegistered(req, res, next) {
   }
   const accessToken = req.session.accessToken;
   if (!accessToken) {
-    return res
-      .status(401)
-      .send(
-        'Potrebna je nova prijava. <a href="/logout">Odjavi se</a> pa se ponovno prijavi.',
-      );
+    return notice(res, 401, "Potrebna je nova prijava.", "/logout");
   }
   try {
     const korisnickiSupabase = createUserClient(accessToken);
@@ -22,21 +19,15 @@ export async function requireRegistered(req, res, next) {
     } = await korisnickiSupabase.auth.getUser(accessToken);
     if (authError) {
       if (![400, 401, 403, 404].includes(authError.status)) {
-        return res
-          .status(503)
-          .send("Provjera prijave trenutačno nije dostupna.");
+        return notice(res, 503, "Provjera prijave trenutačno nije dostupna.");
       }
-      return res
-        .status(401)
-        .send(
-          'Prijava je istekla. <a href="/logout">Odjavi se</a> pa se ponovno prijavi.',
-        );
+      return notice(res, 401, "Prijava je istekla.", "/logout");
     }
     if (!user || user.id !== req.session.user.id) {
-      return res.status(401).send("Identitet nije potvrđen.");
+      return notice(res, 401, "Identitet nije potvrđen.", "/login");
     }
     if (!user.email || !user.email_confirmed_at) {
-      return res.status(403).send("Potrebna je potvrđena email adresa.");
+      return notice(res, 403, "Potrebna je potvrđena adresa.");
     }
     // Čitamo profil iz baze, ne iz nacrta u sesiji.
     const { data: korisnik, error } = await korisnickiSupabase
@@ -54,7 +45,7 @@ export async function requireRegistered(req, res, next) {
       korisnik.status_korisnickog_racuna !== "aktivan" ||
       !["registrirani_korisnik", "admin"].includes(korisnik.uloga)
     ) {
-      return res.status(403).send("Račun nema dopušten pristup.");
+      return notice(res, 403, "Račun nema dopušten pristup.");
     }
     const tekstPopunjen = (vrijednost) =>
       typeof vrijednost === "string" && vrijednost.trim().length > 0;
@@ -66,16 +57,14 @@ export async function requireRegistered(req, res, next) {
     ];
     const dobStatus = birthDateStatus(korisnik.datum_rodenja);
     if (dobStatus === "invalid") {
-      return res.status(403).send("Spremljeni datum rođenja nije valjan.");
+      return notice(res, 403, "Spremljeni datum rođenja nije valjan.");
     }
     if (
       !obavezniTekstovi.every(tekstPopunjen) ||
       !["muški", "ženski", "ostalo"].includes(korisnik.spol) ||
       dobStatus !== "adult"
     ) {
-      return res
-        .status(403)
-        .send("Spremljeni profil ne zadovoljava uvjete za pristup.");
+      return notice(res, 403, "Spremljeni profil ne zadovoljava uvjete za pristup.");
     }
     // Provjereni profil dostupan je sljedećem handleru.
     req.korisnik = korisnik;

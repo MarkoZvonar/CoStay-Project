@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> – CoStay</title>
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/login.css">
+  </head>
+  <body class="authPage">
+    <%- include('../components/authIntro') %>
+    <main class="authForm notice">
+      <%- include('../components/wordmark', { home: '/' }) %>
+      <h1><%= title %></h1>
+      <p><%= message %></p>
+      <% if (detail) { %>
+        <p class="noticeDetail"><%= detail %></p>
+      <% } %>
+      <a class="noticeAction" href="<%= href %>"><%= label %></a>
+      <% if (showRecovery) { %>
+        <a class="noticeRecovery" href="/forgot-password">Zaboravljena lozinka?</a>
+      <% } %>
+    </main>
+  </body>
+</html>

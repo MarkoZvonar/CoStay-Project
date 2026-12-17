@@ -128,3 +128,35 @@
     font-size: 25px;
   }
 }
+
+.authForm.notice > p {
+  line-height: 1.6;
+  color: #484848;
+  text-wrap: pretty;
+}
+.notice .noticeDetail {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--light);
+}
+.notice .noticeAction {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--orange);
+  color: var(--ink);
+  font-weight: 700;
+}
+.authForm.notice .noticeAction:hover {
+  background: #ff922b;
+  color: var(--ink);
+}
+.noticeRecovery {
+  display: block;
+  margin-top: 18px;
+  text-align: center;
+}

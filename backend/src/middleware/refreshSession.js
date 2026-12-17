@@ -1,3 +1,5 @@
+import { notice } from "../utils/notice.js";
+import { clearSessionCookie } from "../config/cookie.js";
 import { refreshTokens } from "../services/refreshTokens.js";
 
 // Red zahtjeva za svaku sesiju.
@@ -61,20 +63,14 @@ export async function refreshSession(req, res, next) {
       // spremljena sesija ostaje sačuvana.
       req.session = null;
 
-      return res
-        .status(503)
-        .send("Sesiju trenutačno nije moguće učitati. Pokušaj ponovno.");
+      return notice(res, 503, "Sesiju trenutačno nije moguće učitati. Pokušaj ponovno.");
     }
 
     if (!storedSession) {
       // Sesija je uklonjena ili je istekla.
       req.session = null;
 
-      return res
-        .status(401)
-        .send(
-          'Sesija više nije dostupna. <a href="/login">Prijavi se ponovno.</a>',
-        );
+      return notice(res, 401, "Sesija više nije dostupna.", "/login");
     }
 
     try {
@@ -109,26 +105,16 @@ export async function refreshSession(req, res, next) {
       );
 
       if (result.status === "unavailable") {
-        return res
-          .status(503)
-          .send("Provjera prijave trenutačno nije dostupna. Pokušaj ponovno.");
+        return notice(res, 503, "Provjera prijave trenutačno nije dostupna. Pokušaj ponovno.");
       }
 
       if (result.status === "invalid") {
         return req.session.destroy((error) => {
           if (error) return next(error);
 
-          res.clearCookie("app.sid", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-          });
+          clearSessionCookie(res);
 
-          return res
-            .status(401)
-            .send(
-              'Prijava više nije valjana. <a href="/login">Prijavi se ponovno.</a>',
-            );
+          return notice(res, 401, "Prijava više nije valjana.", "/login");
         });
       }
 
