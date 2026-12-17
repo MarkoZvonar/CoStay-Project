@@ -72,17 +72,9 @@ const poljaObjave = `
   OBJAVA_TAG (TAG (ime_tag))
 `;
 
-//Dohvat objava povezanih s korisnikom preko druge tablice
-async function povezaneObjave(db, tablica, stupac, id) {
-  const zapisi = await izvrsi(
-    db.from(tablica)
-      .select("id_objava")
-      .eq(stupac, id),
-  );
-
-  if (!zapisi?.length) return [];
-
-  const ids = zapisi.map((zapis) => zapis.id_objava);
+// Dohvat podataka o objavama prema njihovim identifikatorima
+async function dohvatiObjavePoId(db, ids) {
+  if (!ids.length) return [];
 
   const objave = await izvrsi(
     db.from("OBJAVA")
@@ -120,21 +112,54 @@ export async function dohvatiProfil(db, id) {
       .eq("id_autor", id),
   );
 
-  //Dohvat objava na koje se korisnik prijavio
-  const mojiZahtjevi = await povezaneObjave(
-    db,
-    "ZAHTJEV_ZA_PRIDRUZIVANJE",
-    "id_podnositelja",
-    id,
+  const mojeObjaveIds = mojeObjave.map((objava) => objava.id_objava);
+
+  // Dohvat pristiglih zahtjeva za vlastite objave
+  let pristigliZahtjevi = [];
+
+  if (mojeObjaveIds.length > 0) {
+    pristigliZahtjevi = await izvrsi(
+      db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+        .select(`
+          id_zahtjev,
+          id_objava,
+          id_podnositelja,
+          status_zahtjeva,
+          datum_kreiranja_zahtjeva,
+          podnositelj:id_podnositelja (
+            ime,
+            prezime,
+            profilna_slika_url
+          )
+        `)
+        .in("id_objava", mojeObjaveIds)
+        .neq("status_zahtjeva", "povucen"),
+    );
+  }
+
+  // Dohvat korisnikovih zahtjeva i njihovih statusa
+  const zahtjeviKorisnika = await izvrsi(
+    db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+      .select("id_objava, status_zahtjeva")
+      .eq("id_podnositelja", id),
   );
 
-  //Dohvat spremljenih objava
-  const spremljeneObjave = await povezaneObjave(
-    db,
-    "SPREMLJENA_OBJAVA",
-    "id_korisnik",
-    id,
+  // Dohvat objava na koje se korisnik prijavio
+  const zahtjevaneObjaveIds = zahtjeviKorisnika.map(
+    (zahtjev) => zahtjev.id_objava,
   );
+
+  const mojiZahtjevi = await dohvatiObjavePoId(db,zahtjevaneObjaveIds,);
+  // Dohvat ID-eva spremljenih objava
+  const spremljeniZapisi = await izvrsi(
+    db.from("SPREMLJENA_OBJAVA")
+      .select("id_objava")
+      .eq("id_korisnik", id),
+  );
+
+  const spremljeneObjaveIds = spremljeniZapisi.map((zapis) => zapis.id_objava);
+  // Dohvat spremljenih objava
+  const spremljeneObjave = await dohvatiObjavePoId(db,spremljeneObjaveIds,);
 
   //Dohvat ocjena koje je korisnik primio
   const ocjene = await izvrsi(
@@ -145,12 +170,15 @@ export async function dohvatiProfil(db, id) {
 
   //Vraćanje svih podataka potrebnih za prikaz profila
   return {
-    ...korisnik,
-    tagovi,
-    mojeObjave: mojeObjave ?? [],
-    mojiZahtjevi,
-    spremljeneObjave,
-    ...statistika(ocjene),
+  ...korisnik,
+  tagovi,
+  mojeObjave: mojeObjave ?? [],
+  mojiZahtjevi,
+  zahtjeviKorisnika,
+  spremljeneObjave,
+  spremljeneObjaveIds,
+  pristigliZahtjevi,
+  ...statistika(ocjene),
   };
 }
 
@@ -299,4 +327,100 @@ export async function azurirajProfil(
   }
 
   return zapis;
+}
+
+//prihvacanje ili odbijanje zahtjeva
+export async function obradiPristigliZahtjev(db, idKorisnik, idZahtjev, noviStatus){
+  //provjera dopustenih statusa
+  if(!["prihvacen", "odbijen"].includes(noviStatus)){
+    return {
+      uspjeh: false,
+      status: 400,
+      poruka: "Neispravan status zahtjeva."
+    };
+  }
+
+  //dohvat zahtjeva za pridruzivanje
+  const zahtjev = await izvrsi(
+    db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+      .select("id_zahtjev, id_objava, status_zahtjeva")
+      .eq("id_zahtjev", idZahtjev)
+      .maybeSingle());
+  
+  if(!zahtjev) {
+    return {
+      uspjeh: false,
+      status: 404, 
+      poruka: "Zahtjev nije pronađen."
+    }
+  }
+
+  //dohvat objave kojoj pripada zahtjev
+  const objava = await izvrsi(
+    db.from("OBJAVA")
+      .select("id_objava, id_autor, preostalih_mjesta")
+      .eq("id_objava", zahtjev.id_objava)
+      .maybeSingle()
+  );
+
+  if(!objava || objava.id_autor !== idKorisnik){
+    return {
+      uspjeh: false,
+      status: 403,
+      poruka: "Nemate pravo obraditi ovaj zahtjev."
+    };
+  }
+
+  //sprjecavanje ponovne obrade tog zahtjeva
+  if(zahtjev.status_zahtjeva !== "na_cekanju"){
+    return {
+      uspjeh: false,
+      status: 409, 
+      poruka: "Zahtjev je već obrađen ili povučen."
+    };
+  }
+
+  //provjera slobodnih mjesta prije prihvacanja
+  if(noviStatus === "prihvacen" && objava.preostalih_mjesta <= 0){
+    return {
+      uspjeh: false,
+      status: 409,
+      poruka: "Nema više slobodnih mjesta."
+    };
+  }
+
+  //azuriranje statusa zahtjeva
+  const azuriraniZahtjev = await izvrsi(
+    db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+      .update({status_zahtjeva: noviStatus})
+      .eq("id_zahtjev", idZahtjev)
+      .eq("id_objava", objava.id_objava)
+      .eq("status_zahtjeva", "na_cekanju")
+      .select("id_zahtjev, id_objava, status_zahtjeva")
+      .maybeSingle()
+  );
+
+  if(!azuriraniZahtjev){
+    return {
+      uspjeh: false,
+      status: 409,
+      poruka: "Zahtjev više nije dostupan za obradu."
+    };
+  }
+
+  //dohvat azuriranog broja slobodnih mjesta
+  const azuriranaObjava = await izvrsi(
+    db.from("OBJAVA")
+      .select("preostalih_mjesta")
+      .eq("id_objava", objava.id_objava)
+      .single()
+  );
+
+  return {
+    uspjeh: true,
+    zahtjev: azuriraniZahtjev,
+    preostalihMjesta: azuriranaObjava.preostalih_mjesta,
+    poruka: noviStatus === "prihvacen" ? "Zahtjev je uspješno prihvaćen." : "Zahtjev je uspješno odbijen."
+  };
+
 }

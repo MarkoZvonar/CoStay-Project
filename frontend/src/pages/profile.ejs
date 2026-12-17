@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="/pages/profile.css" />
     <link rel="stylesheet" href="/pages/posts-profile.css" />
     <script src="/services/profile.js" defer></script>
+    <script src="/services/galerija.js" defer></script>
+    <script src="/services/zahtjevi.js" defer></script>
     <script src="/components/info.js"></script>
     <title>Profil | CoStay</title>
   </head>
@@ -180,6 +182,26 @@
       </div>
     </div>
 
-  </main>
+    <!-- Prozor za potvrdu povlačenja zahtjeva -->
+    <dialog id="potvrdaProzor" class="potvrdaProzor" aria-labelledby="potvrdaNaslov" aria-describedby="potvrdaOpis">
+      <div class="potvrdaZaglavlje">
+        <h2 id="potvrdaNaslov">Povući zahtjev?</h2>
+        <button type="button" id="potvrdaZatvori" class="potvrdaZatvori" aria-label="Zatvori">
+          &times;
+        </button>
+      </div>
+
+      <p id="potvrdaOpis">Jeste li sigurni da želite povući zahtjev za pridruživanje?</p>
+      <p class="potvrdaNapomena">
+        Zahtjev možete ponovno poslati ako je objava još uvijek otvorena
+        i ima slobodnih mjesta.
+      </p>
+
+      <form method="dialog" class="potvrdaGumbi">
+        <button type="submit" class="potvrdaOdustani" value="odustani">Odustani</button>
+        <button type="submit" class="potvrdaPrihvati" value="potvrdi">Povuci zahtjev</button>
+      </form>
+    </dialog>
+    <div id="navbar"></div>
   </body>
 </html>

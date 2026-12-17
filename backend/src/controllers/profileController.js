@@ -1,4 +1,5 @@
 import * as servis from "../services/profileService.js";
+import * as postServis from "../services/postService.js";
 
 //Kreiranje Supabase klijenta za prijavljenog korisnika
 function klijent(req) {
@@ -130,5 +131,86 @@ export async function spremiProfil(req, res, next) {
     if (error) return next(error);
 
     return res.redirect(303, "/profile");
+  });
+}
+
+//Prihvacanje ili odbijanje pristiglog zahtjeva
+export async function obradiPristigliZahtjev(req, res) {
+  const idZahtjev = req.params.id;
+  const noviStatus = req.body?.status;
+
+  //jesu li poslani potrebni podaci?
+  if(!idZahtjev || !noviStatus){
+    return res.status(400).json({
+      uspjeh:false,
+      poruka: "Nedostaju podaci za obradu zahtjeva."
+    });
+  }
+
+  //pozivanje servisa za obradu zahtjeva
+  const rezultat = await servis.obradiPristigliZahtjev(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    idZahtjev,
+    noviStatus
+  );
+
+  //Neuspjesni zahtjev
+  if(!rezultat.uspjeh){
+    return res.status(rezultat.status).json({
+      uspjeh: false,
+      poruka: rezultat.poruka
+    });
+  }
+
+  //vracanje azuriranih podataka frontendu
+  return res.status(200).json({
+    uspjeh: true,
+    zahtjev: rezultat.zahtjev,
+    preostalihMjesta: rezultat.preostalihMjesta,
+    poruka: rezultat.poruka
+  });
+}
+
+export async function prikaziUredivanjeObjave(req, res) {
+  const idObjava = req.params.idObjava;
+  const podaci = await postServis.dohvatiObjavuZaUredivanje(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    idObjava
+  );
+
+  if(!podaci) {
+    return res.status(400).send("Objava nije pronađena ili nemate pravo uređivanja.");
+  }
+
+  return res.render("edit-post", podaci);
+}
+
+export async function spremiIzmjeneObjave(req, res) {
+  const idObjava = req.params.idObjava;
+  const idKorisnik = req.korisnik.id_korisnik;
+  const forma = req.body;
+  const noveSlike = req.files ?? [];
+
+  //povezivanje srvisa za azuriranje objave
+  const rezultat = await postServis.azurirajObjavu(
+    klijent(req),
+    idKorisnik,
+    idObjava,
+    forma, 
+    noveSlike
+  );
+
+  //neuspjesno spremanje
+  if(!rezultat.uspjeh){
+    return res.status(rezultat.status).json({
+      uspjeh: false,
+      poruka: rezultat.poruka
+    });
+  }
+  return res.status(200).json({
+    uspjeh: true,
+    poruka: "Izmjene objave uspješno su spremljene"
   });
 }

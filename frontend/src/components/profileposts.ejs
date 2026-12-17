@@ -1,6 +1,106 @@
 <% if (!objave.length) { %>
   <p class="postoviPoruka"><%= praznaPoruka %></p>
 <% } %>
+
 <% for (const smjestaj of objave) { %>
   <%- include('./objavaKartica', { smjestaj, oznaka, jeGost: false }) %>
+
+  <!-- Pristigli zahtjevi samo za vlastite objave -->
+  <% if (oznaka === "0") { %>
+
+    <%
+      const zahtjeviObjave = pristigliZahtjevi.filter(
+        zahtjev => String(zahtjev.id_objava) === String(smjestaj.id_objava)
+      );
+    %>
+
+    <!-- Dijaloški okvir za pristigle zahtjeve -->
+    <dialog
+      class="zahtjeviProzor"
+      id="zahtjeviProzor-<%= smjestaj.id_objava %>"
+      aria-labelledby="zahtjeviNaslov-<%= smjestaj.id_objava %>"
+    >
+      <div class="zahtjeviZaglavlje">
+        <h2 id="zahtjeviNaslov-<%= smjestaj.id_objava %>">
+          Zahtjevi za pridruživanje
+        </h2>
+
+        <form method="dialog">
+          <button type="submit" class="zahtjeviZatvori" aria-label="Zatvori">
+            &times;
+          </button>
+        </form>
+      </div>
+
+      <!-- Podaci o objavi -->
+      <div class="zahtjeviPodaci">
+        <strong>
+          <%= smjestaj.id_lokacije?.ime_lokacije %>,
+          <%= smjestaj.id_lokacije?.ime_drzave %>
+        </strong>
+
+        <span>
+          Preostala mjesta:
+          <span class="brojPreostalihMjesta">
+            <%= smjestaj.preostalih_mjesta %>
+          </span>
+        </span>
+      </div>
+
+      <!-- Popis pristiglih zahtjeva -->
+      <div class="listaZahtjeva">
+        <% if (zahtjeviObjave.length === 0) { %>
+          <p class="nemaZahtjeva">
+            Nema pristiglih zahtjeva za ovu objavu.
+          </p>
+        <% } else { %>
+          <% zahtjeviObjave.forEach((zahtjev) => { %>
+            <div class="zahtjevStavka" data-id="<%= zahtjev.id_zahtjev %>">
+              <!-- Profilna fotografija podnositelja -->
+              <img
+                class="zahtjevProfilna"
+                src="<%= zahtjev.podnositelj?.profilna_slika_url
+                  || '/assets/defaultProfilePicture.jpg' %>"
+                alt="Profilna slika"
+              />
+
+              <!-- Podaci o podnositelju zahtjeva -->
+              <div class="zahtjevKorisnik">
+                <strong>
+                  <%= zahtjev.podnositelj
+                    ? zahtjev.podnositelj.ime + " " +
+                      zahtjev.podnositelj.prezime
+                    : "Nepoznat korisnik" %>
+                </strong>
+                <span class="zahtjevDatum">
+                  <%= new Date(zahtjev.datum_kreiranja_zahtjeva)
+                    .toLocaleDateString("hr-HR") %>
+                </span>
+              </div>
+
+              <!-- Status i obrada zahtjeva -->
+              <div class="zahtjevAkcije">
+                <% if (zahtjev.status_zahtjeva === "na_cekanju") { %>
+                  <button
+                    type="button"
+                    class="prihvatiZahtjev"
+                    data-id="<%= zahtjev.id_zahtjev %>"
+                    <%= smjestaj.preostalih_mjesta <= 0
+                      ? "disabled" : "" %>
+                  >
+                    Prihvati
+                  </button>
+                  <button type="button" class="odbijZahtjev" data-id="<%= zahtjev.id_zahtjev %>">Odbij</button>
+                <% } else if (zahtjev.status_zahtjeva === "prihvacen") { %>
+                  <span class="statusPrihvacen">Prihvaćen</span>
+                <% } else if (zahtjev.status_zahtjeva === "odbijen") { %>
+                  <span class="statusOdbijen">Odbijen</span>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </dialog>
+  <% } %>
 <% } %>

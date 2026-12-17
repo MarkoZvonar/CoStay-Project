@@ -80,8 +80,21 @@
         <div class="price"><strong><%= novac(cijena) %></strong> / osobi<small>Ukupno <%= novac(smjestaj.ukupna_cijena) %></small></div>
         <% if (jeGost) { %>
           <a class="btn orange" href="/login">Prijavi se</a>
+        <% } else if (vlastita) { %>
+          <%
+            const brojZahtjeva = pristigliZahtjevi.filter(zahtjev =>
+              String(zahtjev.id_objava) === String(id) &&
+              zahtjev.status_zahtjeva === "na_cekanju"
+            ).length;
+          %>
+          <div class="vlastitaObjavaGumbi">
+            <a class="btn" href="/profile/edit/<%= id %>">Uredi</a>
+            <button type="button" class="pristigliZahtjeviGumb btn orange" data-id="<%= id %>" aria-haspopup="dialog">
+              Zahtjevi<span class="brojZahtjeva"><%= brojZahtjeva %></span>
+            </button>
+          </div>
         <% } else if (!profil) { %>
-          <button type="button" class="zahtjevGumb btn orange" id="zahtjev-<%= id %>" data-id="<%= id %>" data-status="<%= status %>"></button>
+            <button type="button" class="zahtjevGumb btn orange" id="zahtjev-<%= id %>" data-id="<%= id %>"data-status="<%= status %>"></button>
         <% } %>
       </div>
     </div>

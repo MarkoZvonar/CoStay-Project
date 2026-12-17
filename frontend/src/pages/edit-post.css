@@ -1,0 +1,162 @@
+/* Osnovne stupce i polja definira create.css. */
+.editTijelo {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-bottom: 48px;
+}
+#editPostForm {
+  column-gap: 5%;
+  row-gap: 0;
+}
+#editPostForm > div { min-width: 0; }
+.editTijelo .obavijestUredivanje,
+.editTijelo .greskaObjave {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.obavijestUredivanje {
+  background: #fff5e9;
+  border-left: 4px solid var(--orange, #ff8000);
+  color: #693509;
+}
+.greskaObjave { background: #fff0ef; color: #992e26; }
+.napomenaPolja {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted, #666);
+}
+#editPostForm input:disabled,
+#editPostForm input[readonly] {
+  background: var(--soft, #f5f5f5);
+  color: #666;
+  cursor: not-allowed;
+  opacity: 1;
+}
+#editPostForm [hidden] { display: none !important; }
+#editPostForm textarea { resize: vertical; min-height: 110px; }
+
+/* Fotografije */
+.uredivanjeGalerije {
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--soft, #f7f7f7);
+  border: 1px solid var(--line, #ddd);
+}
+#galerijaObjave {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+}
+#galerijaObjave:has(.praznaGalerija:not([hidden])) {
+  aspect-ratio: auto;
+  height: 150px;
+}
+#galerijaObjave .galerijaSlika {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#galerijaObjave .galerijaSlika.aktivna { display: block; }
+.praznaGalerija {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 14px;
+  color: var(--muted, #666);
+}
+#galerijaObjave button {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  color: #191919;
+  cursor: pointer;
+}
+#galerijaObjave .galerijaStrelica { top: 50%; transform: translateY(-50%); }
+#galerijaObjave .lijevo { left: 12px; }
+#galerijaObjave .desno { right: 12px; }
+#ukloniSlikuObjave { top: 12px; right: 12px; font-size: 22px; }
+#galerijaObjave #ukloniSlikuObjave:hover { color: #b42318; }
+#galerijaObjave .galerijaBrojac {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  background: #171717cc;
+  color: white;
+  padding: 5px 12px;
+  font-size: 13px;
+  border-radius: 20px;
+}
+
+/* Tagovi i akcije */
+.unosTagovaObjave, .akcijeObjave, .tagoviObjave {
+  display: flex;
+  gap: 10px;
+}
+.unosTagovaObjave input { flex: 1; min-width: 0; }
+.tagoviObjave, .akcijeObjave { flex-wrap: wrap; }
+.tagoviObjave:not(:empty) { margin-top: 10px; }
+.tagObjave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--soft, #f4f4f4);
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+.ukloniTagObjave {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+.ukloniTagObjave:hover { color: #b42318; }
+#editPostForm :is(.dodajSlikeObjave, #dodajTagObjave, .submitGumb, .odustaniUredivanje) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  min-height: 44px;
+  padding: 10px 20px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+#editPostForm #dodajSlikeObjave,
+#editPostForm .akcijeObjave .odustaniUredivanje {
+  background: white;
+  border-color: #d7d7d7;
+  color: var(--ink, #191919);
+}
+#editPostForm #dodajSlikeObjave { margin-top: 12px; }
+#editPostForm .unosTagovaObjave #dodajTagObjave { background: #191919; color: white; }
+#editPostForm .akcijeObjave .submitGumb {
+  background: var(--orange, #ff8000);
+  color: #171717;
+}
+#editPostForm :is(button:enabled, .odustaniUredivanje):hover { filter: brightness(.94); }
+#editPostForm button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 500px) {
+  #editPostForm .formRow { display: block; }
+  .akcijeObjave > * { flex: 1 1 100%; }
+}
