@@ -1,0 +1,6 @@
+<% if (!objave.length) { %>
+  <p class="postoviPoruka"><%= praznaPoruka %></p>
+<% } %>
+<% for (const smjestaj of objave) { %>
+  <%- include('./objavaKartica', { smjestaj, oznaka, jeGost: false }) %>
+<% } %>

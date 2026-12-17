@@ -4,27 +4,28 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/reviews.css" />
 
-    <title>Reviews</title>
+    <title>Recenzije</title>
 </head>
 
 <body>
+    <%- include('../components/navbar', { page: 'profile', info: false }) %>
     <div class="recenzijeStranica">
 
         <div class="recenzijeHeader">
-            <a href="/profile" class="povratakProfil">← Back to profile</a>
+            <a href="/profile" class="povratakProfil">← Natrag na profil</a>
 
-            <h1>Reviews</h1>
+            <h1>Recenzije</h1>
 
             <div class="ukupnaOcjena">
                 <span class="velikaZvjezdica">★</span>
                 <span class="prosjek"><%= prosjecnaOcjena %></span>
                 <span class="odPet">/ 5</span>
                 <span class="ukupnoRecenzija">
-                    (<%= brojRecenzija %> reviews)
+                    (<%= brojRecenzija %> recenzija)
                 </span>
             </div>
         </div>
@@ -34,8 +35,8 @@
             <% if (recenzije.length === 0) { %>
 
                 <div class="prazneRecenzije">
-                    <h2>No reviews yet</h2>
-                    <p>You haven't received any reviews yet.</p>
+                    <h2>Još nema recenzija</h2>
+                    <p>Primljene recenzije vidjet ćeš ovdje.</p>
                 </div>
 
             <% } else { %>
@@ -48,13 +49,13 @@
 
                             <div class="recenzijaAutor">
                                 <img
-                                    src="<%= recenzija.id_autor?.profilna_slika_url || '/assets/probnaSlikaKartica.jpg' %>"
-                                    alt="Profile picture"
+                                    src="<%= recenzija.id_autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>"
+                                    alt="Profilna slika"
                                 />
 
                                 <div class="recenzijaAutorPodaci">
                                     <span class="autorIme">
-                                        <%= recenzija.id_autor?.ime || "Unknown" %>
+                                        <%= recenzija.id_autor?.ime || "Korisnik" %>
                                         <%= recenzija.id_autor?.prezime || "" %>
                                     </span>
 
@@ -72,7 +73,7 @@
                         </div>
 
                         <div class="recenzijaKomentar">
-                            <%= recenzija.komentar || "No comment provided." %>
+                            <%= recenzija.komentar || "Bez komentara." %>
                         </div>
 
                     </div>
@@ -84,8 +85,6 @@
         </div>
     </div>
 
-    <div id="navbar"></div>
-    <%- include('../components/navbar') %>
 
 </body>
 </html>

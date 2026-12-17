@@ -3,27 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/login.css">
     <title>CoStay</title>
 
     <link rel="stylesheet" href="/pages/start.css" />
   </head>
-  <body>
-    <div id="login-box">
-      <h1 class="naslov">Dobrodošli u CoStay!</h1>
+  <body class="authPage">
+    <%- include('../components/authIntro') %>
+    <main class="authForm" id="login-box">
+      <%- include('../components/wordmark', { home: '/' }) %>
+      <h1 class="naslov">Kamo putujemo?</h1>
 
       <div id="login-container">
         <div id="login-row">
           <div class="link">
-            <p><a href="/login">Log in</a></p>
+            <p><a href="/login">Prijavi se</a></p>
           </div>
           <div class="link">
-            <p><a href="/signup1">Sign up</a></p>
+            <p><a href="/signup1">Izradi račun</a></p>
           </div>
         </div>
         <div class="link">
-          <p><a href="/discover/guest">Nastavi kao Guest</a></p>
+          <p><a href="/discover/guest">Istraži kao gost</a></p>
         </div>
       </div>
-    </div>
+    </main>
   </body>
 </html>

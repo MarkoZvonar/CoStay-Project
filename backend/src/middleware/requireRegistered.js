@@ -42,7 +42,7 @@ export async function requireRegistered(req, res, next) {
     const { data: korisnik, error } = await korisnickiSupabase
       .from("KORISNIK")
       .select(
-        "id_korisnik,ime,prezime,email,datum_rodenja,spol,mjesto_stanovanja,uloga,status_korisnickog_racuna",
+        "id_korisnik,ime,prezime,profilna_slika_url,email,datum_rodenja,spol,mjesto_stanovanja,uloga,status_korisnickog_racuna",
       )
       .eq("id_korisnik", user.id)
       .maybeSingle();
@@ -79,6 +79,7 @@ export async function requireRegistered(req, res, next) {
     }
     // Provjereni profil dostupan je sljedećem handleru.
     req.korisnik = korisnik;
+    res.locals.slikaProfila = korisnik.profilna_slika_url;
     return next();
   } catch (error) {
     next(error);

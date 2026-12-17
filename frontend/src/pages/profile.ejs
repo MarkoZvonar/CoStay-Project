@@ -3,53 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/pages/profile.css" />
+    <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
+    <link rel="stylesheet" href="/pages/cards.css" />
+    <script defer src="/services/cards.js"></script>
+    <link rel="stylesheet" href="/pages/profile.css" />
     <link rel="stylesheet" href="/pages/posts-profile.css" />
     <script src="/services/profile.js" defer></script>
     <script src="/services/galerija.js" defer></script>
     <script src="/services/zahtjevi.js" defer></script>
     <script src="/components/info.js"></script>
-    <title>Profile</title>
+    <title>Profil | CoStay</title>
   </head>
 
   <body>
-    <div class="naslov">
-      <a class="logo">Profile</a>
-      <div class="ikone">
-
-        <button
-          type="button"
-          class="infoGumb"
-          id="infoGumb"
-          aria-label="Informacije o Search stranici"
-          aria-haspopup="dialog"
-          title="Informacije"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round"
-            aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 11v5"/>
-            <path d="M12 7h.01"/>
-          </svg>
-        </button>
-
-        <a href="discover.html" class="obavijestiGumb"
-          ><img src="/assets/notification.svg" alt=""
-        /></a>
-        <a href="discover.html" class="izbornikGumb"
-          ><img src="/assets/menu.svg" alt=""
-        /></a>
-      </div>
-    </div>
-
+    <%- include('../components/navbar', { page: 'profile' }) %>
     <dialog class="infoProzor" id="infoProzor"
       aria-labelledby="infoNaslov">
 
       <div class="infoZaglavlje">
-        <h2 id="infoNaslov">Kako funkcionira Profile?</h2>
+        <h2 id="infoNaslov">Kako funkcionira profil?</h2>
 
         <button type="button" class="infoZatvori"
           id="infoZatvori" aria-label="Zatvori informacije">
@@ -58,14 +31,14 @@
       </div>
 
       <p>
-        Na Profile stranici možete uređivati svoje osobne podatke, upravljati objavama
-        i zahtjevima za pridruživanje te pregledavati spremljene objave i primljene recenzije.
+        Na profilu možete uređivati svoje osobne podatke, pregledavati objave
+        i zahtjeve za pridruživanje te vidjeti spremljene objave i primljene recenzije.
       </p>
 
       <div class="infoStavka">
         <strong>Uređivanje profila</strong>
         <p>
-          Odabirom opcije Uredi profil možete promijeniti ime, prezime, 
+          Odabirom opcije Uredi profil možete promijeniti ime, prezime,
           mjesto stanovanja, opis i profilnu fotografiju.
         </p>
       </div>
@@ -74,7 +47,7 @@
         <strong>Interesi i tagovi</strong>
         <p>
           Dodavanjem tagova na profil određujete svoje interese. Na temelju odabranih
-          tagova prikazuju vam se personalizirane preporuke na stranici Discover.
+          tagova prikazuju vam se personalizirane preporuke na stranici Otkrij.
           Tagove možete dodavati i uklanjati u bilo kojem trenutku.
         </p>
       </div>
@@ -82,21 +55,19 @@
       <div class="infoStavka">
         <strong>Moje objave</strong>
         <p>
-          Pregled vlastitih objava omogućuje njihovo uređivanje i brisanje, praćenje broja
-          slobodnih mjesta te prihvaćanje ili odbijanje zahtjeva za pridruživanje.
+          Ovdje su vaša putovanja, datumi, cijene i broj preostalih mjesta.
         </p>
       </div>
 
       <div class="infoStavka">
         <strong>Moji zahtjevi</strong>
         <p>
-          Pratite status zahtjeva za pridruživanje koje ste poslali drugim korisnicima.
-          Zahtjeve koji još nisu obrađeni možete povući.
+          Ovdje su putovanja za koja ste poslali zahtjev. Za promjenu zahtjeva otvorite objavu u pretrazi.
         </p>
       </div>
 
       <div class="infoStavka">
-        <strong>Spremljene objave</strong>
+        <strong>Spremljeno</strong>
         <p>
           Sve objave koje ste spremili za kasnije dostupne su na jednom mjestu.
           Spremljene objave možete u bilo kojem trenutku ukloniti s popisa.
@@ -116,8 +87,9 @@
       </button>
 
     </dialog>
+    <main class="wrap">
     <div class="profilGornjiDio">
-      <div class="profile">
+      <section class="profile">
         <div class="profilnaSlika">
           <img
             src="<%= profilnaSlikaUrl || '/assets/defaultProfilePicture.jpg' %>"
@@ -125,17 +97,17 @@
           />
         </div>
 
-        <div class="profilIme"><%= ime %> <%= prezime %></div>
+        <h1 class="profilIme"><%= ime %> <%= prezime %></h1>
 
-        <div class="profilLokacija"><%= mjestoStanovanja %></div>
+        <div class="profilLokacija"><svg class="icon"><use href="/assets/icons.svg#MapPin"/></svg> <%= mjestoStanovanja %></div>
         <a href="/profile/reviews" class="profilRecenzije">
           <span class="recenzijeNaslov">Recenzije</span>
-      
+
           <span class="recenzijeOcjena">
               <span class="zvjezdica">★</span>
               <%= prosjecnaOcjena %> / 5
           </span>
-      
+
           <span class="recenzijeBroj">
               (<%= brojRecenzija %>)
           </span>
@@ -148,7 +120,7 @@
         </form>
 
         <a href="/profile/edit" class="editGumb">Uredi profil</a>
-      </div>
+      </section>
 
       <div class="tagovi">
         <div class="tagoviNaslov">Moji interesi</div>
@@ -156,7 +128,7 @@
         <div class="tagoviUnos">
           <div class="tagoviInput">
             <img class="tagoviIkona" src="/assets/tags.svg" alt="" />
-            <input id="unosTaga" type="text" list="ponudeniTagovi" placeholder="Dodajte ključnu riječ..." autocomplete="off"/>
+            <input id="unosTaga" type="text" list="ponudeniTagovi" placeholder="Odaberi oznaku putovanja" autocomplete="off"/>
             <datalist id="ponudeniTagovi">
               <!-- tu js dodaje ponudene tagove iz baze -->
             </datalist>
@@ -182,161 +154,31 @@
 
     <div class="postoviSekcija">
       <div class="postoviTabs">
-        <div id="tabMojeObjave" class="postoviTabAktivan">
-          <h2 class="postoviNaslov">Moje objave</h2>
-        </div>
-        <div id="tabZahtjeviObjave" class="postoviTab">
-          <h2 class="postoviNaslov">Moji zahtjevi</h2>
-        </div>
-        <div id="tabSpremljeneObjave" class="postoviTab">
-          <h2 class="postoviNaslov">Spremljene objave</h2>
-        </div>
+        <button type="button" id="tabMojeObjave" class="postoviTabAktivan">Moje objave</button>
+        <button type="button" id="tabZahtjeviObjave" class="postoviTab">Moji zahtjevi</button>
+        <button type="button" id="tabSpremljeneObjave" class="postoviTab">Spremljeno</button>
       </div>
 
-      <!-- Moje objave -->
-      <div id="mojeObjave" class="postovi">
-        <% if (mojeObjave.length === 0) { %>
-
-          <p class="postoviPoruka">Još niste izradili nijednu objavu.</p>
-
-        <% } else { %>
-          <% mojeObjave.forEach((smjestaj) => { %>
-            <% 
-              const zahtjeviObjave = pristigliZahtjevi.filter((zahtjev) =>
-                zahtjev.id_objava === smjestaj.id_objava);
-            %>
-
-            <%- include('../components/objavaKartica', {
-              smjestaj,
-              kontekst: "mojeObjave",
-              spremljeneObjaveIds,
-              mojiZahtjevi: zahtjeviKorisnika,
-              zahtjeviObjave,
-              jeGost: false
-            }) %>
-
-            <!-- Dijaloški okvir za pristigle zahtjeve -->
-            <dialog class="zahtjeviProzor" id="zahtjeviProzor-<%= smjestaj.id_objava %>" aria-labelledby="zahtjeviNaslov-<%= smjestaj.id_objava %>">
-              <div class="zahtjeviZaglavlje">
-                <h2 id="zahtjeviNaslov-<%= smjestaj.id_objava %>">Zahtjevi za pridruživanje</h2>
-                <form method="dialog">
-                  <button type="submit" class="zahtjeviZatvori" aria-label="Zatvori">
-                    &times;
-                  </button>
-                </form>
-              </div>
-
-              <!-- Podaci o objavi -->
-              <div class="zahtjeviPodaci">
-                <strong>
-                  <%= smjestaj.id_lokacije?.ime_lokacije %>,
-                  <%= smjestaj.id_lokacije?.ime_drzave %>
-                </strong>
-                <span>
-                  Preostala mjesta:
-                  <span class="brojPreostalihMjesta"><%= smjestaj.preostalih_mjesta %></span>
-                </span>
-              </div>
-
-              <!-- Popis pristiglih zahtjeva -->
-              <div class="listaZahtjeva">
-                <% if (zahtjeviObjave.length === 0) { %>
-                  <p class="nemaZahtjeva">
-                    Nema pristiglih zahtjeva za ovu objavu.
-                  </p>
-                <% } else { %>
-                  <% zahtjeviObjave.forEach((zahtjev) => { %>
-                    <div class="zahtjevStavka" data-id="<%= zahtjev.id_zahtjev %>">
-                      <!-- Profilna fotografija podnositelja -->
-                      <img
-                        class="zahtjevProfilna"
-                        src="<%= zahtjev.podnositelj?.profilna_slika_url
-                          || '/assets/defaultProfilePicture.jpg' %>"
-                        alt="Profilna slika"
-                      />
-
-                      <!-- Podaci o podnositelju zahtjeva -->
-                      <div class="zahtjevKorisnik">
-                        <strong>
-                          <%= zahtjev.podnositelj
-                            ? zahtjev.podnositelj.ime + " " +
-                              zahtjev.podnositelj.prezime
-                            : "Nepoznat korisnik" %>
-                        </strong>
-
-                        <span class="zahtjevDatum"><%= new Date(zahtjev.datum_kreiranja_zahtjeva).toLocaleDateString("hr-HR") %></span>
-                      </div>
-
-                      <!-- Status i obrada zahtjeva -->
-                      <div class="zahtjevAkcije">
-
-                        <% if (zahtjev.status_zahtjeva === "na_cekanju") { %>
-
-                          <button
-                            type="button"
-                            class="prihvatiZahtjev"
-                            data-id="<%= zahtjev.id_zahtjev %>"
-                            <%= smjestaj.preostalih_mjesta <= 0
-                              ? "disabled" : "" %>
-                          >
-                            Prihvati
-                          </button>
-
-                          <button type="button" class="odbijZahtjev" data-id="<%= zahtjev.id_zahtjev %>">
-                            Odbij
-                          </button>
-
-                        <% } else if (zahtjev.status_zahtjeva === "prihvacen") { %>
-
-                          <span class="statusPrihvacen">Prihvaćen</span>
-
-                        <% } else if (zahtjev.status_zahtjeva === "odbijen") { %>
-                          <span class="statusOdbijen">Odbijen</span>
-                        <% } %>
-                      </div>
-                    </div>
-                  <% }); %>
-                <% } %>
-              </div>
-            </dialog>
-          <% }); %>
-        <% } %>
+      <div id="mojeObjave" class="postovi grid">
+        <%- include('../components/profileposts', {
+          objave: mojeObjave,
+          oznaka: "0",
+          praznaPoruka: "Još nemaš objava."
+        }) %>
       </div>
-
-      <!-- Moji zahtjevi -->
-      <div id="mojiZahtjevi" class="postovi" hidden>
-        <% if (mojiZahtjevi.length === 0) { %>
-
-          <p class="postoviPoruka">Još niste poslali nijedan zahtjev za pridruživanje.</p>
-
-        <% } else { %>
-          <% mojiZahtjevi.forEach((smjestaj) => { %>
-            <%- include('../components/objavaKartica', {
-              smjestaj,
-              kontekst: "mojiZahtjevi",
-              spremljeneObjaveIds,
-              mojiZahtjevi: zahtjeviKorisnika,
-              jeGost: false
-            }) %>
-          <% }); %>
-        <% } %>
+      <div id="mojiZahtjevi" class="postovi grid" hidden>
+        <%- include('../components/profileposts', {
+          objave: mojiZahtjevi,
+          oznaka: "1",
+          praznaPoruka: "Još nemaš zahtjeva."
+        }) %>
       </div>
-
-      <!-- Spremljene objave -->
-      <div id="spremljeneObjave" class="postovi" hidden>
-        <% if (spremljeneObjave.length === 0) { %>
-          <p class="postoviPoruka">Još niste spremili nijednu objavu.</p>
-        <% } else { %>
-          <% spremljeneObjave.forEach((smjestaj) => { %>
-            <%- include('../components/objavaKartica', {
-              smjestaj,
-              kontekst: "spremljeneObjave",
-              spremljeneObjaveIds,
-              mojiZahtjevi: zahtjeviKorisnika,
-              jeGost: false
-            }) %>
-          <% }); %>
-        <% } %>
+      <div id="spremljeneObjave" class="postovi grid" hidden>
+        <%- include('../components/profileposts', {
+          objave: spremljeneObjave,
+          oznaka: "2",
+          praznaPoruka: "Još nemaš spremljenih objava."
+        }) %>
       </div>
     </div>
 

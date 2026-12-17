@@ -1,26 +1,42 @@
-<div class="traka">
-  <a href="/discover" class="discoverGumb">
-    <img src="/assets/discover.svg" alt="" />
-    <span>Discover</span>
-  </a>
-
-  <a href="/search" class="searchGumb">
-    <img src="/assets/search.svg" alt="" />
-    <span>Search</span>
-  </a>
-
-  <a href="/create" class="createGumb">
-    <img src="/assets/create.svg" alt="" />
-    <span>Create</span>
-  </a>
-
-  <a href="/inbox" class="inboxGumb">
-    <img src="/assets/inbox.svg" alt="" />
-    <span>Inbox</span>
-  </a>
-
-  <a href="/profile" class="profileGumb">
-    <img src="/assets/profile.svg" alt="" />
-    <span>Profile</span>
-  </a>
-</div>
+<%
+  const gost = typeof jeGost !== "undefined" && jeGost;
+  const otkrij = gost ? "/discover/guest" : "/discover";
+  const veze = [
+    ["discover", otkrij, "Compass", "Otkrij"],
+    ["search", "/search", "Search", "Pretraži"],
+    ["create", "/create", "Plus", "Objavi"],
+    ["saved", "/profile#spremljeno", "Heart", "Spremljeno"],
+    ["inbox", "/inbox", "MessageCircle", "Poruke"]
+  ];
+%>
+<header class="siteHeader">
+  <div class="wrap bar">
+    <%- include('./wordmark', { home: otkrij }) %>
+    <nav class="traka" aria-label="Glavna navigacija">
+      <% for (const [key, href, icon, title] of veze) { %>
+        <a class="<%= key %>Gumb" href="<%= href %>" <% if (key === page) { %>aria-current="page"<% } %>>
+          <svg class="icon"><use href="/assets/icons.svg#<%= icon %>"/></svg><span><%= title %></span>
+        </a>
+      <% } %>
+    </nav>
+    <div class="tools">
+      <% if (typeof info === "undefined" || info) { %>
+        <button id="infoGumb" class="infoGumb" aria-label="Kako koristiti ovu stranicu" aria-haspopup="dialog">
+          <svg class="icon"><use href="/assets/icons.svg#Info"/></svg>
+        </button>
+      <% } %>
+      <a href="/create" class="btn black new"><svg class="icon"><use href="/assets/icons.svg#Plus"/></svg>Nova objava</a>
+      <% if (gost) { %>
+        <a href="/login" class="chip">Prijava</a>
+      <% } else { %>
+        <a href="/profile" class="profileGumb" aria-label="Moj profil" <% if (page === 'profile') { %>aria-current="page"<% } %>>
+          <% if (typeof slikaProfila !== "undefined" && slikaProfila) { %>
+            <img class="avatar" src="<%= slikaProfila %>" alt="">
+          <% } else { %>
+            <svg class="icon"><use href="/assets/icons.svg#User"/></svg>
+          <% } %>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</header>

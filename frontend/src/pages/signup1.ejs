@@ -3,25 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/login.css">
     <title>CoStay</title>
 
     <link rel="stylesheet" href="/pages/signup1.css" />
   </head>
-  <body>
-    <div id="reg-box">
-      <h2 class="naslov">Napravi CoStay račun</h2>
-      <h1 class="opis">Prvi korak prema putovanjima!</h1>
-      <div id="progress">
-        <a id="prog1">████</a>
-        <a id="prog2">████</a>
-        <a id="prog3">████</a>
-      </div>
-
+  <body class="authPage">
+    <%- include('../components/authIntro') %>
+    <main class="authForm" id="reg-box">
+      <%- include('../components/wordmark', { home: '/' }) %>
+      <h1 class="naslov">Izradi račun</h1>
+      <p>Korak 1 od 3</p>
+      <div id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
       <form id="form" action="/signup1" method="POST">
-        <label for="email">Email:</label>
+        <label for="email">E-pošta</label>
         <input type="text" id="email" name="email" required />
 
-        <label for="password">Password:</label>
+        <label for="password">Lozinka</label>
         <input type="password" id="password" name="password" required />
 
         <button type="submit">Sljedeći korak</button>
@@ -29,10 +29,10 @@
 
       <div id="login-container" class="container">
         <div class="link">
-          <p><a href="/auth/google">Google registracija</a></p>
+          <p><a href="/auth/google">Registracija putem Googlea</a></p>
         </div>
         <div class="link">
-          <p><a href="/auth/github">Github registracija</a></p>
+          <p><a href="/auth/github">Registracija putem GitHuba</a></p>
         </div>
       </div>
 
@@ -41,9 +41,9 @@
           <p><a href="/">Vrati se</a></p>
         </div>
         <div class="link">
-          <p><a href="/login">Otiđi na log in</a></p>
+          <p><a href="/login">Prijavi se</a></p>
         </div>
       </div>
-    </div>
+    </main>
   </body>
 </html>

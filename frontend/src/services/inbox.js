@@ -45,7 +45,31 @@ function prazno(element, tekst) {
   element.replaceChildren(p);
 }
 
+const raspored = document.querySelector(".inboxRaspored");
+document.getElementById("natrag").addEventListener("click", () => {
+  raspored.classList.remove("opened");
+  window.history.replaceState(null, "", "/inbox");
+});
+
+function slikaRazgovora(razgovor) {
+  const avatar = document.createElement("span");
+  avatar.className = "avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = razgovor.grupni ? "👥" : razgovor.naziv.slice(0, 1).toUpperCase();
+  if (razgovor.slika) {
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => avatar.replaceChildren(img);
+    img.src = razgovor.slika;
+  }
+  return avatar;
+}
+
 function prikaziZaglavlje() {
+  const slika = document.getElementById("chatSlika");
+  slika.replaceChildren();
+  slika.hidden = !odabrani;
+  if (odabrani) slika.append(slikaRazgovora(odabrani));
   naslov.textContent = odabrani?.naziv || "Odaberi razgovor";
   sudionici.hidden = !odabrani?.grupni;
   sudionici.textContent = odabrani?.grupni
@@ -64,10 +88,6 @@ function prikaziRazgovore(razgovori) {
     gumb.type = "button";
     gumb.className = "razgovor";
     gumb.setAttribute("aria-current", String(odabrani?.id === razgovor.id));
-    const avatar = document.createElement("span");
-    avatar.className = "avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = razgovor.grupni ? "👥" : razgovor.naziv.slice(0, 1).toUpperCase();
     const tekst = document.createElement("span");
     tekst.className = "razgovorTekst";
     const ime = document.createElement("strong");
@@ -75,9 +95,12 @@ function prikaziRazgovore(razgovori) {
     const pregled = document.createElement("small");
     pregled.textContent = razgovor.zadnjaPoruka || "Započni razgovor";
     tekst.append(ime, pregled);
-    gumb.append(avatar, tekst);
+    gumb.append(slikaRazgovora(razgovor), tekst);
     gumb.addEventListener("click", async () => {
-      if (salje || odabrani?.id === razgovor.id) return;
+      if (salje) return;
+      raspored.classList.add("opened");
+      window.history.replaceState(null, "", "/inbox?razgovor=" + encodeURIComponent(razgovor.id));
+      if (odabrani?.id === razgovor.id) return;
       odabrani = razgovor;
       unos.value = "";
       unos.disabled = true;
@@ -145,10 +168,12 @@ async function osvjezi() {
     if (razgovorZaOtvaranje) {
       odabrani = podaci.razgovori.find((r) => r.id === razgovorZaOtvaranje) || null;
       if (!odabrani) throw new Error("Razgovor nije dostupan.");
+      raspored.classList.add("opened");
       razgovorZaOtvaranje = null;
     }
     const odabraniRazgovor = podaci.razgovori.find((r) => r.id === odabrani?.id);
     if (odabrani && !odabraniRazgovor) {
+      raspored.classList.remove("opened");
       odabrani = null;
       unos.value = "";
       unos.disabled = true;

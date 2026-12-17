@@ -3,9 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/login.css">
     <title>Odjava</title>
   </head>
-  <body>
+  <body class="authPage">
+    <%- include('../components/authIntro') %>
+    <main class="authForm" id="login-box">
+      <%- include('../components/wordmark', { home: '/' }) %>
     <h1>Odjava</h1>
     <p>Želiš li se odjaviti?</p>
 
@@ -14,5 +20,6 @@
     </form>
 
     <a href="/">Natrag</a>
+    </main>
   </body>
 </html>

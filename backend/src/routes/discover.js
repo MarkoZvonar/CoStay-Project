@@ -143,10 +143,7 @@ router.get("/", requireRegistered, async (req, res, next) => {
                 ime_lokacije,
                 ime_drzave
               ),
-              id_autor (
-                ime,
-                prezime
-              ),
+              id_autor (ime, prezime, profilna_slika_url),
               OBJAVA_TAG (
                 TAG (
                   ime_tag
@@ -241,10 +238,7 @@ router.get(
             ime_lokacije,
             ime_drzave
           ),
-          id_autor (
-            ime,
-            prezime
-          ),
+          id_autor (ime, prezime, profilna_slika_url),
           OBJAVA_TAG (
             TAG (
               ime_tag
