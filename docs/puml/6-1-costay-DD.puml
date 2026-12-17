@@ -1,0 +1,47 @@
+@startuml
+hide stereotype
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182D40
+skinparam ArrowColor #43596B
+skinparam ArrowFontSize 14
+skinparam ArrowFontColor #2C4459
+skinparam nodeBorderColor #35536C
+skinparam artifactBorderColor #647B8B
+skinparam artifactBackgroundColor #FFFFFF
+skinparam nodesep 52
+skinparam ranksep 48
+
+node "«device»\nKorisnički uređaj" as device #ECF4FA {
+  node "«executionEnvironment»\nWeb-preglednik" as browser #FFFFFF {
+    artifact "HTML, CSS i JavaScript" as client
+  }
+}
+
+node "Render" as render #FDF0E4 {
+  node "«executionEnvironment»\nNode.js" as nodejs #FFFFFF {
+    artifact "CoStay • Express\napp.js i EJS predlošci" as app
+  }
+}
+
+node "Supabase" as supa #E6F5EE {
+  node "Auth" as auth #FFFFFF
+  node "Data API" as api #FFFFFF
+  database "PostgreSQL" as db #FFFFFF
+  node "Storage" as storage #FFFFFF
+  node "Realtime" as realtime #FFFFFF
+  api -- db
+}
+
+node "Google Maps Platform\nMaps, Places i Geocoding" as maps #F3F4F6
+node "Google i GitHub\nOAuth 2.0" as oauth #F3F4F6
+
+device -- render : HTTPS
+device -- maps : HTTPS
+render -- supa : HTTPS
+device -- supa : WSS • Realtime\nHTTPS • slike i prijava
+supa ---- oauth : HTTPS
+device -- oauth : HTTPS
+render -[hidden]right- oauth
+@enduml
