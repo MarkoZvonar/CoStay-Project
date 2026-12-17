@@ -3,19 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/pages/create.css" />
     <link rel="stylesheet" href="/pages/main.css" />
+    <link rel="stylesheet" href="/pages/create.css" />
     <link rel="stylesheet" href="/components/objavaKartica.css" />
     <link rel="stylesheet" href="/pages/edit-post.css" />
     <script src="/services/galerija.js" defer></script>
     <script src="/services/edit-post.js" defer></script>
-    <title>Uredi objavu</title>
+    <title>Uredi objavu | CoStay</title>
   </head>
   <body>
-    <main class="createTijelo">
+    <%- include('../components/navbar', { page: 'profile' }) %>
+    <main class="wrap createTijelo editTijelo">
       <h1 class="createNaslov">Uredi objavu</h1>
       <!-- Prikaz eventualnih pogrešaka -->
-      <p id="errorAlert" class="greskaObjave" hidden></p>
+      <p id="errorAlert" class="greskaObjave" role="alert" hidden></p>
 
       <!-- Obavijest o ograničenjima uređivanja -->
       <% if (imaAktivnihZahtjeva) { %>
@@ -32,291 +33,294 @@
         class="createForma"
         id="editPostForm"
       >
-        <div class="formGroup">
-          <label for="lokacija">Lokacija smještaja</label>
-          <input
-            type="text"
-            id="lokacija"
-            value="<%= [
-              objava.id_lokacije?.ime_lokacije,
-              objava.id_lokacije?.ime_drzave
-            ].filter(Boolean).join(', ') %>"
-            disabled
-          />
-          <span class="napomenaPolja">
-            Lokaciju nije moguće promijeniti nakon izrade objave.
-          </span>
-        </div>
-
-        <!-- Datum dolaska i odlaska -->
-        <div class="formRow">
+        <div class="fotografijePanel">
           <div class="formGroup">
-            <label for="datumDolaska" class="obavezno">
-              Datum dolaska
-            </label>
-            <input
-              type="date"
-              id="datumDolaska"
-              name="datumDolaska"
-              value="<%= objava.check_in %>"
-              <%= imaAktivnihZahtjeva ? "readonly" : "" %>
-              required
-            />
-          </div>
-
-          <div class="formGroup">
-            <label for="datumOdlaska" class="obavezno">
-              Datum odlaska
-            </label>
-            <input
-              type="date"
-              id="datumOdlaska"
-              name="datumOdlaska"
-              value="<%= objava.check_out %>"
-              <%= imaAktivnihZahtjeva ? "readonly" : "" %>
-              required
-            />
-          </div>
-        </div>
-        <!-- Ukupna cijena i kapacitet -->
-        <div class="formRow">
-          <div class="formGroup">
-            <label for="ukupnaCijena" class="obavezno">
-              Ukupna cijena (€)
-            </label>
-            <input
-              type="number"
-              id="ukupnaCijena"
-              name="ukupnaCijena"
-              value="<%= objava.ukupna_cijena %>"
-              min="0.01"
-              step="0.01"
-              <%= imaAktivnihZahtjeva ? "readonly" : "" %>
-              required
-            />
-          </div>
-          <div class="formGroup">
-            <label for="brojOsoba" class="obavezno">
-              Ukupan broj osoba (uključujući vas)
-            </label>
-            <input
-              type="number"
-              id="brojOsoba"
-              name="brojOsoba"
-              value="<%= objava.ukupni_kapacitet %>"
-              min="2"
-              step="1"
-              <%= imaAktivnihZahtjeva ? "readonly" : "" %>
-              required
-            />
-          </div>
-        </div>
-
-        <!-- Rok za prijavu -->
-        <%
-          const rokPrijave = objava.rok_prijave
-            ? new Intl.DateTimeFormat("sv-SE", {
-                timeZone: "Europe/Zagreb"
-              }).format(new Date(objava.rok_prijave))
-            : "";
-        %>
-
-        <div class="formGroup">
-          <label for="krajnjiRok" class="obavezno">
-            Rok za prijavu
-          </label>
-          <input
-            type="date"
-            id="krajnjiRok"
-            name="krajnjiRok"
-            value="<%= rokPrijave %>"
-            min="<%= imaAktivnihZahtjeva ? rokPrijave : '' %>"
-            max="<%= objava.check_in %>"
-            required
-          />
-
-          <% if (imaAktivnihZahtjeva) { %>
-            <span class="napomenaPolja">
-              Rok za prijavu moguće je samo produljiti.
-            </span>
-          <% } %>
-        </div>
-
-        <!-- Fotografije smještaja -->
-        <div class="formGroup">
-          <label for="slikeSmjestaja">
-            Fotografije smještaja
-          </label>
-          <div class="uredivanjeGalerije">
-            <div class="galerija" id="galerijaObjave">
-              <% slike.forEach((slika, index) => { %>
-                <img
-                  src="<%= slika.url_slika %>"
-                  alt="Fotografija smještaja <%= index + 1 %>"
-                  class="galerijaSlika <%= index === 0 ? 'aktivna' : '' %>"
-                  data-id="<%= slika.id_slika %>"
-                />
-              <% }); %>
-
-              <!-- Prikaz kada nema fotografija -->
-              <div
-                id="praznaGalerija"
-                class="praznaGalerija"
-                <%= slike.length > 0 ? "hidden" : "" %>
-              >
-                <span>Dodajte fotografije smještaja</span>
-              </div>
-
-              <!-- Strelica za prethodnu fotografiju -->
-              <button
-                type="button"
-                class="galerijaStrelica lijevo"
-                aria-label="Prethodna fotografija"
-                <%= slike.length <= 1 ? "hidden" : "" %>
-              >
-                &#10094;
-              </button>
-
-              <!-- Strelica za sljedeću fotografiju -->
-              <button
-                type="button"
-                class="galerijaStrelica desno"
-                aria-label="Sljedeća fotografija"
-                <%= slike.length <= 1 ? "hidden" : "" %>
-              >
-                &#10095;
-              </button>
-
-              <!-- Brojač fotografija -->
-              <span
-                class="galerijaBrojac"
-                <%= slike.length === 0 ? "hidden" : "" %>
-              >
-                1 / <%= slike.length %>
-              </span>
-
-              <!-- Uklanjanje trenutno prikazane fotografije -->
-              <button
-                type="button"
-                id="ukloniSlikuObjave"
-                class="ukloniSlikuObjave"
-                aria-label="Ukloni fotografiju"
-                title="Ukloni fotografiju"
-                <%= slike.length === 0 ? "hidden" : "" %>
-              >
-                &times;
-              </button>
-            </div>
-          </div>
-
-          <!-- Odabir novih fotografija -->
-          <input
-            type="file"
-            id="slikeSmjestaja"
-            name="slikeSmjestaja"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            hidden
-          />
-          <!-- Identifikatori fotografija koje korisnik želi ukloniti -->
-          <input
-            type="hidden"
-            id="uklonjeneSlike"
-            name="uklonjeneSlike"
-            value="[]"
-          />
-          <button
-            type="button"
-            id="dodajSlikeObjave"
-            class="dodajSlikeObjave"
-          >
-            + Dodaj fotografije
-          </button>
-          <span class="napomenaPolja">
-            Dozvoljeni formati su JPG, PNG i WEBP.
-            Maksimalna veličina pojedine fotografije je 4 MB.
-          </span>
-        </div>
-
-        <!-- Poveznica na vanjski oglas -->
-        <div class="formGroup">
-          <label for="vanjskiOglas">
-            Poveznica na smještaj (npr. Booking)
-          </label>
-          <input
-            type="url"
-            id="vanjskiOglas"
-            name="vanjskiOglas"
-            value="<%= objava.booking_url || '' %>"
-            placeholder="https://..."
-            <%= imaAktivnihZahtjeva ? "readonly" : "" %>
-          />
-        </div>
-
-        <!-- Tagovi objave -->
-        <div class="formGroup">
-          <label for="unosTaga">
-            Tagovi smještaja
-          </label>
-          <div class="unosTagovaObjave">
+            <label for="lokacija">Lokacija smještaja</label>
             <input
               type="text"
-              id="unosTaga"
-              list="ponudeniTagovi"
-              placeholder="Dodajte tag..."
-              autocomplete="off"
+              id="lokacija"
+              value="<%= [
+                objava.id_lokacije?.ime_lokacije,
+                objava.id_lokacije?.ime_drzave
+              ].filter(Boolean).join(', ') %>"
+              disabled
             />
-            <datalist id="ponudeniTagovi"></datalist>
-            <button type="button" id="dodajTagObjave">
-              Dodaj
-            </button>
+            <span class="napomenaPolja">
+              Lokaciju nije moguće promijeniti nakon izrade objave.
+            </span>
           </div>
-          <div id="tagoviObjave" class="tagoviObjave">
-            <% tagovi.forEach((tag) => { %>
-              <span class="tagObjave" data-id="<%= tag.id_tag %>">
-                <%= tag.ime_tag %>
+
+          <!-- Fotografije smještaja -->
+          <div class="formGroup">
+            <label for="slikeSmjestaja">
+              Fotografije smještaja
+            </label>
+            <div class="uredivanjeGalerije">
+              <div class="galerija" id="galerijaObjave">
+                <% slike.forEach((slika, index) => { %>
+                  <img
+                    src="<%= slika.url_slika %>"
+                    alt="Fotografija smještaja <%= index + 1 %>"
+                    class="galerijaSlika <%= index === 0 ? 'aktivna' : '' %>"
+                    data-id="<%= slika.id_slika %>"
+                  />
+                <% }); %>
+
+                <!-- Prikaz kada nema fotografija -->
+                <div
+                  id="praznaGalerija"
+                  class="praznaGalerija"
+                  <%= slike.length > 0 ? "hidden" : "" %>
+                >
+                  <span>Još nema fotografija</span>
+                </div>
+
+                <!-- Strelica za prethodnu fotografiju -->
                 <button
                   type="button"
-                  class="ukloniTagObjave"
-                  aria-label="Ukloni <%= tag.ime_tag %>"
+                  class="galerijaStrelica lijevo"
+                  aria-label="Prethodna fotografija"
+                  <%= slike.length <= 1 ? "hidden" : "" %>
+                >
+                  &#10094;
+                </button>
+
+                <!-- Strelica za sljedeću fotografiju -->
+                <button
+                  type="button"
+                  class="galerijaStrelica desno"
+                  aria-label="Sljedeća fotografija"
+                  <%= slike.length <= 1 ? "hidden" : "" %>
+                >
+                  &#10095;
+                </button>
+
+                <!-- Brojač fotografija -->
+                <span
+                  class="galerijaBrojac"
+                  <%= slike.length === 0 ? "hidden" : "" %>
+                >
+                  1 / <%= slike.length %>
+                </span>
+
+                <!-- Uklanjanje trenutno prikazane fotografije -->
+                <button
+                  type="button"
+                  id="ukloniSlikuObjave"
+                  class="ukloniSlikuObjave"
+                  aria-label="Ukloni fotografiju"
+                  title="Ukloni fotografiju"
+                  <%= slike.length === 0 ? "hidden" : "" %>
                 >
                   &times;
                 </button>
-              </span>
-            <% }); %>
+              </div>
+            </div>
+
+            <!-- Odabir novih fotografija -->
+            <input
+              type="file"
+              id="slikeSmjestaja"
+              name="slikeSmjestaja"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              hidden
+            />
+            <!-- Identifikatori fotografija koje korisnik želi ukloniti -->
+            <input
+              type="hidden"
+              id="uklonjeneSlike"
+              name="uklonjeneSlike"
+              value="[]"
+            />
+            <button
+              type="button"
+              id="dodajSlikeObjave"
+              class="dodajSlikeObjave"
+            >
+              + Dodaj fotografije
+            </button>
+            <span class="napomenaPolja">
+              Dozvoljeni formati su JPG, PNG i WEBP.
+              Maksimalna veličina pojedine fotografije je 4 MB.
+            </span>
           </div>
 
-          <!-- Odabrani tagovi koji se šalju backendu -->
-          <input
-            type="hidden"
-            id="odabraniTagovi"
-            name="odabraniTagovi"
-            value="<%= JSON.stringify(tagovi.map(tag => tag.id_tag)) %>"
-          />
         </div>
+        <div class="podaciPanel">
+          <!-- Dolazak i odlaska -->
+          <div class="formRow">
+            <div class="formGroup">
+              <label for="datumDolaska" class="obavezno">
+                Dolazak
+              </label>
+              <input
+                type="date"
+                id="datumDolaska"
+                name="datumDolaska"
+                value="<%= objava.check_in %>"
+                <%= imaAktivnihZahtjeva ? "readonly" : "" %>
+                required
+              />
+            </div>
 
-        <!-- Opis objave -->
-        <div class="formGroup">
-          <label for="opis" class="obavezno">Opis</label>
-          <textarea
-            id="opis"
-            name="opis"
-            rows="5"
-            placeholder="Opišite smještaj i plan putovanja..."
-            required
-          ><%= objava.opis || "" %></textarea>
+            <div class="formGroup">
+              <label for="datumOdlaska" class="obavezno">
+                Odlazak
+              </label>
+              <input
+                type="date"
+                id="datumOdlaska"
+                name="datumOdlaska"
+                value="<%= objava.check_out %>"
+                <%= imaAktivnihZahtjeva ? "readonly" : "" %>
+                required
+              />
+            </div>
+          </div>
+          <!-- Ukupna cijena i kapacitet -->
+          <div class="formRow">
+            <div class="formGroup">
+              <label for="ukupnaCijena" class="obavezno">
+                Ukupna cijena (€)
+              </label>
+              <input
+                type="number"
+                id="ukupnaCijena"
+                name="ukupnaCijena"
+                value="<%= objava.ukupna_cijena %>"
+                min="0.01"
+                step="0.01"
+                <%= imaAktivnihZahtjeva ? "readonly" : "" %>
+                required
+              />
+            </div>
+            <div class="formGroup">
+              <label for="brojOsoba" class="obavezno">
+                Broj osoba s tobom
+              </label>
+              <input
+                type="number"
+                id="brojOsoba"
+                name="brojOsoba"
+                value="<%= objava.ukupni_kapacitet %>"
+                min="2"
+                step="1"
+                <%= imaAktivnihZahtjeva ? "readonly" : "" %>
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Rok za prijavu -->
+          <%
+            const rokPrijave = objava.rok_prijave
+              ? new Intl.DateTimeFormat("sv-SE", {
+                  timeZone: "Europe/Zagreb"
+                }).format(new Date(objava.rok_prijave))
+              : "";
+          %>
+
+          <div class="formGroup">
+            <label for="krajnjiRok" class="obavezno">
+              Rok za prijavu
+            </label>
+            <input
+              type="date"
+              id="krajnjiRok"
+              name="krajnjiRok"
+              value="<%= rokPrijave %>"
+              min="<%= imaAktivnihZahtjeva ? rokPrijave : '' %>"
+              max="<%= objava.check_in %>"
+              required
+            />
+
+            <% if (imaAktivnihZahtjeva) { %>
+              <span class="napomenaPolja">
+                Rok za prijavu moguće je samo produljiti.
+              </span>
+            <% } %>
+          </div>
+
+          <!-- Poveznica na vanjski oglas -->
+          <div class="formGroup">
+            <label for="vanjskiOglas">
+              Poveznica na smještaj (npr. Booking)
+            </label>
+            <input
+              type="url"
+              id="vanjskiOglas"
+              name="vanjskiOglas"
+              value="<%= objava.booking_url || '' %>"
+              placeholder="https://..."
+            />
+          </div>
+
+          <!-- Tagovi objave -->
+          <div class="formGroup">
+            <label for="unosTaga">
+              Tagovi smještaja
+            </label>
+            <div class="unosTagovaObjave">
+              <input
+                type="text"
+                id="unosTaga"
+                list="ponudeniTagovi"
+                placeholder="Dodaj tag..."
+                autocomplete="off"
+              />
+              <datalist id="ponudeniTagovi"></datalist>
+              <button type="button" id="dodajTagObjave">
+                Dodaj
+              </button>
+            </div>
+            <div id="tagoviObjave" class="tagoviObjave">
+              <% tagovi.forEach((tag) => { %>
+                <span class="tagObjave" data-id="<%= tag.id_tag %>">
+                  <%= tag.ime_tag %>
+                  <button
+                    type="button"
+                    class="ukloniTagObjave"
+                    aria-label="Ukloni <%= tag.ime_tag %>"
+                  >
+                    &times;
+                  </button>
+                </span>
+              <% }); %>
+            </div>
+
+            <!-- Odabrani tagovi koji se šalju backendu -->
+            <input
+              type="hidden"
+              id="odabraniTagovi"
+              name="odabraniTagovi"
+              value="<%= JSON.stringify(tagovi.map(tag => tag.id_tag)) %>"
+            />
+          </div>
+
+          <!-- Opis objave -->
+          <div class="formGroup">
+            <label for="opis" class="obavezno">Opis</label>
+            <textarea
+              id="opis"
+              name="opis"
+              rows="5"
+              placeholder="Opiši smještaj i plan putovanja..."
+              required
+            ><%= objava.opis || "" %></textarea>
+          </div>
+
+          <div class="akcijeObjave">
+            <!-- Spremanje ili odustajanje od izmjena -->
+            <button type="submit" class="submitGumb" disabled>
+              Spremi promjene
+            </button>
+            <a href="/profile" class="odustaniUredivanje">
+              Odustani
+            </a>
+          </div>
         </div>
-
-        <!-- Spremanje ili odustajanje od izmjena -->
-        <button type="submit" class="submitGumb" disabled>
-          Spremi promjene
-        </button>
-        <a href="/profile" class="odustaniUredivanje">
-          Odustani
-        </a>
       </form>
     </main>
-    <div id="navbar"></div>
-    <%- include('../components/navbar') %>
   </body>
 </html>

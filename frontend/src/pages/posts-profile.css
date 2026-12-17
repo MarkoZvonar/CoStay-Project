@@ -19,6 +19,298 @@
   grid-column: 1/-1;
   color: var(--muted);
 }
+
+/* Gumbi za upravljanje vlastitom objavom */
+.vlastitaObjavaGumbi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.vlastitaObjavaGumbi .urediObjavuGumb {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+}
+
+.vlastitaObjavaGumbi .urediObjavuGumb:hover {
+  background: #f5f5f5;
+}
+
+.vlastitaObjavaGumbi .pristigliZahtjeviGumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Broj zahtjeva na čekanju */
+.brojZahtjeva {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 50px;
+  background: var(--ink);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Dijalog za prikaz pristiglih zahtjeva */
+.zahtjeviProzor {
+  width: min(620px, 92vw);
+  max-height: 80vh;
+  margin: auto;
+  padding: 28px;
+
+  background: white;
+  color: var(--ink);
+  border: none;
+  border-radius: 24px;
+  box-sizing: border-box;
+
+  overflow-y: auto;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.15);
+}
+
+/* Zatamnjenje pozadine */
+.zahtjeviProzor::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Zaglavlje dijaloga */
+.zahtjeviZaglavlje {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.zahtjeviZaglavlje h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 750;
+}
+
+.zahtjeviZaglavlje form {
+  margin: 0;
+}
+
+/* Zatvaranje dijaloga */
+.zahtjeviZatvori {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  background: var(--soft);
+  color: var(--ink);
+  border: none;
+  border-radius: 50%;
+
+  font-size: 24px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.zahtjeviZatvori:hover {
+  background: #e8e8e8;
+}
+
+/* Lokacija i broj preostalih mjesta */
+.zahtjeviPodaci {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding: 14px 18px;
+  margin-bottom: 12px;
+
+  background: var(--soft);
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.zahtjeviPodaci strong {
+  font-size: 16px;
+}
+
+.brojPreostalihMjesta {
+  font-weight: 700;
+}
+
+/* Popis zahtjeva */
+.listaZahtjeva {
+  display: flex;
+  flex-direction: column;
+}
+
+.nemaZahtjeva {
+  margin: 0;
+  padding: 32px 0 16px;
+
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Pojedinačni zahtjev */
+.zahtjevStavka {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.zahtjevStavka:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+/* Profilna fotografija */
+.zahtjevProfilna {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Ime i datum slanja zahtjeva */
+.zahtjevKorisnik {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.zahtjevKorisnik strong {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.zahtjevDatum {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Gumbi za obradu zahtjeva */
+.zahtjevAkcije {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prihvatiZahtjev,
+.odbijZahtjev {
+  padding: 10px 18px;
+
+  border: 1px solid transparent;
+  border-radius: 24px;
+
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.prihvatiZahtjev {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.prihvatiZahtjev:not(:disabled):hover {
+  filter: brightness(0.94);
+}
+
+.odbijZahtjev {
+  background: white;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.odbijZahtjev:not(:disabled):hover {
+  background: #fff0ef;
+  color: #b42318;
+  border-color: #f5c2c2;
+}
+
+/* Onemogućeni gumbi */
+.zahtjevAkcije button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Status obrađenog zahtjeva */
+.statusPrihvacen,
+.statusOdbijen {
+  padding: 7px 14px;
+  border-radius: 20px;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.statusPrihvacen {
+  background: #e6f5eb;
+  color: #18743a;
+}
+
+.statusOdbijen {
+  background: #fdecec;
+  color: #b42318;
+}
+
+/* Prilagodba mobilnim uređajima */
+@media (max-width: 550px) {
+  .zahtjeviProzor {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .zahtjeviZaglavlje h2 {
+    font-size: 20px;
+  }
+
+  .zahtjevStavka {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .zahtjevProfilna {
+    width: 42px;
+    height: 42px;
+  }
+
+  .zahtjevAkcije {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .zahtjevAkcije button {
+    flex: 1;
+  }
+}
+
 @media (max-width: 480px) {
   .postoviTabs button {
     font-size: 13px;

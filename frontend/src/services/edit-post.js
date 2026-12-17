@@ -112,6 +112,7 @@ slikeSmjestaja.addEventListener("change", () => {
 
   // Prikaz prve novododane fotografije
   azurirajGaleriju(postojeceSlike.length);
+  provjeriPromjene();
 });
 
 // Uklanjanje trenutno prikazane fotografije
@@ -143,6 +144,7 @@ ukloniSlikuObjave.addEventListener("click", () => {
   aktivnaSlika.remove();
   // Prikaz sljedeće dostupne fotografije
   azurirajGaleriju(indeks);
+  provjeriPromjene();
 });
 
 // Dodavanje novih fotografija u podatke obrasca pri slanju
@@ -211,6 +213,7 @@ function azurirajOdabraneTagove() {
     Array.from(odabraniTagoviIds),
   );
   azurirajPonudeneTagove();
+  provjeriPromjene();
 }
 
 // Dodavanje taga na objavu
@@ -289,3 +292,82 @@ tagoviObjave.addEventListener("click", (event) => {
 
 // Učitavanje dostupnih tagova pri otvaranju stranice
 ucitajTagove();
+
+// Gumb za spremanje izmjena
+const spremiPromjene = editPostForm.querySelector(".submitGumb");
+
+let spremanjeUTijeku = false;
+
+// Dohvat trenutnih vrijednosti polja obrasca
+function dohvatiStanjeObrasca() {
+  return JSON.stringify({
+    datumDolaska: document.getElementById("datumDolaska").value,
+    datumOdlaska: document.getElementById("datumOdlaska").value,
+    ukupnaCijena: document.getElementById("ukupnaCijena").value,
+    brojOsoba: document.getElementById("brojOsoba").value,
+    krajnjiRok: document.getElementById("krajnjiRok").value,
+    vanjskiOglas: document.getElementById("vanjskiOglas").value.trim(),
+    opis: document.getElementById("opis").value.trim(),
+    tagovi: Array.from(odabraniTagoviIds).sort()
+  });
+}
+
+// Početno stanje obrasca pri otvaranju stranice
+const pocetnoStanje = dohvatiStanjeObrasca();
+
+// Provjera postoje li nespremljene izmjene
+function provjeriPromjene() {
+  const promijenjeniPodaci = pocetnoStanje !== dohvatiStanjeObrasca();
+  const promijenjeneSlike = noveSlike.size > 0 || slikeZaBrisanje.size > 0;
+  spremiPromjene.disabled = spremanjeUTijeku || (!promijenjeniPodaci && !promijenjeneSlike);
+}
+
+// Praćenje promjena u poljima obrasca
+editPostForm.addEventListener("input", provjeriPromjene);
+editPostForm.addEventListener("change", provjeriPromjene);
+// Spremanje izmjena objave
+editPostForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (spremanjeUTijeku || spremiPromjene.disabled) return;
+
+  sakrijGresku();
+
+  spremanjeUTijeku = true;
+  spremiPromjene.disabled = true;
+  spremiPromjene.textContent = "Spremanje...";
+
+  try {
+    // Priprema podataka obrasca i novih fotografija
+    const podaci = new FormData(editPostForm);
+
+    const odgovor = await fetch(editPostForm.action, {
+      method: "POST",
+      body: podaci
+    });
+
+    const rezultat = await odgovor.json();
+    if (!odgovor.ok || !rezultat.uspjeh) {
+      prikaziGresku(rezultat.poruka || "Spremanje izmjena nije uspjelo.");
+      return;
+    }
+
+    // Povratak na profil nakon uspješnog spremanja
+    window.location.href = "/profile";
+  } catch (error) {
+    console.error("Greška pri spremanju objave:", error);
+    prikaziGresku("Došlo je do pogreške pri spremanju objave.");
+  } finally {
+    spremanjeUTijeku = false;
+    spremiPromjene.textContent = "Spremi promjene";
+    provjeriPromjene();
+  }
+});
+
+// Usklađivanje maksimalnog roka prijave s datumom dolaska
+const datumDolaska = document.getElementById("datumDolaska");
+const krajnjiRok = document.getElementById("krajnjiRok");
+
+datumDolaska.addEventListener("change", () => {
+    krajnjiRok.max = datumDolaska.value;
+});
