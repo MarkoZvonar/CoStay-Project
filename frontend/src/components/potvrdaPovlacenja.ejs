@@ -1,0 +1,75 @@
+<!-- Dijaloški okvir za potvrdu povlačenja zahtjeva -->
+<dialog
+  id="potvrdaProzor"
+  class="potvrdaProzor"
+  aria-labelledby="potvrdaNaslov"
+  aria-describedby="potvrdaOpis"
+>
+  <div class="potvrdaZaglavlje">
+
+    <!-- Ikona upozorenja -->
+    <div class="potvrdaIkona">
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+        <path d="M12 9v4"/>
+        <path d="M12 17h.01"/>
+      </svg>
+    </div>
+
+    <!-- Zatvaranje prozora -->
+    <button
+      type="submit"
+      form="potvrdaForma"
+      class="potvrdaZatvori"
+      value="odustani"
+      aria-label="Zatvori prozor"
+    >
+      &times;
+    </button>
+  </div>
+
+  <h2 id="potvrdaNaslov">
+    Povući zahtjev?
+  </h2>
+
+  <p id="potvrdaOpis">
+    Jeste li sigurni da želite povući zahtjev
+    za pridruživanje ovom smještaju?
+  </p>
+
+  <div class="potvrdaNapomena">
+    Zahtjev možete ponovno poslati ako je objava
+    još uvijek otvorena i ima slobodnih mjesta
+    te rok prijave nije istekao.
+  </div>
+
+  <!-- Gumbi za odustajanje i potvrdu povlačenja -->
+  <form method="dialog" id="potvrdaForma" class="potvrdaGumbi">
+    <button
+      type="submit"
+      class="potvrdaOdustani"
+      value="odustani"
+      autofocus
+    >
+      Odustani
+    </button>
+
+    <button
+      type="submit"
+      class="potvrdaPrihvati"
+      value="potvrdi"
+    >
+      Povuci zahtjev
+    </button>
+  </form>
+</dialog>

@@ -30,16 +30,6 @@
   margin-top: 8px;
 }
 
-.vlastitaObjavaGumbi .urediObjavuGumb {
-  border: 1px solid var(--line);
-  background: white;
-  color: var(--ink);
-}
-
-.vlastitaObjavaGumbi .urediObjavuGumb:hover {
-  background: #f5f5f5;
-}
-
 .vlastitaObjavaGumbi .pristigliZahtjeviGumb {
   display: inline-flex;
   align-items: center;

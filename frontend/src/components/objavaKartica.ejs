@@ -19,7 +19,8 @@
   const slobodno = broj + ' ' + ({one:'slobodno mjesto',few:'slobodna mjesta',other:'slobodnih mjesta'})[mjesta];
   const poruka = jeGost ? '/login' : '/inbox?objava=' + encodeURIComponent(id);
   const spremljeno = profil === '2' || (!profil && spremljeneObjaveIds?.includes(id));
-  const status = !profil && mojiZahtjevi?.find(z=>String(z.id_objava)===String(id))?.status_zahtjeva || 'nema';
+  const zahtjevi = profil ? zahtjeviKorisnika : mojiZahtjevi;
+  const status = zahtjevi?.find(z => String(z.id_objava) === String(id))?.status_zahtjeva || 'nema';
 %>
 <article class="kartica" data-tags="<%= tagoviObjave.join(',') %>" data-price="<%= cijena %>" data-seats="<%= broj %>">
   <div class="cover">
@@ -32,7 +33,7 @@
         <svg class="icon"><use href="/assets/icons.svg#Heart"/></svg>
       </button>
     <% } %>
-    <span class="avail"><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg><%= slobodno %></span>
+    <span class="avail"><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg><span class="slobodnaMjesta"><%= slobodno %></span></span>
   </div>
   <div class="line">
     <button class="place" type="button" aria-haspopup="dialog"><%= grad %></button>
@@ -75,7 +76,9 @@
       </div>
       <% if (smjestaj.opis) { %><p><%= smjestaj.opis %></p><% } %>
       <div class="tags"><% tagoviObjave.forEach(tag=>{ %><span><%= tag %></span><% }) %></div>
-      <div class="capacity"><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg><%= slobodno %> od ukupno <%= ukupno %></div>
+      <div class="capacity"><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg>
+        <span><span class="slobodnaMjesta"><%= slobodno %></span> od ukupno <%= ukupno %></span>
+      </div>
       <div class="detailFoot">
         <div class="price"><strong><%= novac(cijena) %></strong> / osobi<small>Ukupno <%= novac(smjestaj.ukupna_cijena) %></small></div>
         <% if (jeGost) { %>
@@ -93,8 +96,8 @@
               Zahtjevi<span class="brojZahtjeva"><%= brojZahtjeva %></span>
             </button>
           </div>
-        <% } else if (!profil) { %>
-            <button type="button" class="zahtjevGumb btn orange" id="zahtjev-<%= id %>" data-id="<%= id %>"data-status="<%= status %>"></button>
+        <% } else { %>
+            <button type="button" class="zahtjevGumb btn orange" id="zahtjev-<%= profil ? profil + '-' : ''%><%= id %>" data-id="<%= id %>" data-status="<%= status %>"></button>
         <% } %>
       </div>
     </div>

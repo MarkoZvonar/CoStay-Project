@@ -58,10 +58,14 @@
   height: 150px;
 }
 #galerijaObjave .galerijaSlika {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: none;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 #galerijaObjave .galerijaSlika.aktivna { display: block; }
 .praznaGalerija {
@@ -85,7 +89,7 @@
   color: #191919;
   cursor: pointer;
 }
-#galerijaObjave .galerijaStrelica { top: 50%; transform: translateY(-50%); }
+#galerijaObjave .galerijaStrelica { top: 50%; transform: translateY(-50%); font-size: 18px;}
 #galerijaObjave .lijevo { left: 12px; }
 #galerijaObjave .desno { right: 12px; }
 #ukloniSlikuObjave { top: 12px; right: 12px; font-size: 22px; }
@@ -100,6 +104,7 @@
   padding: 5px 12px;
   font-size: 13px;
   border-radius: 20px;
+  font-weight: bold;
 }
 
 /* Tagovi i akcije */
