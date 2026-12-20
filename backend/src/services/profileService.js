@@ -144,10 +144,10 @@ export async function dohvatiProfil(db, id) {
       .eq("id_podnositelja", id),
   );
 
-  // Dohvat objava na koje se korisnik prijavio
-  const zahtjevaneObjaveIds = zahtjeviKorisnika.map(
-    (zahtjev) => zahtjev.id_objava,
-  );
+  // Dohvat objava za koje korisnik nije povukao zahtjev
+  const zahtjevaneObjaveIds = zahtjeviKorisnika.filter(
+    (zahtjev) => zahtjev.status_zahtjeva !== "povucen")
+    .map((zahtjev) => zahtjev.id_objava);
 
   const mojiZahtjevi = await dohvatiObjavePoId(db,zahtjevaneObjaveIds,);
   // Dohvat ID-eva spremljenih objava

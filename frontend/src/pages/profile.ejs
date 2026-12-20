@@ -61,7 +61,8 @@
       <div class="infoStavka">
         <strong>Moji zahtjevi</strong>
         <p>
-          Ovdje su putovanja za koja ste poslali zahtjev. Za promjenu zahtjeva otvorite objavu u pretrazi.
+          Ovdje možete pregledati putovanja za koja ste poslali zahtjev za pridruživanje,
+          provjeriti status zahtjeva te ga po potrebi povući.
         </p>
       </div>
 
@@ -182,25 +183,7 @@
     </div>
 
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
-    <dialog id="potvrdaProzor" class="potvrdaProzor" aria-labelledby="potvrdaNaslov" aria-describedby="potvrdaOpis">
-      <div class="potvrdaZaglavlje">
-        <h2 id="potvrdaNaslov">Povući zahtjev?</h2>
-        <button type="button" id="potvrdaZatvori" class="potvrdaZatvori" aria-label="Zatvori">
-          &times;
-        </button>
-      </div>
-
-      <p id="potvrdaOpis">Jeste li sigurni da želite povući zahtjev za pridruživanje?</p>
-      <p class="potvrdaNapomena">
-        Zahtjev možete ponovno poslati ako je objava još uvijek otvorena
-        i ima slobodnih mjesta.
-      </p>
-
-      <form method="dialog" class="potvrdaGumbi">
-        <button type="submit" class="potvrdaOdustani" value="odustani">Odustani</button>
-        <button type="submit" class="potvrdaPrihvati" value="potvrdi">Povuci zahtjev</button>
-      </form>
-    </dialog>
+    <%- include('../components/potvrdaPovlacenja')%>
     <div id="navbar"></div>
   </body>
 </html>

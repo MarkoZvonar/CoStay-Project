@@ -1,92 +1,3 @@
-// Ažuriranje izgleda gumba ovisno o statusu zahtjeva
-function azurirajGumbZahtjeva(gumb, status) {
-  gumb.dataset.status = status;
-
-  // Uklanjanje prethodnih stilova
-  gumb.classList.remove(
-    "zahtjevPoslan",
-    "zahtjevPrihvacen",
-    "zahtjevOdbijen",
-    "zahtjevPovucen",
-  );
-
-  switch (status) {
-    case "na_cekanju":
-      gumb.classList.add("zahtjevPoslan");
-
-      gumb.innerHTML = `
-        <span class="tekstNormalno">ZAHTJEV POSLAN</span>
-        <span class="tekstHover">POVUCI ZAHTJEV</span>
-      `;
-      break;
-
-    case "prihvacen":
-      gumb.classList.add(
-        "zahtjevPoslan",
-        "zahtjevPrihvacen",
-      );
-
-      gumb.innerHTML = `
-        <span class="tekstNormalno">ZAHTJEV PRIHVAĆEN</span>
-        <span class="tekstHover">POVUCI ZAHTJEV</span>
-      `;
-      break;
-
-    case "odbijen":
-      gumb.classList.add("zahtjevOdbijen");
-      gumb.textContent = "ZAHTJEV ODBIJEN";
-      break;
-
-    case "povucen":
-      gumb.classList.add("zahtjevPovucen");
-
-      gumb.innerHTML = `
-        <span class="tekstNormalno">ZAHTJEV POVUČEN</span>
-        <span class="tekstHover">POŠALJI PONOVNO</span>
-      `;
-      break;
-
-    case "nema":
-      gumb.textContent = "POŠALJI ZAHTJEV";
-      break;
-
-    default:
-      gumb.textContent = "ZAHTJEV NEDOSTUPAN";
-  }
-
-  gumb.disabled = ![
-    "nema",
-    "na_cekanju",
-    "prihvacen",
-    "povucen",
-  ].includes(status);
-}
-
-const potvrdaProzor = document.getElementById("potvrdaProzor");
-const potvrdaZatvori = document.getElementById("potvrdaZatvori");
-
-// Zatvaranje prozora pritiskom na X
-potvrdaZatvori.addEventListener("click", () => {
-  potvrdaProzor.close("odustani");
-});
-
-// Čekanje korisnikove potvrde povlačenja zahtjeva
-function potvrdiPovlacenje() {
-  return new Promise((resolve) => {
-    potvrdaProzor.returnValue = "odustani";
-
-    potvrdaProzor.addEventListener(
-      "close",
-      () => {
-        resolve(potvrdaProzor.returnValue === "potvrdi");
-      },
-      { once: true },
-    );
-
-    potvrdaProzor.showModal();
-  });
-}
-
 // Dodavanje objave u Moje zahtjeve nakon uspješnog slanja
 function dodajUMojeZahtjeve(gumb) {
   const spremnik = document.getElementById("mojiZahtjevi");
@@ -107,6 +18,7 @@ function dodajUMojeZahtjeve(gumb) {
 
   // Kopiranje kartice objave
   const novaKartica = kartica.cloneNode(true);
+  novaKartica.querySelector(".details")?.removeAttribute("open");
 
   // U Mojim zahtjevima ne prikazujemo gumb za spremanje
   novaKartica.querySelector(".spremiGumb")?.remove();
@@ -114,86 +26,69 @@ function dodajUMojeZahtjeve(gumb) {
   // Postavljanje jedinstvenog identifikatora gumba
   const noviGumb = novaKartica.querySelector(".zahtjevGumb");
 
-  noviGumb.id = `zahtjev-mojiZahtjevi-${idObjava}`;
+  noviGumb.id = `zahtjev-1-${idObjava}`;
 
   // Uklanjanje poruke o praznom popisu zahtjeva
-  spremnik.querySelector(".postoviPoruka")?.remove();
-
+  spremnik.querySelector(".postoviPoruka").hidden = true;
   spremnik.appendChild(novaKartica);
 }
 // Obrada zahtjeva za pridruživanje
 async function obradiZahtjev(gumb) {
   const idObjava = gumb.dataset.id;
-  const status = gumb.dataset.status;
+  const stariStatus = gumb.dataset.status;
 
   if (!idObjava || gumb.disabled) return;
 
-  if (!["nema", "povucen", "na_cekanju", "prihvacen"].includes(status)) {
-    return;
-  }
+  //dohvat svih gumba iste objave na profilu
+  const gumbi = document.querySelectorAll(`.postoviSekcija .zahtjevGumb[data-id="${idObjava}"]`);
 
-  const povlacenje =
-    status === "na_cekanju" || status === "prihvacen";
-
-  // Potvrda prije povlačenja zahtjeva
-  if (povlacenje) {
-    const potvrda = await potvrdiPovlacenje();
-
-    if (!potvrda) return;
-  }
-
-  // Dohvat svih gumba koji pripadaju istoj objavi
-  const gumbi = document.querySelectorAll(
-    `.zahtjevGumb[data-id="${idObjava}"]`,
-  );
-
-  // Sprječavanje višestrukih klikova
-  gumbi.forEach((gumb) => {
-    gumb.disabled = true;
-  });
+  gumbi.forEach((gumb) => {gumb.disabled = true;});
 
   try {
-    const odgovor = await fetch(
-      `/discover/pridruzi-se/${encodeURIComponent(idObjava)}`,
-      {
-        method: povlacenje ? "PATCH" : "POST",
-      },
-    );
+    //Poziv zajednicke funkcije iz cards.js
+    await pridruziSe(gumb);
+    const noviStatus = gumb.dataset.status;
 
-    const rezultat = await odgovor.json().catch(() => ({}));
+    //Korisnik odustao od povlacenja
+    if(stariStatus === noviStatus) return;
 
-    if (!odgovor.ok || !rezultat.uspjeh) {
-      throw new Error(
-        rezultat.poruka || "Obrada zahtjeva nije uspjela.",
-      );
-    }
-
-    // Određivanje novog statusa zahtjeva
-    const noviStatus = povlacenje
-      ? "povucen"
-      : rezultat.zahtjev?.status_zahtjeva || "na_cekanju";
-
-    // Ažuriranje statusa na svim karticama iste objave
     gumbi.forEach((gumb) => {
-      azurirajGumbZahtjeva(gumb, noviStatus);
+      gumb.dataset.status = noviStatus;
+      prikaziStatus(gumb);
     });
 
-    if (!povlacenje) {
-        dodajUMojeZahtjeve(gumb);
+    //Azuriranje mojih zahtjeva
+    if (noviStatus === "povucen") {
+      ukloniIzMojihZahtjeva(idObjava);
+    } else {
+      dodajUMojeZahtjeve(gumb);
     }
   } catch (error) {
-    console.error("Greška pri obradi zahtjeva:", error);
+    prikaziObavijest(error.message, "greska");
   } finally {
     gumbi.forEach((gumb) => {
-      gumb.disabled = ![
-        "nema",
-        "povucen",
-        "na_cekanju",
-        "prihvacen",
-      ].includes(gumb.dataset.status);
+      prikaziStatus(gumb);
     });
   }
 }
+
+//Uklanjanje objave iz Mojih zahtjeva
+function ukloniIzMojihZahtjeva(idObjava) {
+  const spremnik = document.getElementById("mojiZahtjevi");
+  if(!spremnik) return;
+
+  const gumb = spremnik.querySelector(`.zahtjevGumb[data-id="${idObjava}"]`);
+
+  //Uklanjanje kartice
+  const kartica = gumb?.closest(".kartica");
+  kartica?.querySelector("dialog.details[open]")?.close();
+  kartica?.remove();
+
+  if (!spremnik.querySelector(".kartica")) {
+    spremnik.querySelector(".postoviPoruka").hidden = false;
+  }
+}
+
 // Obrada klika na gumb zahtjeva unutar profila
 document.addEventListener("click", async (event) => {
   const gumb = event.target.closest(
@@ -286,10 +181,16 @@ async function obradiPristigliZahtjev(gumb) {
       brojZahtjeva.textContent = prozor.querySelectorAll(".prihvatiZahtjev").length;
 
       //azuriranje broja slobodnih mjesta na kartici
-      const mjesta = kartica.querySelector(".kapacitetStavka:last-child .kapacitetVrijednost");
-      if(mjesta) {
-        mjesta.textContent = `${preostalihMjesta} osoba`;
-      }
+      kartica.dataset.seats = preostalihMjesta;
+      const oblik = new Intl.PluralRules("hr").select(preostalihMjesta);
+      const tekstMjesta = {
+        one: "slobodno mjesto",
+        few: "slobodna mjesta",
+        other: "slobodnih mjesta"
+      };
+      kartica.querySelectorAll(".slobodnaMjesta").forEach((mjesto) => {
+        mjesto.textContent = `${preostalihMjesta} ${tekstMjesta[oblik]}`;
+      });
     }
   } catch (err) {
     console.error("Greška pri obradi zahtjeva: ", err);
@@ -298,7 +199,7 @@ async function obradiPristigliZahtjev(gumb) {
 
     poruka.className = "zahtjevGreska";
     poruka.setAttribute("role", "alert");
-    poruka.textContent = error.message;
+    poruka.textContent = err.message;
     prozor.appendChild(poruka);
   } finally {
     prozor.dataset.obrada = "false";

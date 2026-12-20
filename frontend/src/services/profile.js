@@ -193,10 +193,7 @@ spremljeneObjave.addEventListener("click", async (event) => {
     gumb.closest(".kartica").remove();
 
     if (!spremljeneObjave.querySelector(".kartica")) {
-      const poruka = document.createElement("p");
-      poruka.className = "postoviPoruka";
-      poruka.textContent = "Još nemaš spremljenih objava.";
-      spremljeneObjave.replaceChildren(poruka);
+      spremljeneObjave.querySelector(".postoviPoruka").hidden = false;
     }
   } catch (error) {
     alert(error.message);
