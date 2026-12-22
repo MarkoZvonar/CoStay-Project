@@ -70,7 +70,7 @@ dodajTag.addEventListener("click", async () => {
 
     //pronalazimo odabrani naziv medu tagovima dohvacenima iz baze
     const odabraniTag = sviTagovi.find((tag) => 
-        tag.ime_tag === unosTaga.value.trim());
+        tag.ime_tag.toLowerCase() === unosTaga.value.trim().toLowerCase());
 
     if (!odabraniTag) {
         showMessage("Odaberi neku od ponuđenih oznaka.");
@@ -85,6 +85,7 @@ dodajTag.addEventListener("click", async () => {
 
     //onemogucimo vise puta klikanje add dok se ceka odgovor backenda
     dodajTag.disabled = true;
+    unosTaga.disabled = true;
 
     try {
         const response = await fetch("/profile/tags", {
@@ -110,6 +111,7 @@ dodajTag.addEventListener("click", async () => {
         showMessage(error.message);
     } finally {
         dodajTag.disabled = false;
+        unosTaga.disabled = false;
     }
 });
 //pritiskom na enter se isto moze dodati tag
