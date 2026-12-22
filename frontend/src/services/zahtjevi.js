@@ -135,10 +135,7 @@ async function obradiPristigliZahtjev(gumb) {
   gumbi.forEach((gumb) => {
     gumb.disabled = true;
   });
-
-  //uklanjanje prethodne poruke o pogresci
-  prozor.querySelector(".zahtjevGreska")?.remove();
-
+  
   try {
     const odgovor = await fetch(
       `/profile/zahtjevi/${encodeURIComponent(idZahtjev)}`,
@@ -194,13 +191,6 @@ async function obradiPristigliZahtjev(gumb) {
     }
   } catch (err) {
     console.error("Greška pri obradi zahtjeva: ", err);
-    // Prikaz pogreške unutar dijaloškog prozora
-    const poruka = document.createElement("p");
-
-    poruka.className = "zahtjevGreska";
-    poruka.setAttribute("role", "alert");
-    poruka.textContent = err.message;
-    prozor.appendChild(poruka);
   } finally {
     prozor.dataset.obrada = "false";
     const preostalihMjesta = Number(prozor.querySelector(".brojPreostalihMjesta").textContent);

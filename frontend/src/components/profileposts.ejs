@@ -102,5 +102,39 @@
         <% } %>
       </div>
     </dialog>
+    <!-- Dijaloski okvir za potvrdu putovanja -->
+    <dialog class="zahtjeviProzor potvrdaPutovanjaProzor"
+      id="potvrdaPutovanjaProzor-<%= smjestaj.id_objava %>"
+      aria-labelledby="potvrdaPutovanjaNaslov-<%= smjestaj.id_objava %>"
+    >
+      <div class="zahtjeviZaglavlje">
+        <h2 id="potvrdaPutovanjaNaslov-<%= smjestaj.id_objava %>">
+          Potvrda putovanja
+        </h2>
+        <form method="dialog">
+          <button type="submit" class="zahtjeviZatvori" aria-label="Zatvori">
+            &times;
+          </button>
+        </form>
+      </div>
+      <!-- lokacija putovanja -->
+      <div class="zahtjeviPodaci">
+        <strong>
+          <%= smjestaj.id_lokacije?.ime_lokacije %>, <%= smjestaj.id_lokacije?.ime_drzave %>
+        </strong>
+      </div>
+      <p class="potvrdaPutovanjaTekst">
+        Želite li potvrditi ovo putovanje?
+      </p>
+      <!-- Gumbi za odustajanje i potvrdu -->
+      <form method="dialog" class="potvrdaPutovanjaAkcije">
+        <button type="submit" class="btn" autofocus>
+          Odustani
+        </button>
+        <button type="button" class="potvrdaPutovanjaPotvrdi btn orange" data-id="<%= smjestaj.id_objava %>" disabled>
+          Potvrdi
+        </button>
+      </form>
+    </dialog>
   <% } %>
 <% } %>
