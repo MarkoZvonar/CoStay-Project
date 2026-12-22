@@ -62,7 +62,21 @@
       <% } %>
     </div>
     <div class="detailBody">
-      <div class="line"><h2><%= grad %></h2></div>
+      <div class="line">
+        <h2><%= grad %></h2>
+        <% if (vlastita) { %>
+        <a class="urediObjavuGumb" href="/profile/edit/<%= id %>">
+          <svg width="17" height="17" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          Uredi
+        </a>
+        <% } %>
+      </div>
       <div class="meta">
         <% if (drzava) { %><span><svg class="icon"><use href="/assets/icons.svg#MapPin"/></svg><%= drzava %></span><% } %>
         <span><svg class="icon"><use href="/assets/icons.svg#CalendarDays"/></svg><%= datumi %></span>
@@ -91,9 +105,12 @@
             ).length;
           %>
           <div class="vlastitaObjavaGumbi">
-            <a class="btn" href="/profile/edit/<%= id %>">Uredi</a>
-            <button type="button" class="pristigliZahtjeviGumb btn orange" data-id="<%= id %>" aria-haspopup="dialog">
-              Zahtjevi<span class="brojZahtjeva"><%= brojZahtjeva %></span>
+            <button type="button" class="pristigliZahtjeviGumb btn" data-id="<%= id %>" aria-haspopup="dialog">
+              Zahtjevi
+              <span class="brojZahtjeva"><%= brojZahtjeva %></span>
+            </button>
+            <button type="button" class="potvrdiPutovanjeGumb btn orange" data-id="<%= id %>" aria-haspopup="dialog">
+              Potvrdi putovanje
             </button>
           </div>
         <% } else { %>

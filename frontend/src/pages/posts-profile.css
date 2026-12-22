@@ -20,20 +20,53 @@
   color: var(--muted);
 }
 
-/* Gumbi za upravljanje vlastitom objavom */
-.vlastitaObjavaGumbi {
-  display: flex;
-  flex-wrap: wrap;
+/* Gumb za uređivanje vlastite objave */
+.urediObjavuGumb {
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f5f5f5;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.urediObjavuGumb:hover {
+  background: #e8e8e8;
+}
+
+/* Gumbi na vlastitoj objavi */
+.vlastitaObjavaGumbi {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
   gap: 12px;
   width: 100%;
   margin-top: 8px;
 }
 
+/* Gumb za prikaz pristiglih zahtjeva */
 .vlastitaObjavaGumbi .pristigliZahtjeviGumb {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  background: #f5f5f5;
+  color: var(--ink);
+  transition: background 0.2s ease;
+}
+
+.vlastitaObjavaGumbi .pristigliZahtjeviGumb:hover {
+  background: #e8e8e8;
+}
+
+/* Gumb za potvrdu putovanja */
+.vlastitaObjavaGumbi .potvrdiPutovanjeGumb {
+  justify-content: center;
 }
 
 /* Broj zahtjeva na čekanju */
@@ -268,6 +301,39 @@
 .statusOdbijen {
   background: #fdecec;
   color: #b42318;
+}
+
+.potvrdaPutovanjaProzor {
+  width: min(500px, 92vw);
+}
+
+.potvrdaPutovanjaTekst {
+  margin: 24px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.potvrdaPutovanjaAkcije {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.potvrdaPutovanjaPotvrdi:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+@media (max-width: 450px) {
+  .vlastitaObjavaGumbi {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 }
 
 /* Prilagodba mobilnim uređajima */
