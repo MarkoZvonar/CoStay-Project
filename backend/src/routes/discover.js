@@ -470,7 +470,7 @@ router.post(
 
         const { data, error } = await korisnickiSupabase
           .from("ZAHTJEV_ZA_PRIDRUZIVANJE")
-          .update({ status_zahtjeva: "na_cekanju" })
+          .update({ status_zahtjeva: "na_cekanju", datum_kreiranja_zahtjeva: new Date().toISOString() })
           .eq("id_podnositelja", idKorisnik)
           .eq("id_objava", idObjava)
           .eq("status_zahtjeva", "povucen")
