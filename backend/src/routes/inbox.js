@@ -1,5 +1,6 @@
 import express from "express";
-import { createClient } from "@supabase/supabase-js";
+import { createUserClient } from "../config/supabase.js";
+import { osnovniPodaci } from "../services/profileService.js";
 import { fileURLToPath } from "node:url";
 import { requireRegistered } from "../middleware/requireRegistered.js";
 
@@ -51,13 +52,7 @@ router.post("/razgovori", requireRegistered, async (req, res, next) => {
   }
 
   try {
-    const korisnickiSupabase = createClient(
-      process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY,
-      {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        global: { headers: { Authorization: `Bearer ${req.session.accessToken}` } },
-      },
-    );
+    const korisnickiSupabase = createUserClient(req.session.accessToken);
     const { data: id, error } = await korisnickiSupabase.rpc("otvori_izravan_razgovor", {
       p_id_objava: req.body.idObjava,
     });
@@ -78,25 +73,14 @@ router.post("/razgovori", requireRegistered, async (req, res, next) => {
   }
 });
 
+function datumPuta(datum) {
+  return new Date(datum).toLocaleDateString("hr-HR", { timeZone: "UTC" });
+}
+
 // GET /inbox/razgovori
 router.get("/razgovori", requireRegistered, async (req, res, next) => {
   try {
-    const korisnickiSupabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-        global: {
-          headers: {
-            Authorization: `Bearer ${req.session.accessToken}`,
-          },
-        },
-      },
-    );
+    const korisnickiSupabase = createUserClient(req.session.accessToken);
     const korisnikId = req.korisnik.id_korisnik;
 
     const { data: clanstva, error: greskaClanstava } = await korisnickiSupabase
@@ -113,6 +97,7 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
       .select(`
         id_razgovor,
         razgovor_tip,
+        objava:OBJAVA(check_in,check_out,lokacija:LOKACIJA(ime_lokacije)),
         sudionici:SUGOVORNIK(id_sugovornik,korisnik:KORISNIK(ime,prezime,profilna_slika_url)),
         zadnja:PORUKA(id_poruka,poruka,vrijeme_slanja)
       `)
@@ -134,15 +119,20 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
       const grupni = Boolean(razgovor.razgovor_tip && razgovor.razgovor_tip !== "izravan");
       const sudionici = razgovor.sudionici.map((sudionik) => ({
         id: sudionik.id_sugovornik,
+        ja: sudionik.id_sugovornik === korisnikId,
         ime: sudionik.korisnik
           ? `${sudionik.korisnik.ime} ${sudionik.korisnik.prezime}`
           : "Korisnik",
       }));
       const zadnjaPoruka = razgovor.zadnja[0];
+      const put = razgovor.objava;
+      const nazivGrupe = put?.lokacija?.ime_lokacije
+        ? `${put.lokacija.ime_lokacije} · ${datumPuta(put.check_in)} – ${datumPuta(put.check_out)}`
+        : `Grupa · ${naziv || "Razgovor"}`;
 
       return {
         id: razgovor.id_razgovor,
-        naziv: grupni ? `Grupa · ${naziv || "Razgovor"}` : naziv || "Razgovor",
+        naziv: grupni ? nazivGrupe : naziv || "Razgovor",
         grupni,
         slika: grupni ? null : sugovornici[0]?.korisnik?.profilna_slika_url || null,
         sudionici,
@@ -161,29 +151,14 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
   }
 });
 
-// GET /inbox/razgovori/:id/poruke
-router.get("/razgovori/:id/poruke", requireRegistered, async (req, res, next) => {
+// Iste provjere članstva vrijede za poruke, objavu i profile sugovornika.
+router.use("/razgovori/:id", requireRegistered, async (req, res, next) => {
   if (!UUID.test(req.params.id)) {
     return res.status(400).json({ error: "Nevaljan razgovor." });
   }
 
   try {
-    const korisnickiSupabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-        global: {
-          headers: {
-            Authorization: `Bearer ${req.session.accessToken}`,
-          },
-        },
-      },
-    );
+    const korisnickiSupabase = createUserClient(req.session.accessToken);
     const korisnikId = req.korisnik.id_korisnik;
 
     const { data: clanstvo, error: greskaClanstva } = await korisnickiSupabase
@@ -200,7 +175,7 @@ router.get("/razgovori/:id/poruke", requireRegistered, async (req, res, next) =>
 
     const { data: razgovor, error: greskaRazgovora } = await korisnickiSupabase
       .from("RAZGOVOR")
-      .select("id_razgovor,razgovor_tip")
+      .select("id_razgovor,razgovor_tip,id_objava")
       .eq("id_razgovor", req.params.id)
       .maybeSingle();
 
@@ -208,6 +183,48 @@ router.get("/razgovori/:id/poruke", requireRegistered, async (req, res, next) =>
     if (!razgovor) {
       return res.status(404).json({ error: "Razgovor nije dostupan." });
     }
+
+    Object.assign(res.locals, { korisnickiSupabase, korisnikId, razgovor });
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/razgovori/:id/profil/:clan", async (req, res) => {
+  const { korisnickiSupabase: db, razgovor } = res.locals;
+  if (!UUID.test(req.params.clan)) return res.status(400).json({ error: "Nevaljan član." });
+  const { data, error } = await db.from("SUGOVORNIK")
+    .select("id_sugovornik")
+    .eq("id_razgovor", razgovor.id_razgovor)
+    .eq("id_sugovornik", req.params.clan)
+    .maybeSingle();
+  if (error) throw error;
+  const profil = data && await osnovniPodaci(db, data.id_sugovornik);
+  if (!profil) return res.status(404).json({ error: "Profil nije dostupan." });
+  return res.json(profil);
+});
+
+router.get("/razgovori/:id/objava", async (req, res) => {
+  const { korisnickiSupabase: db, razgovor } = res.locals;
+  if (razgovor.razgovor_tip !== "grupni") {
+    return res.status(404).json({ error: "Razgovor nije grupni." });
+  }
+  const { data, error } = await db.from("OBJAVA")
+    .select(`check_in,check_out,opis,ukupna_cijena,ukupni_kapacitet,booking_url,
+      lokacija:LOKACIJA(ime_lokacije,ime_drzave),autor:KORISNIK!id_autor(ime,prezime),
+      slike:OBJAVA_SLIKA(url_slika),oznake:OBJAVA_TAG(TAG(ime_tag))`)
+    .eq("id_objava", razgovor.id_objava)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return res.status(404).json({ error: "Objava nije dostupna." });
+  return res.json(data);
+});
+
+// GET /inbox/razgovori/:id/poruke
+router.get("/razgovori/:id/poruke", async (req, res, next) => {
+  try {
+    const { korisnickiSupabase, korisnikId, razgovor } = res.locals;
 
     const { data: poruke, error } = await korisnickiSupabase
       .from("PORUKA")
@@ -236,10 +253,7 @@ router.get("/razgovori/:id/poruke", requireRegistered, async (req, res, next) =>
 });
 
 // POST /inbox/razgovori/:id/poruke
-router.post("/razgovori/:id/poruke", requireRegistered, async (req, res, next) => {
-  if (!UUID.test(req.params.id)) {
-    return res.status(400).json({ error: "Nevaljan razgovor." });
-  }
+router.post("/razgovori/:id/poruke", async (req, res, next) => {
   if (!req.is("application/json")) {
     return res.status(415).json({ error: "Očekuje se JSON zahtjev." });
   }
@@ -252,46 +266,7 @@ router.post("/razgovori/:id/poruke", requireRegistered, async (req, res, next) =
   }
 
   try {
-    const korisnickiSupabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-        global: {
-          headers: {
-            Authorization: `Bearer ${req.session.accessToken}`,
-          },
-        },
-      },
-    );
-    const korisnikId = req.korisnik.id_korisnik;
-
-    const { data: clanstvo, error: greskaClanstva } = await korisnickiSupabase
-      .from("SUGOVORNIK")
-      .select("id_razgovor")
-      .eq("id_razgovor", req.params.id)
-      .eq("id_sugovornik", korisnikId)
-      .maybeSingle();
-
-    if (greskaClanstva) return next(greskaClanstva);
-    if (!clanstvo) {
-      return res.status(404).json({ error: "Razgovor nije dostupan." });
-    }
-
-    const { data: razgovor, error: greskaRazgovora } = await korisnickiSupabase
-      .from("RAZGOVOR")
-      .select("id_razgovor,razgovor_tip")
-      .eq("id_razgovor", req.params.id)
-      .maybeSingle();
-
-    if (greskaRazgovora) return next(greskaRazgovora);
-    if (!razgovor) {
-      return res.status(404).json({ error: "Razgovor nije dostupan." });
-    }
+    const { korisnickiSupabase, korisnikId } = res.locals;
 
     const { error } = await korisnickiSupabase.from("PORUKA").insert({
       id_razgovor: req.params.id,

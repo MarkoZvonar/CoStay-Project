@@ -6,6 +6,7 @@
     <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/cards.css" />
+    <script defer src="/services/galerija.js"></script>
     <script defer src="/services/cards.js"></script>
     <link rel="stylesheet" href="/pages/search.css" />
     <script src="/components/map.js"></script>
@@ -300,6 +301,7 @@
     </main>
     <div id="obavijestiSpremnik" class="obavijestiSpremnik" aria-live="polite"></div>
     <% if (query) { %>
+    <%- include('../components/potvrdaCijene') %>
     <script>
 
       // 4. INFINITE SCROLL ZA SEARCH

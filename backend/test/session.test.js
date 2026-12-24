@@ -32,6 +32,9 @@ const actions = [
   ["POST", "/inbox/razgovori/" + id + "/poruke"],
   ["POST", "/inbox/razgovori"], ["GET", "/inbox/realtime-session"],
   ["GET", "/profile"], ["POST", "/api/posts"],
+  ["GET", "/profile/troskovi"], ["POST", "/profile/troskovi/" + id + "/plati"],
+  ["GET", "/inbox/razgovori/" + id + "/objava"],
+  ["GET", "/inbox/razgovori/" + id + "/profil/" + id],
   ...["discover", "search"].flatMap(area =>
     ["POST", "PATCH"].map(method => [method, "/" + area + "/pridruzi-se/" + id])),
 ];
@@ -244,3 +247,145 @@ test("Nevaljana adresa prikazuje povratak na registraciju", async t => {
   assert.equal(res.status, 400);
   assert.match(await res.text(), /class="noticeAction" href="\/signup1"/);
 });
+
+test("Troškovi koriste prijavljeni račun, zbrajaju samo dug i ne prihvaćaju iznos od klijenta", async t => {
+  let placeno = false;
+  const db = {
+    async fetch(req, url) {
+      if (url.pathname === "/rest/v1/TROSKOVI") {
+        assert.equal(url.searchParams.get("id_korisnik"), "eq." + id);
+        assert.equal(url.searchParams.get("objava.status_objave"), "eq.dogovorena");
+        return Response.json([
+          { iznos: 33.34, status_placanja: placeno ? "podmiren" : "nepodmiren" },
+          { iznos: 12.01, status_placanja: "nepodmiren" },
+          { iznos: 90, status_placanja: "podmiren" },
+        ]);
+      }
+      assert.equal(url.pathname, "/rest/v1/rpc/simuliraj_placanje");
+      assert.deepEqual(await req.json(), { p_id_trosak: id });
+      if (placeno) return Response.json(false);
+      placeno = true;
+      return Response.json(true);
+    },
+  };
+  const s = await setup(t, { db });
+  await s.login();
+  const ukupno = async () => (await (await s.send("GET", "/profile/troskovi")).json()).ukupnoCenti;
+  assert.equal(await ukupno(), 4535);
+  assert.equal((await s.send("POST", "/profile/troskovi/krivo/plati", {})).status, 400);
+  const plati = () => s.send("POST", "/profile/troskovi/" + id + "/plati", { iznos: 1, id_korisnik: "drugi" });
+  assert.equal((await plati()).status, 200);
+  assert.equal((await plati()).status, 409);
+  assert.equal(await ukupno(), 1201);
+});
+
+test("Grupa prikazuje termin i objavu, a pristup ovisi o članstvu", async t => {
+  const drugi = "22222222-2222-4222-8222-222222222222";
+  const put = { check_in: "2027-07-01", check_out: "2027-07-04", lokacija: { ime_lokacije: "Zadar" } };
+  const db = {
+    async fetch(req, url) {
+      const upit = url.searchParams;
+      switch (url.pathname) {
+        case "/rest/v1/SUGOVORNIK":
+          if (upit.get("id_sugovornik") !== "eq." + id || upit.get("id_razgovor") === "eq." + drugi) {
+            return Response.json([]);
+          }
+          return Response.json([{ id_razgovor: id, id_sugovornik: id }]);
+        case "/rest/v1/RAZGOVOR":
+          return Response.json([{ id_razgovor: id, id_objava: drugi, razgovor_tip: "grupni",
+            sudionici: [{ id_sugovornik: id, korisnik: profile }], objava: put, zadnja: [] }]);
+        case "/rest/v1/OBJAVA":
+          assert.equal(upit.get("id_objava"), "eq." + drugi);
+          assert.ok(upit.get("select").includes("autor:KORISNIK!id_autor(ime,prezime)"));
+          return Response.json([put]);
+        case "/rest/v1/PORUKA":
+          if (req.method === "POST") {
+            assert.deepEqual(await req.json(), { id_razgovor: id, id_posiljatelj: id, poruka: "Bok" });
+            return new Response(null, { status: 201 });
+          }
+          assert.equal(upit.get("id_razgovor"), "eq." + id);
+          return Response.json([]);
+        default: throw Error(url.pathname);
+      }
+    },
+  };
+  const s = await setup(t, { db });
+  await s.login();
+  const baza = "/inbox/razgovori/";
+  const { razgovori } = await (await s.send("GET", "/inbox/razgovori")).json();
+  assert.match(razgovori[0].naziv, /Zadar.*2027/);
+  assert.deepEqual(await (await s.send("GET", baza + id + "/objava")).json(), put);
+  assert.equal((await s.send("GET", baza + id + "/profil/" + drugi)).status, 404);
+  assert.equal((await s.send("GET", baza + id + "/profil/" + id)).status, 200);
+  assert.equal((await s.send("GET", baza + id + "/poruke")).status, 200);
+  assert.equal((await s.send("POST", baza + id + "/poruke", { sadrzaj: "Bok" })).status, 201);
+  for (const putanja of ["/objava", "/profil/" + id, "/poruke"]) {
+    assert.equal((await s.send("GET", baza + drugi + putanja)).status, 404);
+  }
+  assert.equal((await s.send("POST", baza + drugi + "/poruke", { sadrzaj: "Bok" })).status, 404);
+});
+
+for (const dio of ["discover", "search"]) {
+  test(dio + " povlači samo vlastiti aktivni zahtjev", async t => {
+    const objava = "22222222-2222-4222-8222-222222222222";
+    let status = "prihvacen";
+    const db = {
+      async fetch(req, url) {
+        assert.equal(req.method, "PATCH");
+        assert.equal(url.pathname, "/rest/v1/ZAHTJEV_ZA_PRIDRUZIVANJE");
+        assert.equal(url.searchParams.get("id_podnositelja"), "eq." + id);
+        assert.equal(url.searchParams.get("id_objava"), "eq." + objava);
+        assert.equal(url.searchParams.get("status_zahtjeva"), "in.(na_cekanju,prihvacen)");
+        assert.deepEqual(await req.json(), { status_zahtjeva: "povucen" });
+        if (status === "povucen") return Response.json([]);
+        status = "povucen";
+        return Response.json([{ status_zahtjeva: status }]);
+      },
+    };
+    const s = await setup(t, { db });
+    await s.login();
+    const povuci = () => s.send("PATCH", "/" + dio + "/pridruzi-se/" + objava, {});
+    assert.equal((await povuci()).status, 200);
+    assert.equal((await povuci()).status, 409);
+  });
+
+  test(dio + " traži novu suglasnost za aktualnu cijenu i kapacitet pri svakoj prijavi", async t => {
+    const objava = {
+      id_objava: id, id_autor: "drugi", status_objave: "otvorena",
+      preostalih_mjesta: 4, ukupna_cijena: "1000.01", ukupni_kapacitet: 5,
+      rok_prijave: new Date(Date.now() + 86400000).toISOString(),
+    };
+    let status;
+    const upisi = [];
+    const db = {
+      async fetch(req, url) {
+        if (url.pathname === "/rest/v1/OBJAVA") {
+          assert.equal(url.searchParams.get("id_objava"), "eq." + id);
+          return Response.json([objava]);
+        }
+        assert.equal(url.pathname, "/rest/v1/ZAHTJEV_ZA_PRIDRUZIVANJE");
+        if (req.method === "GET") return Response.json(status ? [{ status_zahtjeva: status }] : []);
+        upisi.push(req.method);
+        status = "na_cekanju";
+        return Response.json({ status_zahtjeva: status });
+      },
+    };
+    const s = await setup(t, { db });
+    await s.login();
+    const posalji = podaci => s.send("POST", "/" + dio + "/pridruzi-se/" + id, podaci);
+    const uvjeti = { ukupnoCenti: 100001, kapacitet: 5, prihvacamCijenu: true };
+    for (const prihvacamCijenu of [undefined, false, "true"]) {
+      assert.equal((await posalji({ ...uvjeti, prihvacamCijenu })).status, 400);
+    }
+    assert.equal((await posalji({ ...uvjeti, ukupnoCenti: 100000 })).status, 409);
+    assert.equal((await posalji({ ...uvjeti, kapacitet: 4 })).status, 409);
+    assert.deepEqual(upisi, []);
+    assert.equal((await posalji(uvjeti)).status, 201);
+    assert.equal((await posalji(uvjeti)).status, 409);
+    status = "povucen";
+    assert.equal((await posalji({})).status, 400);
+    assert.deepEqual(upisi, ["POST"]);
+    assert.equal((await posalji(uvjeti)).status, 200);
+    assert.deepEqual(upisi, ["POST", "PATCH"]);
+  });
+}

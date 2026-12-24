@@ -114,7 +114,11 @@
             </button>
           </div>
         <% } else { %>
-            <button type="button" class="zahtjevGumb btn orange" id="zahtjev-<%= profil ? profil + '-' : ''%><%= id %>" data-id="<%= id %>" data-status="<%= status %>"></button>
+            <button type="button" class="zahtjevGumb btn orange"
+              id="zahtjev-<%= profil ? profil + '-' : ''%><%= id %>"
+              data-id="<%= id %>" data-status="<%= status %>"
+              data-ukupno-centi="<%= Math.round(smjestaj.ukupna_cijena * 100) %>"
+              data-kapacitet="<%= ukupno %>" aria-haspopup="dialog"></button>
         <% } %>
       </div>
     </div>

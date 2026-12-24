@@ -29,6 +29,9 @@ const uploadObjave = kreirajUpload(4);
 // Prikaz korisničkog profila
 router.get("/", requireRegistered, profil.prikaziProfil);
 
+router.get("/troskovi", requireRegistered, profil.prikaziTroskove);
+router.post("/troskovi/:id/plati", requireRegistered, profil.platiTrosak);
+
 // Prikaz svih primljenih recenzija
 router.get("/reviews", requireRegistered, profil.prikaziRecenzije);
 

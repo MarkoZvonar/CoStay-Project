@@ -6,9 +6,11 @@
     <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/cards.css" />
+    <script defer src="/services/galerija.js"></script>
     <script defer src="/services/cards.js"></script>
     <link rel="stylesheet" href="/pages/profile.css" />
     <link rel="stylesheet" href="/pages/posts-profile.css" />
+    <script src="/services/troskovi.js" defer></script>
     <script src="/services/profile.js" defer></script>
     <script src="/services/zahtjevi.js" defer></script>
     <script src="/components/info.js"></script>
@@ -80,6 +82,12 @@
           Uz prosječnu ocjenu i ukupan broj primljenih recenzija dostupan je i
           detaljan pregled pojedinačnih ocjena i komentara drugih korisnika.
         </p>
+      </div>
+
+      <div class="infoStavka">
+        <strong>Moji troškovi</strong>
+        <p>Za svako dogovoreno putovanje vidiš svoj dio cijene smještaja i rok plaćanja.
+          Plaćanje je simulacija i ne tereti tvoj račun.</p>
       </div>
 
       <button type="button" class="infoPotvrdi" id="infoPotvrdi">
@@ -157,8 +165,10 @@
         <button type="button" id="tabMojeObjave" class="postoviTabAktivan">Moje objave</button>
         <button type="button" id="tabZahtjeviObjave" class="postoviTab">Moji zahtjevi</button>
         <button type="button" id="tabSpremljeneObjave" class="postoviTab">Spremljeno</button>
+        <button type="button" id="tabTroskovi" class="postoviTab">Moji troškovi</button>
       </div>
 
+      <%- include('../components/troskovi') %>
       <div id="mojeObjave" class="postovi grid">
         <%- include('../components/profileposts', {
           objave: mojeObjave,
@@ -182,6 +192,7 @@
       </div>
     </div>
 
+    <%- include('../components/potvrdaCijene') %>
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
     <%- include('../components/potvrdaPovlacenja')%>
     <div id="navbar"></div>

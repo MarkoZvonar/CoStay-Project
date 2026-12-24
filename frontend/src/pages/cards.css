@@ -325,6 +325,31 @@ i {
   background: var(--ink);
   color: white;
 }
+.suglasnostCijene {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--light);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 20px 0;
+  cursor: pointer;
+}
+.suglasnostCijene input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}
+#potvrdaCijene .potvrdaGumbi {
+  margin: 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 410px) {
+  #potvrdaCijene .potvrdaGumbi button {
+    width: 100%;
+  }
+}
 .toastObavijest {
   position: fixed;
   left: 50%;

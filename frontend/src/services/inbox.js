@@ -73,11 +73,99 @@ function prikaziZaglavlje() {
   slika.hidden = !odabrani;
   if (odabrani) slika.append(slikaRazgovora(odabrani));
   naslov.textContent = odabrani?.naziv || "Odaberi razgovor";
-  sudionici.hidden = !odabrani?.grupni;
-  sudionici.textContent = odabrani?.grupni
-    ? `Sudionika: ${odabrani.sudionici.length} · ${odabrani.sudionici.map((s) => s.ime).join(", ")}`
-    : "";
+  otvoriObjavu.hidden = !odabrani?.grupni;
+  sudionici.hidden = !odabrani || (!odabrani.grupni && !odabrani.sudionici.some(s => !s.ja));
+  sudionici.textContent = odabrani?.grupni ? `Članovi (${odabrani.sudionici.length})` : "Profil";
 }
+
+const otvoriObjavu = document.getElementById("chatObjava");
+const detalji = document.getElementById("chatDetalji");
+const sadrzaj = document.getElementById("detaljiSadrzaj");
+
+function otvoriDetaljeChata(naziv) {
+  document.getElementById("detaljiNaslov").textContent = naziv;
+  sadrzaj.replaceChildren();
+  if (!detalji.open) detalji.showModal();
+}
+
+function dodajTekst(oznaka, tekst) {
+  const element = document.createElement(oznaka);
+  element.textContent = tekst;
+  sadrzaj.append(element);
+  return element;
+}
+
+function dodajSliku(url, klasa) {
+  if (!url || !/^https?:\/\//i.test(url)) return;
+  const slika = new Image();
+  slika.className = klasa;
+  slika.alt = "";
+  slika.loading = "lazy";
+  slika.src = url;
+  sadrzaj.append(slika);
+}
+
+async function dohvatiDetalje(naziv, putanja, prikazi) {
+  otvoriDetaljeChata(naziv);
+  const ucitavanje = dodajTekst("p", "Učitavanje…");
+  try {
+    const podaci = await api(`/inbox/razgovori/${odabrani.id}/${putanja}`);
+    if (!ucitavanje.isConnected || !detalji.open) return;
+    ucitavanje.remove();
+    prikazi(podaci);
+  } catch (error) {
+    ucitavanje.textContent = error.message;
+  }
+}
+
+function prikaziProfil(clan) {
+  dohvatiDetalje(clan.ime, "profil/" + clan.id, (profil) => {
+    dodajSliku(profil.profilnaSlikaUrl, "slikaClana");
+    if (profil.mjestoStanovanja) dodajTekst("strong", profil.mjestoStanovanja);
+    dodajTekst("p", profil.opis || "Korisnik još nema opis.");
+    if (odabrani.grupni) {
+      const natrag = dodajTekst("button", "Natrag na članove");
+      natrag.className = "chip";
+      natrag.onclick = prikaziClanove;
+    }
+  });
+}
+
+function prikaziClanove() {
+  otvoriDetaljeChata("Članovi grupe");
+  for (const clan of odabrani.sudionici) {
+    const gumb = dodajTekst("button", clan.ime + (clan.ja ? " (ti)" : ""));
+    gumb.className = "clanGrupe";
+    gumb.onclick = () => prikaziProfil(clan);
+  }
+}
+
+sudionici.onclick = () => {
+  if (odabrani.grupni) prikaziClanove();
+  else prikaziProfil(odabrani.sudionici.find(s => !s.ja));
+};
+
+otvoriObjavu.onclick = () => {
+  dohvatiDetalje("Objava putovanja", "objava", (objava) => {
+    const datum = d => new Date(d).toLocaleDateString("hr-HR", { timeZone: "UTC" });
+    const lokacija = objava.lokacija;
+    dodajTekst("h3", [lokacija?.ime_lokacije, lokacija?.ime_drzave].filter(Boolean).join(", "));
+    dodajTekst("p", `${datum(objava.check_in)} – ${datum(objava.check_out)}`);
+    if (objava.autor) dodajTekst("p", `Autor: ${objava.autor.ime} ${objava.autor.prezime}`);
+    const cijena = Number(objava.ukupna_cijena).toLocaleString("hr-HR", { style: "currency", currency: "EUR" });
+    dodajTekst("strong", `Ukupno ${cijena} · Kapacitet: ${objava.ukupni_kapacitet}`);
+    dodajTekst("p", objava.opis);
+    const oznake = objava.oznake.map(o => o.TAG?.ime_tag).filter(Boolean);
+    if (oznake.length) dodajTekst("p", oznake.join(" · "));
+    if (/^https:\/\//i.test(objava.booking_url)) {
+      const link = dodajTekst("a", "Otvori smještaj ↗");
+      link.href = objava.booking_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+    for (const slika of objava.slike) dodajSliku(slika.url_slika, "slikaSmjestaja");
+  });
+};
 
 function prikaziRazgovore(razgovori) {
   const potpis = JSON.stringify([razgovori, odabrani?.id]);
@@ -178,6 +266,7 @@ async function osvjezi() {
     const odabraniRazgovor = podaci.razgovori.find((r) => r.id === odabrani?.id);
     if (odabrani && !odabraniRazgovor) {
       raspored.classList.remove("opened");
+      detalji.close();
       odabrani = null;
       unos.value = "";
       unos.disabled = true;

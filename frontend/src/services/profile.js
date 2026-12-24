@@ -153,6 +153,7 @@ const karticeProfila = [
   [tabMojeObjave, mojeObjave, ""],
   [tabMojiZahtjevi, mojiZahtjevi, "#zahtjevi"],
   [tabSpremljeneObjave, spremljeneObjave, "#spremljeno"],
+  [document.getElementById("tabTroskovi"), document.getElementById("mojiTroskovi"), "#troskovi"],
 ];
 function prikaziKarticu() {
   const aktivna = karticeProfila.find(([, , hash]) => hash === location.hash) || karticeProfila[0];
@@ -161,6 +162,7 @@ function prikaziKarticu() {
     gumb.className = dio.hidden ? "postoviTab" : "postoviTabAktivan";
     gumb.setAttribute("aria-pressed", String(!dio.hidden));
   }
+  if (aktivna[2] === "#troskovi") ucitajTroskove();
   const spremljeno = aktivna[1] === spremljeneObjave;
   document.querySelector(".savedGumb").setAttribute("aria-current", spremljeno ? "page" : "false");
   document.querySelector(".profileGumb").setAttribute("aria-current", spremljeno ? "false" : "page");

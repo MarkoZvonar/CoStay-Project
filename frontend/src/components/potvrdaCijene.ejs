@@ -1,0 +1,23 @@
+<dialog id="potvrdaCijene" class="potvrdaProzor"
+  aria-labelledby="naslovCijene" aria-describedby="opisCijene">
+  <form method="dialog">
+    <div class="potvrdaZaglavlje">
+      <h2 id="naslovCijene">Napomena o cijeni</h2>
+      <button type="submit" class="potvrdaZatvori" value="odustani"
+        formnovalidate aria-label="Zatvori">&times;</button>
+    </div>
+    <p id="opisCijene">
+      Cijena po osobi za punu grupu iznosi <strong id="punaCijena"></strong>.
+      <span id="manjaGrupa">Ako autor potvrdi manju grupu, cijena po osobi može porasti.
+        Najviše ćeš platiti <strong id="najvisaCijena"></strong> ako putujete samo ti i autor.</span>
+    </p>
+    <label class="suglasnostCijene">
+      <input type="checkbox" required autofocus autocomplete="off">
+      <span id="tekstSuglasnosti">Prihvaćam mogućnost promjene cijene ovisno o konačnom broju sudionika.</span>
+    </label>
+    <div class="potvrdaGumbi">
+      <button type="submit" value="odustani" class="btn" formnovalidate>Odustani</button>
+      <button type="submit" value="potvrdi" class="potvrdaPrihvati" disabled>Pošalji zahtjev</button>
+    </div>
+  </form>
+</dialog>

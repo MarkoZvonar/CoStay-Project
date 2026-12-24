@@ -194,3 +194,49 @@
     gap: 9px;
   }
 }
+
+.chatRadnje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.chatRadnje button {
+  padding: 5px 0;
+  color: #a34100;
+  font-size: 14px;
+  font-weight: 700;
+}
+.chatRadnje button:hover,
+#detaljiSadrzaj a {
+  text-decoration: underline;
+}
+#chatDetalji {
+  overflow-wrap: anywhere;
+}
+#detaljiSadrzaj {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+#detaljiSadrzaj p {
+  white-space: pre-line;
+}
+.clanGrupe {
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.clanGrupe:hover {
+  color: #a34100;
+}
+.slikaClana {
+  border-radius: 50%;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+}
+.slikaSmjestaja {
+  width: 100%;
+  border-radius: 14px;
+}

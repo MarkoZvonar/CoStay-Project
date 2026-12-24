@@ -1,10 +1,11 @@
+import { createUserClient } from "../config/supabase.js";
 import { notice } from "../utils/notice.js";
 import * as servis from "../services/profileService.js";
 import * as postServis from "../services/postService.js";
 
 //Kreiranje Supabase klijenta za prijavljenog korisnika
 function klijent(req) {
-  return servis.kreirajSupabase(req.session.accessToken);
+  return createUserClient(req.session.accessToken);
 }
 
 //Prikaz korisničkog profila
@@ -23,6 +24,37 @@ export async function prikaziProfil(req, res) {
   }
 
   return res.render("profile", profil);
+}
+
+export async function prikaziTroskove(req, res) {
+  res.set("Cache-Control", "no-store");
+  try {
+    const podaci = await servis.dohvatiTroskove(klijent(req), req.korisnik.id_korisnik);
+    return res.json(podaci);
+  } catch (error) {
+    console.error("Dohvat troškova:", error.code);
+    return res.status(503).json({ error: "Troškovi trenutačno nisu dostupni." });
+  }
+}
+
+export async function platiTrosak(req, res) {
+  res.set("Cache-Control", "no-store");
+  if (!req.is("application/json")) {
+    return res.status(415).json({ error: "Očekuje se JSON zahtjev." });
+  }
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(req.params.id)) {
+    return res.status(400).json({ error: "Nevaljan trošak." });
+  }
+  try {
+    const uspjeh = await servis.simulirajPlacanje(klijent(req), req.params.id);
+    if (!uspjeh) {
+      return res.status(409).json({ error: "Trošak je već podmiren ili više nije dostupan." });
+    }
+    return res.json({ uspjeh });
+  } catch (error) {
+    console.error("Simulacija plaćanja:", error.code);
+    return res.status(503).json({ error: "Plaćanje nije potvrđeno. Osvježi prikaz i pokušaj ponovno." });
+  }
 }
 
 //Prikaz svih recenzija koje je korisnik primio

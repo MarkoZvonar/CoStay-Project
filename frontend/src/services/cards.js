@@ -19,15 +19,6 @@ function otvoriDetalje(kartica) {
   prozor.scrollTop = 0;
 }
 
-function promijeniSliku(galerija, smjer) {
-  const slike = [...galerija.querySelectorAll("img")];
-  const indeks = slike.findIndex((slika) => slika.classList.contains("aktivna"));
-  const novi = (indeks + smjer + slike.length) % slike.length;
-  slike[indeks].classList.remove("aktivna");
-  slike[novi].classList.add("aktivna");
-  galerija.querySelector(".galerijaBrojac").textContent = novi + 1 + " / " + slike.length;
-}
-
 function prikaziStatus(gumb) {
   const statusi = {
     nema: "Pošalji zahtjev",
@@ -52,8 +43,50 @@ function potvrdiPovlacenje() {
   });
 }
 
-async function posalji(gumb, putanja, method) {
-  const odgovor = await fetch(ruta + putanja + encodeURIComponent(gumb.dataset.id), { method });
+async function potvrdiCijenu(gumb) {
+  const ukupnoCenti = Number(gumb.dataset.ukupnoCenti);
+  const kapacitet = Number(gumb.dataset.kapacitet);
+  if (!Number.isSafeInteger(ukupnoCenti) || ukupnoCenti <= 0 ||
+      !Number.isInteger(kapacitet) || kapacitet < 2) {
+    throw new Error("Nije moguće provjeriti cijenu. Osvježi stranicu i pokušaj ponovno.");
+  }
+
+  const dijalog = document.getElementById("potvrdaCijene");
+  const izbor = dijalog.querySelector("input");
+  const potvrda = dijalog.querySelector(".potvrdaPrihvati");
+  const novac = centi => (centi / 100).toLocaleString("hr-HR", {
+    style: "currency", currency: "EUR", minimumFractionDigits: 0,
+  });
+  // Ako se cijena ne dijeli točno, pojedinačni troškovi mogu se razlikovati za cent.
+  const poOsobi = ukupnoCenti / kapacitet;
+  dijalog.querySelector("#punaCijena").textContent = Number.isInteger(poOsobi)
+    ? novac(poOsobi)
+    : novac(Math.floor(poOsobi)) + " ili " + novac(Math.ceil(poOsobi));
+  dijalog.querySelector("#manjaGrupa").hidden = kapacitet === 2;
+  dijalog.querySelector("#najvisaCijena").textContent = novac(Math.ceil(ukupnoCenti / 2));
+  dijalog.querySelector("#tekstSuglasnosti").textContent = kapacitet === 2
+    ? "Prihvaćam prikazanu cijenu po osobi."
+    : "Prihvaćam mogućnost promjene cijene ovisno o konačnom broju sudionika.";
+
+  dijalog.returnValue = "";
+  izbor.checked = false;
+  potvrda.disabled = true;
+  izbor.onchange = () => { potvrda.disabled = !izbor.checked; };
+  await new Promise(resolve => {
+    dijalog.addEventListener("close", resolve, { once: true });
+    dijalog.showModal();
+  });
+  if (dijalog.returnValue !== "potvrdi" || !izbor.checked) return null;
+  return { prihvacamCijenu: true, ukupnoCenti, kapacitet };
+}
+
+async function posalji(gumb, putanja, method, tijelo) {
+  const opcije = { method };
+  if (tijelo) {
+    opcije.headers = { "Content-Type": "application/json" };
+    opcije.body = JSON.stringify(tijelo);
+  }
+  const odgovor = await fetch(ruta + putanja + encodeURIComponent(gumb.dataset.id), opcije);
   if (odgovor.redirected) throw new Error("Ponovno se prijavi.");
   const podaci = await odgovor.json().catch(() => ({}));
   if (!odgovor.ok) throw new Error(podaci.poruka || "Pokušaj ponovno.");
@@ -71,8 +104,14 @@ async function spremi(gumb) {
 
 async function pridruziSe(gumb) {
   const povuci = ["na_cekanju", "prihvacen"].includes(gumb.dataset.status);
-  if (povuci && !(await potvrdiPovlacenje())) return;
-  const podaci = await posalji(gumb, "/pridruzi-se/", povuci ? "PATCH" : "POST");
+  let suglasnost;
+  if (povuci) {
+    if (!(await potvrdiPovlacenje())) return;
+  } else {
+    suglasnost = await potvrdiCijenu(gumb);
+    if (!suglasnost) return;
+  }
+  const podaci = await posalji(gumb, "/pridruzi-se/", povuci ? "PATCH" : "POST", suglasnost);
   gumb.dataset.status = povuci ? "povucen" : podaci.zahtjev?.status_zahtjeva || "na_cekanju";
   prikaziObavijest(povuci ? "Zahtjev je povučen." : "Zahtjev za pridruživanje je poslan.");
 }
@@ -82,9 +121,6 @@ popis?.addEventListener("click", async (event) => {
   if (!gumb || gumb.disabled) return;
   if (gumb.matches(".openpic, .place, .prikaziObjavu")) return otvoriDetalje(gumb.closest(".kartica"));
   if (gumb.matches(".close")) return gumb.closest("dialog").close();
-  if (gumb.matches(".galerijaStrelica")) {
-    return promijeniSliku(gumb.closest(".galerija"), gumb.matches(".lijevo") ? -1 : 1);
-  }
   // Uklanjanjem objava iz profila upravlja profile.js.
   if (!gumb.closest(".tijelo") || !gumb.matches(".spremiGumb, .zahtjevGumb")) return;
   gumb.disabled = true;

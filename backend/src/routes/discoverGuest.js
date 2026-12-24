@@ -1,5 +1,5 @@
 import express from "express";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "../config/supabase.js";
 
 const router = express.Router();
 
@@ -7,18 +7,6 @@ const router = express.Router();
 // Početno učitavanje prvih 10 otvorenih objava za gosta
 router.get("/", async (req, res, next) => {
   try {
-    const supabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      },
-    );
-
     const { data: objave, error, count } = await supabase
       .from("OBJAVA")
       .select(`
@@ -71,18 +59,6 @@ router.get("/", async (req, res, next) => {
 // Dohvat sljedećih 10 otvorenih objava za gosta
 router.get("/ostale-objave", async (req, res, next) => {
   try {
-    const supabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      },
-    );
-
     // 1. Određujemo od koje objave nastavljamo i koliko dohvaćamo
     const offset = Math.max(
       0,

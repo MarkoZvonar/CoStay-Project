@@ -372,3 +372,61 @@
     font-size: 13px;
   }
 }
+
+.troskoviSazetak,
+.stavkaTroska {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  line-height: 1.5;
+}
+.troskoviSazetak {
+  justify-content: space-between;
+  background: var(--light);
+  padding: 18px 22px;
+  border-radius: 18px;
+}
+.troskoviSazetak strong {
+  display: block;
+  font-size: 26px;
+}
+.stavkaTroska {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 4px;
+  overflow-wrap: anywhere;
+}
+.stavkaTroska p,
+.iznosTroska span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.iznosTroska {
+  display: grid;
+  text-align: right;
+  margin-left: auto;
+}
+.iznosTroska strong {
+  font-size: 20px;
+}
+#simulacija .potvrdaGumbi,
+#troskoviStatus:not(:empty) {
+  margin: 16px 0 0;
+}
+#greskaPlacanja {
+  color: #a34100;
+}
+@media (max-width: 620px) {
+  .postoviTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 0;
+  }
+  .stavkaTroska,
+  #simulacija .potvrdaGumbi {
+    flex-wrap: wrap;
+  }
+  .stavkaTroska button,
+  #simulacija .btn {
+    width: 100%;
+  }
+}

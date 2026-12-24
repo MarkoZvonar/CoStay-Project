@@ -1,5 +1,5 @@
 import express from "express";
-import { createClient } from "@supabase/supabase-js";
+import { createUserClient } from "../config/supabase.js";
 import { requireRegistered } from "../middleware/requireRegistered.js";
 import { provjeriObjavu } from "../utils/postValidation.js";
 
@@ -15,22 +15,7 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
     const accessToken = req.session.accessToken;
 
     // Stvaranje korisničkog klijenta sa specifičnim tokenom (kako bi RLS politike u bazi propustile upis)
-    const korisnickiSupabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-        global: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    );
+    const korisnickiSupabase = createUserClient(accessToken);
 
     // 2. Izvlačenje i provjera podataka poslanih s forme
     // (datumi, rok prijave, cijena, kapacitet i koordinate)

@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
     <link rel="stylesheet" href="/pages/cards.css" />
+    <script defer src="/services/galerija.js"></script>
     <script defer src="/services/cards.js"></script>
     <link rel="stylesheet" href="/pages/discover.css" />
   <script src="/components/info.js"></script>
@@ -61,6 +62,7 @@
   <div class="infoStavka">
     <strong>Zahtjevi za pridruživanje</strong>
     <p>
+      Prije slanja provjerite cijenu za punu grupu i najveći mogući iznos po osobi.
       Organizator odlučuje hoće li prihvatiti vaš zahtjev.
       Poslani zahtjev možete naknadno povući.
       Nije moguće poslati zahtjev na vlastitu, zatvorenu,
@@ -195,6 +197,7 @@
         aria-live="polite">
     </div>
 
+    <%- include('../components/potvrdaCijene') %>
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
     <%- include('../components/potvrdaPovlacenja') %>
 

@@ -1,13 +1,14 @@
-# Početni inbox
+# Inbox i troškovi putovanja
 
-Implementirani su popis postojećih izravnih i grupnih razgovora, pregled zadnjih 100 poruka i slanje tekstualne poruke (do 2000 znakova). Grupa prikazuje sudionike i ime autora uz svaku poruku. Supabase Realtime preko WebSocketa javlja pregledniku kad je dodana nova poruka. Klik na „Message” na objavi otvara razgovor s autorom. Isti par korisnika koristi jedan izravni razgovor, neovisno o objavi s koje je otvoren. Automatsko stvaranje grupa još nije implementirano.
+Implementirani su popis postojećih izravnih i grupnih razgovora, pregled zadnjih 100 poruka i slanje tekstualne poruke (do 2000 znakova). Grupa prikazuje sudionike i ime autora uz svaku poruku. Supabase Realtime preko WebSocketa javlja pregledniku kad je dodana nova poruka. Klik na „Message” na objavi otvara razgovor s autorom. Isti par korisnika koristi jedan izravni razgovor, neovisno o objavi s koje je otvoren. Nakon primjene SQL dopune potvrda putovanja automatski stvara grupu i troškove sudionika.
 
 ## Raspored koda prema timskom tutorijalu
 
 - `backend/src/routes/inbox.js` je izravno izvezeni router za cijelu karticu. `GET /inbox` prikazuje EJS, `GET /inbox/razgovori` vraća razgovore, a GET i POST na `/inbox/razgovori/:id/poruke` čitaju i spremaju poruke.
 - `app.js` uključuje router jednom pod `/inbox`, nakon sesije i `refreshSession`. Ruta je premještena iz `pages.js`, a inbox je uklonjen iz `api.js`.
 - Svaka zaštićena ruta koristi postojeći `requireRegistered`. Profil dolazi iz `req.korisnik`, a token iz `req.session.accessToken`.
-- Rute koje čitaju ili pišu bazu izravno stvaraju `korisnickiSupabase` pozivom bibliotečnog `createClient`. Nakon svakog upita provjerava se `error`, koji se prosljeđuje zajedničkoj obradi grešaka inboxa. Ponovljene provjere identiteta i pomoćni `createUserClient` uklonjeni su iz inbox implementacije.
+- Inbox koristi `createUserClient` s pristupnim tokenom prijavljenog korisnika. Zajednička provjera članstva štiti poruke, objavu i profile. Za profil se dodatno provjerava da je tražena osoba u istom razgovoru.
+- `GET /profile/troskovi` dohvaća osobne troškove preko servisa profila. `POST /profile/troskovi/:id/plati` šalje bazi samo identifikator troška. Prikaz i obrazac nalaze se u `frontend/src/components/troskovi.ejs` i `frontend/src/services/troskovi.js`.
 - `frontend/src/pages/inbox.ejs` sadrži strukturu prikaza, `inbox.css` izgled, a `frontend/src/services/inbox.js` događaje obrasca i HTTP pozive prema `/inbox/...`.
 
 ## Priprema baze
@@ -20,13 +21,20 @@ Implementirani su popis postojećih izravnih i grupnih razgovora, pregled zadnji
 6. Pokreni aplikaciju iz backend mape naredbom `npm start`. Ponovno se prijavi kako bi nova sesija sadržavala pristupni token pa otvori `/inbox`.
 7. Prijavi drugog sudionika u zasebnom pregledniku ili privatnom prozoru. Provjeri slanje u oba smjera i pojavu novih poruka bez ručnog osvježavanja. Treći korisnik ne smije vidjeti razgovor niti dohvatiti poruke poznatim ID-jem razgovora.
 
-## Postojeći grupni razgovor
+## Grupni razgovor i troškovi dogovorenog putovanja
 
-- U RAZGOVOR treba postojati grupni redak povezan s objavom. Tip različit od `izravan` označava grupu; prazna vrijednost tipa prikazuje se kao izravni razgovor radi kompatibilnosti.
-- Za svakog člana, uključujući autora putovanja, u SUGOVORNIK mora postojati redak s istim `id_razgovor` i njegovim `id_sugovornik`. Sam redak u RAZGOVOR ne daje članstvo.
-- Naziv se sastavlja iz imena ostalih sudionika uz oznaku „Grupa”. Zaglavlje prikazuje sve dostupne sudionike, a poruke ime pošiljatelja. Postojeća shema nema stupac za vlastiti naziv grupe.
-- Čitanje i slanje provjeravaju članstvo za obje vrste razgovora. Ista postojeća RLS pravila vrijede i za grupe. KORISNIK SELECT treba omogućiti čitanje imena autora poruka.
-- Za testiranje otvori isti grupni razgovor s računima članova u odvojenim preglednicima. Poruka jednog člana treba automatski postati vidljiva ostalima. Korisnik bez članstva ne smije dohvatiti grupu ni poslati poruku.
+Nakon pregleda primijeniti [SQL dopunu za grupe i troškove](../supabase/migrations/20261224000000_inbox_trip_costs.sql) u Supabase SQL Editoru. Oslanja se na [postojeće RLS politike](Readme.md#6-rls-politike-pristupa), uključujući čitanje vlastitih troškova. Ako već postoje dvije grupe za istu objavu ili više troškova po osobi i objavi, stvaranje jedinstvenih indeksa neće uspjeti. Prvo provjeriti te zapise. Skripta ih ne briše.
+
+- Konačni zahtjevi moraju biti spremljeni prije prijelaza objave u `dogovorena`. Okidač u istoj transakciji stvara jednu grupu i jedan trošak za autora i svakog različitog podnositelja sa statusom `prihvacen`. Već dogovorene objave ne obrađuje retroaktivno.
+- Ako ranije stvorena grupa uključuje osobe izvan konačnog popisa ili bi novi članovi dobili pristup starim porukama, potvrda se zaustavlja radi provjere. Isto vrijedi ako iznosi ili vlasnici postojećih troškova ne odgovaraju podjeli.
+- Inbox prikazuje lokaciju i datume, a za nedostupnu lokaciju koristi imena članova. U grupi su dostupni „Članovi” i „Otvori objavu”. Odabir člana ili gumba „Profil” u izravnom razgovoru prikazuje osnovni profil.
+- Na `/profile#troskovi` prikazuju se osobni iznosi, rokovi i nepodmireni zbroj. Rok je kraj dana dolaska po vremenu u Zagrebu. Razliku u centima dobivaju prvi članovi po UUID-u. Funkcija `simuliraj_placanje` provjerava prijavljenog korisnika i označava njegov nepodmireni trošak kao podmiren bez prijenosa novca.
+
+### Provjera s testnim računima
+
+1. Za smještaj od 100 € i pet mjesta prihvatiti dvije osobe, a treći zahtjev ostaviti na čekanju. Potvrditi putovanje. Očekuje se jedna grupa s autorom i dva prihvaćena člana te tri iznosa od 33,34 €, 33,33 € i 33,33 €.
+2. U zasebnim preglednicima otvoriti Inbox, provjeriti objavu, članove i profile te poslati poruke u oba smjera bez ručnog osvježavanja. Osoba na čekanju ne smije vidjeti grupu, poruke ni trošak.
+3. Na profilu odustati od simulacije pa je potvrditi. Provjeriti da se mijenja samo osobni zbroj i da ponovni pokušaj iz druge kartice ne mijenja datum plaćanja. Ponovljena potvrda istog putovanja ne smije stvoriti dodatne zapise.
 
 ## Potrebna RLS pravila
 

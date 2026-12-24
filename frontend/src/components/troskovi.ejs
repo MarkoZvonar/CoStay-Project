@@ -1,0 +1,34 @@
+<section id="mojiTroskovi" aria-labelledby="tabTroskovi" hidden>
+  <div class="troskoviSazetak">
+    <div>Ukupno nepodmireno<strong id="dugovanje">—</strong></div>
+    <button type="button" class="chip" id="osvjeziTroskove">Osvježi</button>
+  </div>
+  <p role="status" id="troskoviStatus"></p>
+  <div id="popisTroskova"></div>
+  <template id="stavkaTroska">
+    <article class="stavkaTroska">
+      <div>
+        <h3></h3>
+        <p class="termin"></p>
+        <p class="rok"></p>
+      </div>
+      <div class="iznosTroska">
+        <strong></strong>
+        <span></span>
+      </div>
+      <button type="button" class="btn orange" aria-haspopup="dialog">Simuliraj plaćanje</button>
+    </article>
+  </template>
+  <dialog class="potvrdaProzor" id="simulacija" aria-labelledby="naslovPlacanja">
+    <form id="obrazacPlacanja">
+      <h2 id="naslovPlacanja">Simulacija plaćanja</h2>
+      <p class="potvrdaNapomena" id="detaljiPlacanja"></p>
+      <p>Potvrdom označavaš svoj dio smještaja kao podmiren. Novac se neće skinuti s računa.</p>
+      <p role="alert" id="greskaPlacanja"></p>
+      <div class="potvrdaGumbi">
+        <button type="button" class="btn" id="odustaniPlacanje" autofocus>Odustani</button>
+        <button type="submit" class="btn orange">Potvrdi plaćanje</button>
+      </div>
+    </form>
+  </dialog>
+</section>

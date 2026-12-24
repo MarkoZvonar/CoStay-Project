@@ -1,30 +1,30 @@
-import { createClient } from "@supabase/supabase-js";
-
-//Kreiranje Supabase klijenta s pristupnim tokenom korisnika
-export function kreirajSupabase(accessToken) {
-  return createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_ANON_KEY,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-      global: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
-    },
-  );
-}
-
 //Izvršavanje upita prema bazi i obrada pogrešaka
 async function izvrsi(upit) {
   const { data, error } = await upit;
   if (error) throw error;
   return data;
+}
+
+export async function dohvatiTroskove(db, idKorisnik) {
+  const troskovi = await izvrsi(
+    db.from("TROSKOVI")
+      .select(`id_trosak,iznos,rok_placanja,status_placanja,datum_placanja,
+        objava:OBJAVA!inner(check_in,check_out,lokacija:LOKACIJA(ime_lokacije))`)
+      .eq("id_korisnik", idKorisnik)
+      .eq("objava.status_objave", "dogovorena")
+      .order("rok_placanja"),
+  );
+  let ukupnoCenti = 0;
+  for (const trosak of troskovi) {
+    if (trosak.status_placanja === "nepodmiren") {
+      ukupnoCenti += Math.round(Number(trosak.iznos) * 100);
+    }
+  }
+  return { troskovi, ukupnoCenti };
+}
+
+export function simulirajPlacanje(db, idTrosak) {
+  return izvrsi(db.rpc("simuliraj_placanje", { p_id_trosak: idTrosak }));
 }
 
 // Izračun prosječne ocjene i broja recenzija
