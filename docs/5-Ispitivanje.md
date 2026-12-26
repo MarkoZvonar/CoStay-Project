@@ -21,10 +21,14 @@ Skup od devet zaštićenih radnji obuhvaća otvaranje razgovora, slanje poruke, 
 | A7 | Pogrešna lozinka | Odbijena prijava | Bez nove sesije | 401 bez kolačića, zatim 9 × 302 /login | Prošlo | Poslati POST /auth/login i pozvati sve radnje |
 | A8 | Prihvaćanje i odbijanje zahtjeva | Zahtjev na čekanju, šest stanja prijave i ovlasti | Samo autor objave može odlučiti, i to jednom | Gost, odjavljen korisnik i račun bez profila dobili su 302, nepotpun profil i drugi korisnik 403, bez upisa. Autor nakon obnove tokena dobiva 200, a ponovni pokušaj 409. | Prošlo (12/12) | Za oba statusa poslati PATCH /profile/zahtjevi/:id i provjeriti broj upisa i konačni status u simuliranoj bazi. |
 | A9 | Oporavak lozinke | Adresa testnog računa | Prikaz upute za otvaranje poveznice u istom pregledniku | 200, prikazana uputa i poveznica za prijavu | Prošlo | Poslati POST /auth/forgot-password uz simulirani odgovor Supabasea |
+| A10 | Ograničenja pristupa administraciji | Gost, račun bez profila, običan korisnik, suspendirani administrator | Pristup odbijen | Redom 302 na `/login`, 302 na `/signup2`, 403 i 403 | Prošlo (4/4) | Otvoriti administratorske rute za svaki račun |
+| A11 | Promjena uloge tijekom sesije | Aktivni administrator | Pristup prestaje nakon ukidanja ovlasti | Sve tri kartice vratile su 200, nakon promjene uloge Korisnici vraćaju 403 | Prošlo | Otvoriti kartice, ukinuti ulogu `admin` i ponovno otvoriti Korisnike |
 
 ## 5.3 Provedena ispitivanja i rezultati
 
 **17. 12. 2026.** Na Windowsu uz Node.js v24.16.0 prošlo je svih 30 lokalnih testova. Sva 22 testa iz `session.test.js` prošla su i uz simulaciju Rendera. Ispitani kod objavljen je u [PR-u #154](https://github.com/MarkoZvonar/CoStay-Project/pull/154).
+
+Nakon [PR-a #158](https://github.com/MarkoZvonar/CoStay-Project/pull/158) prošao je 41 od 41 lokalnog testa, uključujući svih pet provjera administratorskog pristupa. Uz simulaciju Rendera prošla su sva 33 testa iz `session.test.js`.
 
 | ID | Okruženje i postupak | Rezultat |
 | --- | --- | --- |
