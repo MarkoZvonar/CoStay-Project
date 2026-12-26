@@ -23,6 +23,14 @@
       <% } %>
     </nav>
     <div class="tools">
+      <% if (!gost && typeof isAdmin !== "undefined" && isAdmin) { %>
+        <a class="infoGumb" href="/admin" title="Administracija" aria-label="Administracija">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 3.5 5.5V11c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5.5Z"/>
+            <path d="m8 12 3 3 5-6"/>
+          </svg>
+        </a>
+      <% } %>
       <% if (typeof info === "undefined" || info) { %>
         <button id="infoGumb" class="infoGumb" aria-label="Kako koristiti ovu stranicu" aria-haspopup="dialog">
           <svg class="icon"><use href="/assets/icons.svg#Info"/></svg>

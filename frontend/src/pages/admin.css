@@ -1,0 +1,42 @@
+main.wrap {
+  max-width: 1080px;
+  padding-top: clamp(32px, 6vw, 72px);
+}
+.sectionLabel {
+  font-weight: 700;
+  color: #a44000;
+  margin-bottom: 6px;
+}
+h1 {
+  font: 800 clamp(32px, 4vw, 46px)/1.2 Manrope, sans-serif;
+  letter-spacing: -0.045em;
+}
+.adminPreview {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  margin-top: 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(42px, 9vw, 104px) 20px;
+}
+.adminPreview .icon {
+  color: #ad4600;
+  width: 64px;
+  height: 64px;
+  padding: 16px;
+  background: var(--light);
+  border-radius: 50%;
+}
+.adminPreview h2 {
+  font: 800 21px Manrope, sans-serif;
+  margin: 18px 0 6px;
+}
+.adminPreview p {
+  line-height: 1.55;
+  color: #626262;
+}
+@media (max-width: 950px) {
+  nav a { width: 33.333%; }
+  .bar .btn { font-size: 13px; padding: 0 10px; height: 40px; }
+}

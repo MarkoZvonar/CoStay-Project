@@ -7,6 +7,7 @@ import express from "express";
 import { installSession } from "./config/session.js";
 
 import pageRoutes from "./routes/pages.js";
+import adminRoutes from "./routes/admin.js";
 import authRoutes from "./routes/auth.js";
 import apiRoutes from "./routes/api.js";
 import inboxRoutes from "./routes/inbox.js";
@@ -47,6 +48,7 @@ installSession(app);
 
 // Routeri za pojedine funkcionalnosti.
 app.use("/api", apiRoutes);
+app.use("/admin", adminRoutes);
 app.use("/auth", authRoutes);
 app.use("/inbox", inboxRoutes);
 

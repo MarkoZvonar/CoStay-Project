@@ -16,10 +16,52 @@ app.set("view engine", "ejs");
 app.set("views", fileURLToPath(new URL("../../frontend/src/pages/", import.meta.url)));
 app.use(express.json());
 installSession(app);
-for (const name of ["auth", "inbox", "discover", "search", "profile", "api", "pages"]) {
+for (const name of ["admin", "auth", "inbox", "discover", "search", "profile", "api", "pages"]) {
   app.use(name === "pages" ? "/" : "/" + name,
     (await import("../src/routes/" + name + ".js")).default);
 }
+
+const adminSections = ["korisnici", "prijave", "statistika"];
+for (const [scenario, options, status, target] of [
+  ["gost", null, 302, "/login"],
+  ["bez profila", { missing: true }, 302, "/signup2"],
+  ["običan korisnik", {}, 403],
+  ["suspendirani administrator", { fields: { uloga: "admin", status_korisnickog_racuna: "suspendiran" } }, 403],
+]) {
+  test(`Administracija – ${scenario} nema pristup`, async t => {
+    const s = await setup(t, options ?? {});
+    if (options) await s.login();
+    for (const path of ["/admin", ...adminSections.map(key => "/admin/" + key)]) {
+      const res = await s.send("GET", path);
+      assert.equal(res.status, status);
+      if (target) assert.equal(res.headers.get("location"), target);
+    }
+    if (status === 403 && !options.fields) {
+      const inbox = await s.send("GET", "/inbox");
+      assert.equal(inbox.status, 200);
+      assert.doesNotMatch(await inbox.text(), /href="\/admin"/);
+    }
+  });
+}
+
+test("Administracija – aktivni administrator i promjena uloge tijekom sesije", async t => {
+  const fields = { uloga: "admin" };
+  const s = await setup(t, { fields });
+  await s.login();
+  const inbox = await s.send("GET", "/inbox");
+  assert.match(await inbox.text(), /href="\/admin"/);
+  const entry = await s.send("GET", "/admin");
+  assert.equal(entry.headers.get("location"), "/admin/korisnici");
+  for (const key of adminSections) {
+    const res = await s.send("GET", "/admin/" + key);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("cache-control"), /no-store/);
+    const html = await res.text();
+    assert.ok(html.includes(`href="/admin/${key}" aria-current="page"`));
+  }
+  fields.uloga = "registrirani_korisnik";
+  assert.equal((await s.send("GET", "/admin/korisnici")).status, 403);
+});
 
 const id = "11111111-1111-4111-8111-111111111111";
 const user = { id, email: "test@example.org", email_confirmed_at: "2025-01-01" };
