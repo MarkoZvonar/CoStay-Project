@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= section.label %> · Administracija | CoStay</title>
+    <link rel="icon" href="/assets/costay.jpeg">
+    <link rel="stylesheet" href="/pages/main.css">
+    <link rel="stylesheet" href="/pages/admin.css">
+    <script defer src="/services/session.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="korisnici" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v1"/>
+      </symbol>
+      <symbol id="prijave" viewBox="0 0 24 24">
+        <path d="M5 22V4c6-5 9 4 16 0v11c-7 4-10-5-16 0"/>
+      </symbol>
+      <symbol id="statistika" viewBox="0 0 24 24">
+        <path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/>
+      </symbol>
+    </svg>
+    <header class="siteHeader">
+      <div class="wrap bar">
+        <%- include('../components/wordmark', { home: '/discover' }) %>
+        <nav aria-label="Administracija">
+          <% for (const item of sections) { %>
+            <a href="/admin/<%= item.path %>" <% if (item.path === section.path) { %>aria-current="page"<% } %>>
+              <svg class="icon" aria-hidden="true"><use href="#<%= item.path %>"/></svg>
+              <%= item.label %>
+            </a>
+          <% } %>
+        </nav>
+        <a class="btn black" href="/discover">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ArrowLeft"/></svg>
+          Natrag u CoStay
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="sectionLabel">Administracija</p>
+      <h1><%= section.label %></h1>
+      <section class="adminPreview">
+        <svg class="icon" aria-hidden="true"><use href="#<%= section.path %>"/></svg>
+        <h2>Ova kartica je u pripremi</h2>
+        <p><%= section.description %></p>
+      </section>
+    </main>
+  </body>
+</html>

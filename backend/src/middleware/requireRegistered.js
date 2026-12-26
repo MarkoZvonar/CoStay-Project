@@ -68,6 +68,7 @@ export async function requireRegistered(req, res, next) {
     }
     // Provjereni profil dostupan je sljedećem handleru.
     req.korisnik = korisnik;
+    res.locals.isAdmin = korisnik.uloga === "admin";
     res.locals.slikaProfila = korisnik.profilna_slika_url;
     return next();
   } catch (error) {
