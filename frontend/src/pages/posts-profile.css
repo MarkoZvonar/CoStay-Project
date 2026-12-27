@@ -204,6 +204,41 @@
   padding-bottom: 4px;
 }
 
+/* Otvaranje profila podnositelja zahtjeva */
+.zahtjevProfilGumb {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Isticanje imena prilikom prelaska mišem */
+.zahtjevProfilGumb:hover strong {
+  color: var(--orange);
+}
+
+/* Isticanje profilne fotografije */
+.zahtjevProfilGumb:hover .zahtjevProfilna {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.zahtjevProfilGumb:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
 /* Profilna fotografija */
 .zahtjevProfilna {
   width: 48px;

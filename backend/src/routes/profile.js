@@ -11,6 +11,9 @@ const upload = kreirajUpload(3);
 // Prikaz korisničkog profila
 router.get("/", requireRegistered, profil.prikaziProfil);
 
+//Dohvat podataka tudeg profila
+router.get("/korisnik/:id", requireRegistered, profil.prikaziTudiProfil);
+
 router.get("/troskovi", requireRegistered, profil.prikaziTroskove);
 router.post("/troskovi/:id/plati", requireRegistered, profil.platiTrosak);
 

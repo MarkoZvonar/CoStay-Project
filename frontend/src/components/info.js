@@ -44,9 +44,10 @@ function prikaziObavijest(poruka, tip = "uspjeh", naslov = "") {
     obavijest.querySelector(".toastPoruka").textContent =
         poruka;
 
+    const tudiProfil = document.querySelector(".tudiProfilProzor[open]");
     const zahtjevi = document.querySelector(".zahtjeviProzor[open]");
     const detalji = document.querySelector(".details[open]");
-    const cilj = zahtjevi || detalji || spremnik;
+    const cilj = tudiProfil || zahtjevi || detalji || spremnik;
     cilj.querySelector(".toastObavijest")?.remove();
     obavijest.setAttribute("role", "status");
     cilj.appendChild(obavijest);

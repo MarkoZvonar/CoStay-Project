@@ -10,6 +10,10 @@
     <script defer src="/services/cards.js"></script>
     <link rel="stylesheet" href="/pages/profile.css" />
     <link rel="stylesheet" href="/pages/posts-profile.css" />
+    <link rel="stylesheet" href="/pages/tudiProfil.css">
+    <script defer src="/services/tudiProfil.js"></script>
+    <link rel="stylesheet" href="/pages/prijavaSadrzaja.css">
+    <script defer src="/services/prijavaSadrzaja.js"></script>
     <script src="/services/troskovi.js" defer></script>
     <script src="/services/profile.js" defer></script>
     <script src="/services/zahtjevi.js" defer></script>
@@ -196,6 +200,10 @@
     <%- include('../components/potvrdaCijene') %>
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
     <%- include('../components/potvrdaPovlacenja')%>
+    <!-- prozor za pregled tudeg profila -->
+    <%- include('../components/tudiProfil') %>
+    <!-- prozor za prijavu sadržaja -->
+    <%- include('../components/prijavaSadrzaja') %>
     <!-- spremnik za obavijesti -->
     <div id="obavijestiSpremnik" class="obavijestiSpremnik" aria-live="polite"></div>
     <div id="navbar"></div>
