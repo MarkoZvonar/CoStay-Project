@@ -21,6 +21,26 @@
   const spremljeno = profil === '2' || (!profil && spremljeneObjaveIds?.includes(id));
   const zahtjevi = profil ? zahtjeviKorisnika : mojiZahtjevi;
   const status = zahtjevi?.find(z => String(z.id_objava) === String(id))?.status_zahtjeva || 'nema';
+
+  // Rok za prijavu: datum u hrvatskoj zoni; istekao je ako je prošao
+  // (isti uvjet koristi backend pri slanju zahtjeva za pridruživanje)
+  const rokVrijeme = smjestaj.rok_prijave ? new Date(smjestaj.rok_prijave) : null;
+  const imaRok = rokVrijeme && !Number.isNaN(rokVrijeme.getTime());
+  const rokPrijave = imaRok
+    ? new Intl.DateTimeFormat('hr-HR', {day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Zagreb'}).format(rokVrijeme)
+    : null;
+  const rokIstekao = imaRok && rokVrijeme.getTime() <= Date.now();
+
+  // Vanjska poveznica: prikazuje se samo http(s) adresa, nikad npr. javascript:
+  let poveznicaSmjestaja = null;
+  let domenaSmjestaja = null;
+  try {
+    const url = new URL(String(smjestaj.booking_url || '').trim());
+    if (['http:', 'https:'].includes(url.protocol)) {
+      poveznicaSmjestaja = url.href;
+      domenaSmjestaja = url.hostname.replace(/^www\./, '');
+    }
+  } catch {}
 %>
 <article class="kartica" data-tags="<%= tagoviObjave.join(',') %>" data-price="<%= cijena %>" data-seats="<%= broj %>">
   <div class="cover">
@@ -80,6 +100,16 @@
       <div class="meta">
         <% if (drzava) { %><span><svg class="icon"><use href="/assets/icons.svg#MapPin"/></svg><%= drzava %></span><% } %>
         <span><svg class="icon"><use href="/assets/icons.svg#CalendarDays"/></svg><%= datumi %></span>
+        <% if (rokPrijave) { %>
+          <span class="rokPrijave <%= rokIstekao ? 'istekao' : '' %>">
+            <svg class="icon"><use href="/assets/icons.svg#Clock"/></svg>
+            <% if (rokIstekao) { %>
+              Prijave zatvorene (rok: <%= rokPrijave %>)
+            <% } else { %>
+              Rok za prijavu: <%= rokPrijave %>
+            <% } %>
+          </span>
+        <% } %>
       </div>
       <div class="host">
         <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
@@ -102,6 +132,12 @@
             hidden>
             Prijavi objavu
         </button>
+      <% if (poveznicaSmjestaja) { %>
+        <a class="chip poveznicaSmjestaja" href="<%= poveznicaSmjestaja %>"
+          target="_blank" rel="noopener noreferrer nofollow">
+          <svg class="icon"><use href="/assets/icons.svg#ExternalLink"/></svg>
+          Pogledaj smještaj<span class="domena"><%= domenaSmjestaja %></span>
+        </a>
       <% } %>
       <div class="detailFoot">
         <div class="price"><strong><%= novac(cijena) %></strong> / osobi<small>Ukupno <%= novac(smjestaj.ukupna_cijena) %></small></div>
@@ -114,15 +150,19 @@
               zahtjev.status_zahtjeva === "na_cekanju"
             ).length;
           %>
-          <div class="vlastitaObjavaGumbi">
-            <button type="button" class="pristigliZahtjeviGumb btn" data-id="<%= id %>" aria-haspopup="dialog">
-              Zahtjevi
-              <span class="brojZahtjeva"><%= brojZahtjeva %></span>
-            </button>
-            <button type="button" class="potvrdiPutovanjeGumb btn orange" data-id="<%= id %>" aria-haspopup="dialog">
-              Potvrdi putovanje
-            </button>
-          </div>
+          <% if (['otvorena', 'popunjena', 'ceka_odluku'].includes(smjestaj.status_objave)) { %>
+            <div class="vlastitaObjavaGumbi">
+              <button type="button" class="pristigliZahtjeviGumb btn" data-id="<%= id %>" aria-haspopup="dialog">
+                Zahtjevi
+                <span class="brojZahtjeva"><%= brojZahtjeva %></span>
+              </button>
+              <button type="button" class="potvrdiPutovanjeGumb btn orange" data-id="<%= id %>" aria-haspopup="dialog">
+                Odluka o putovanju
+              </button>
+            </div>
+          <% } else if (smjestaj.status_objave === 'dogovorena') { %>
+            <span class="statusPrihvacen statusPutovanja">Putovanje je dogovoreno</span>
+          <% } %>
         <% } else { %>
             <button type="button" class="zahtjevGumb btn orange"
               id="zahtjev-<%= profil ? profil + '-' : ''%><%= id %>"

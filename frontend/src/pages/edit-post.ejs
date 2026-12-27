@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/pages/create.css" />
     <link rel="stylesheet" href="/pages/edit-post.css" />
     <script src="/services/galerija.js" defer></script>
+    <script src="/services/cijenaPoOsobi.js" defer></script>
     <script src="/services/edit-post.js" defer></script>
     <title>Uredi objavu | CoStay</title>
   </head>
@@ -211,6 +212,9 @@
             </div>
           </div>
 
+          <!-- Izračun cijene po osobi (ažurira cijenaPoOsobi.js) -->
+          <p id="cijenaPoOsobi" class="cijenaPoOsobi" aria-live="polite" hidden></p>
+
           <!-- Rok za prijavu -->
           <%
             const rokPrijave = objava.rok_prijave
@@ -218,6 +222,14 @@
                   timeZone: "Europe/Zagreb"
                 }).format(new Date(objava.rok_prijave))
               : "";
+
+            // Rok za prijavu može biti najkasnije dan prije dolaska
+            let maxRokPrijave = "";
+            if (objava.check_in) {
+              const danPrijeDolaska = new Date(`${objava.check_in}T00:00:00Z`);
+              danPrijeDolaska.setUTCDate(danPrijeDolaska.getUTCDate() - 1);
+              maxRokPrijave = danPrijeDolaska.toISOString().slice(0, 10);
+            }
           %>
 
           <div class="formGroup">
@@ -230,7 +242,7 @@
               name="krajnjiRok"
               value="<%= rokPrijave %>"
               min="<%= imaAktivnihZahtjeva ? rokPrijave : '' %>"
-              max="<%= objava.check_in %>"
+              max="<%= maxRokPrijave %>"
               required
             />
 
@@ -295,6 +307,8 @@
               name="odabraniTagovi"
               value="<%= JSON.stringify(tagovi.map(tag => tag.id_tag)) %>"
             />
+            <!-- Novi tagovi upisani slobodno (nazivi), stvaraju se pri spremanju -->
+            <input type="hidden" id="noviTagovi" name="noviTagovi" value="[]" />
           </div>
 
           <!-- Opis objave -->

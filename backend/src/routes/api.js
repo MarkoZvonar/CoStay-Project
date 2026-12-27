@@ -3,11 +3,18 @@ import { createUserClient } from "../config/supabase.js";
 import { requireRegistered } from "../middleware/requireRegistered.js";
 import { provjeriObjavu } from "../utils/postValidation.js";
 import { prijaviSadrzaj } from "../controllers/reportController.js";
+import { primiSlikeObjave } from "../middleware/uploadSlika.js";
+import {
+  provjeriNoveSlike,
+  pripremiIdTagova,
+  spremiSlikeNoveObjave,
+} from "../services/postService.js";
 
 const router = express.Router();
 
-// Ruta za kreiranje objave zaštićena s requireRegistered middlewareom
-router.post("/posts", requireRegistered, async (req, res, next) => {
+// Ruta za kreiranje objave zaštićena s requireRegistered middlewareom.
+// Forma se šalje kao multipart/form-data kako bi mogla sadržavati fotografije.
+router.post("/posts", requireRegistered, primiSlikeObjave, async (req, res) => {
   try {
     // 1. Budući da requireRegistered već provjerava sesiju, token i identitet,
     // ID prijavljenog korisnika sigurno imamo u req.session.user.id,
@@ -18,15 +25,29 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
     // Stvaranje korisničkog klijenta sa specifičnim tokenom (kako bi RLS politike u bazi propustile upis)
     const korisnickiSupabase = createUserClient(accessToken);
 
-    // 2. Izvlačenje i provjera podataka poslanih s forme
-    // (datumi, rok prijave, cijena, kapacitet i koordinate)
-    const { slikeSmjestaja, vanjskiOglas, tagovi } = req.body;
+    // 2. Provjera svih podataka poslanih s forme: lokacija, koordinate,
+    // datumi, rok prijave, cijena, kapacitet, opis, poveznica i oznake
+    const noveSlike = req.files ?? [];
 
     const provjera = provjeriObjavu(req.body);
     if (provjera.error) {
       return res.status(400).json({ error: provjera.error });
     }
     const podaci = provjera.podaci;
+
+    // Fotografije (broj, format, sadržaj i veličina) provjeravamo
+    // prije stvaranja objave
+    const greskaSlika = provjeriNoveSlike(noveSlike);
+    if (greskaSlika) {
+      return res.status(400).json({ error: greskaSlika });
+    }
+
+    // Oznake pretvaramo u zapise iz tablice TAG prije stvaranja objave,
+    // kako neispravna oznaka ne bi ostavila napola spremljenu objavu
+    const tagoviRezultat = await pripremiIdTagova(korisnickiSupabase, podaci.tagovi);
+    if (tagoviRezultat.error) {
+      return res.status(400).json({ error: tagoviRezultat.error });
+    }
 
     // 3. Pronalazak grada u tablici LOKACIJA ili dodavanje novog grada
     let { data: lokacijaIzBaze, error: lokacijaQueryError } =
@@ -99,10 +120,7 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
           // Kapacitet uključuje autora, pa je slobodno jedno mjesto manje
           preostalih_mjesta: podaci.preostalihMjesta,
           opis: podaci.opis,
-          booking_url:
-            typeof vanjskiOglas === "string" && vanjskiOglas.trim()
-              ? vanjskiOglas.trim()
-              : null,
+          booking_url: podaci.bookingUrl,
           rok_prijave: podaci.krajnjiRok,
           status_objave: "otvorena",
         },
@@ -122,65 +140,50 @@ router.post("/posts", requireRegistered, async (req, res, next) => {
 
     const objavaId = postData.id_objava;
 
-    // 5. Unos slika u tablicu OBJAVA_SLIKA (ako postoje)
-    if (slikeSmjestaja) {
-      const slikeList =
-        typeof slikeSmjestaja === "string"
-          ? slikeSmjestaja
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : slikeSmjestaja;
+    // 5. Učitavanje fotografija u Storage i unos u OBJAVA_SLIKA.
+    // Objava je već spremljena, pa neuspjeh ovdje ne poništava objavu:
+    // korisnika upozoravamo da fotografije doda kroz uređivanje.
+    let upozorenje = null;
+    try {
+      await spremiSlikeNoveObjave(
+        korisnickiSupabase,
+        autorId,
+        objavaId,
+        noveSlike,
+      );
+    } catch (slikeError) {
+      console.error(
+        "Greška pri spremanju fotografija nove objave:",
+        slikeError.message,
+      );
+      upozorenje =
+        "Objava je spremljena, ali fotografije nije bilo moguće spremiti. Dodajte ih uređivanjem objave.";
+    }
 
-      for (const slikaUrl of slikeList) {
-        await korisnickiSupabase
-          .from("OBJAVA_SLIKA")
-          .insert([{ id_objava: objavaId, url_slika: slikaUrl }]);
+    // 6. Povezivanje oznaka s objavom (jednim upisom u OBJAVA_TAG)
+    if (tagoviRezultat.ids.length > 0) {
+      const { error: tagoviError } = await korisnickiSupabase
+        .from("OBJAVA_TAG")
+        .insert(
+          tagoviRezultat.ids.map((idTag) => ({
+            id_tag: idTag,
+            id_objava: objavaId,
+          })),
+        );
+
+      if (tagoviError) {
+        console.error("Greška pri spremanju oznaka objave:", tagoviError.message);
+        upozorenje = [
+          upozorenje,
+          "Oznake nije bilo moguće spremiti. Dodajte ih uređivanjem objave.",
+        ]
+          .filter(Boolean)
+          .join(" ");
       }
     }
 
-    // 6. Unos tagova u tablice TAG i OBJAVA_TAG (ako postoje)
-    if (tagovi) {
-      const tagoviList =
-        typeof tagovi === "string"
-          ? tagovi
-              .split(",")
-              .map((t) => t.trim())
-              .filter(Boolean)
-          : tagovi;
-
-      for (const imeTag of tagoviList) {
-        let { data: existingTag } = await korisnickiSupabase
-          .from("TAG")
-          .select("id_tag")
-          .eq("ime_tag", imeTag)
-          .single();
-
-        let tagId;
-        if (!existingTag) {
-          const { data: newTag, error: tagErr } = await korisnickiSupabase
-            .from("TAG")
-            .insert([{ ime_tag: imeTag }])
-            .select("id_tag")
-            .single();
-
-          if (!tagErr && newTag) {
-            tagId = newTag.id_tag;
-          }
-        } else {
-          tagId = existingTag.id_tag;
-        }
-
-        if (tagId) {
-          await korisnickiSupabase
-            .from("OBJAVA_TAG")
-            .insert([{ id_tag: tagId, id_objava: objavaId }]);
-        }
-      }
-    }
-
-    // 7. Uspješan povratak frontendu
-    return res.redirect(303, "/profile");
+    // 7. Uspješan povratak frontendu (frontend zatim otvara profil)
+    return res.status(201).json({ uspjeh: true, id_objava: objavaId, upozorenje });
   } catch (err) {
     console.error("Greška kod kreiranja objave:", err.message);
     return res.status(500).json({

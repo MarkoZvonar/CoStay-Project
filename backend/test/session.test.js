@@ -77,6 +77,9 @@ const actions = [
   ["GET", "/profile/troskovi"], ["POST", "/profile/troskovi/" + id + "/plati"],
   ["GET", "/inbox/razgovori/" + id + "/objava"],
   ["GET", "/inbox/razgovori/" + id + "/profil/" + id],
+  ["POST", "/profile/edit/" + id],
+  ["GET", "/profile/objave/" + id + "/odluka"],
+  ["POST", "/profile/objave/" + id + "/odluka"],
   ...["discover", "search"].flatMap(area =>
     ["POST", "PATCH"].map(method => [method, "/" + area + "/pridruzi-se/" + id])),
 ];
@@ -431,3 +434,245 @@ for (const dio of ["discover", "search"]) {
     assert.deepEqual(upisi, ["POST", "PATCH"]);
   });
 }
+
+// ---------------- Uređivanje vlastite objave ----------------
+// Simulirana baza filtrira po autoru kao stvarni upit (eq.id_autor),
+// a pravila uređivanja provodi stvarni servis.
+function editDb({ author = id, active = false } = {}) {
+  const postId = "44444444-4444-4444-8444-444444444444";
+  const post = {
+    id_objava: postId, id_autor: author,
+    check_in: "2027-01-10", check_out: "2027-01-15",
+    rok_prijave: "2027-01-05T00:00:00+00:00",
+    ukupna_cijena: 500, ukupni_kapacitet: 4, preostalih_mjesta: 3,
+    opis: "Putovanje u Split", booking_url: null, status_objave: "otvorena",
+    id_lokacije: { ime_lokacije: "Split", ime_drzave: "Hrvatska" },
+    OBJAVA_SLIKA: [], OBJAVA_TAG: [],
+  };
+  return {
+    path: "/profile/edit/" + postId,
+    post,
+    writes: [],
+    async fetch(req, url) {
+      const filter = url.searchParams;
+      if (url.pathname === "/rest/v1/OBJAVA") {
+        assert.equal(filter.get("id_objava"), "eq." + postId);
+        const vlastita = filter.get("id_autor") === "eq." + post.id_autor;
+        if (req.method === "PATCH") {
+          assert.ok(vlastita, "izmjena mora biti ograničena na autora");
+          this.writes.push(await req.json());
+          return Response.json([{ id_objava: postId }]);
+        }
+        return Response.json(vlastita ? [post] : []);
+      }
+      assert.equal(url.pathname, "/rest/v1/ZAHTJEV_ZA_PRIDRUZIVANJE");
+      assert.equal(filter.get("status_zahtjeva"), "in.(na_cekanju,prihvacen)");
+      return Response.json(active ? [{ id_zahtjev: id }] : []);
+    },
+  };
+}
+
+// Obrazac koji odgovara postojećoj objavi; izmjene se zadaju po testu
+function editForm(izmjene = {}) {
+  return {
+    datumDolaska: "2027-01-10", datumOdlaska: "2027-01-15", krajnjiRok: "2027-01-05",
+    ukupnaCijena: "500", brojOsoba: "4", opis: "Putovanje u Split",
+    vanjskiOglas: "", odabraniTagovi: "[]", uklonjeneSlike: "[]",
+    ...izmjene,
+  };
+}
+
+test("Uređivanje – tuđi račun ne može mijenjati objavu", async t => {
+  const db = editDb({ author: "55555555-5555-4555-8555-555555555555" });
+  const s = await setup(t, { db });
+  await s.login();
+  const res = await s.send("POST", db.path, editForm({ opis: "Tuđa izmjena opisa" }));
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).uspjeh, false);
+  assert.deepEqual(db.writes, []);
+});
+
+test("Uređivanje – autor mijenja dopuštena polja, lokacija i autor ostaju isti", async t => {
+  const db = editDb();
+  const s = await setup(t, { db });
+  await s.login();
+  const res = await s.send("POST", db.path, editForm({
+    opis: "Novi opis putovanja", ukupnaCijena: "600", brojOsoba: "5",
+    datumOdlaska: "2027-01-16", krajnjiRok: "2027-01-07",
+    // Polja koja se ne smiju mijenjati, čak ni ako ih netko pošalje
+    id_lokacije: "66666666-6666-4666-8666-666666666666", id_autor: "drugi", lokacija: "Zagreb",
+  }));
+  assert.equal(res.status, 200);
+  assert.equal(db.writes.length, 1);
+  assert.deepEqual(db.writes[0], {
+    opis: "Novi opis putovanja", booking_url: null, rok_prijave: "2027-01-07",
+    check_in: "2027-01-10", check_out: "2027-01-16", ukupna_cijena: 600,
+    ukupni_kapacitet: 5, preostalih_mjesta: 4,
+  });
+});
+
+test("Uređivanje – neispravni datumi i kapacitet se odbijaju", async t => {
+  const db = editDb();
+  const s = await setup(t, { db });
+  await s.login();
+  for (const izmjene of [
+    { datumOdlaska: "2027-01-10" },                       // odlazak na dan dolaska
+    { krajnjiRok: "2027-01-10" },                         // rok na dan dolaska
+    { datumDolaska: "2020-01-01", krajnjiRok: "2019-12-01" }, // dolazak u prošlosti
+    { datumDolaska: "2027-02-30" },                       // nepostojeći datum
+    { brojOsoba: "1" },
+    { brojOsoba: "2.5" },
+  ]) {
+    const res = await s.send("POST", db.path, editForm(izmjene));
+    assert.equal(res.status, 400, JSON.stringify(izmjene));
+  }
+  assert.deepEqual(db.writes, []);
+});
+
+test("Uređivanje – s aktivnim zahtjevima mijenja se samo opis, poveznica i produljenje roka", async t => {
+  const db = editDb({ active: true });
+  const s = await setup(t, { db });
+  await s.login();
+  for (const izmjene of [
+    { ukupnaCijena: "600" },
+    { brojOsoba: "5" },
+    { datumDolaska: "2027-01-11" },
+    { datumOdlaska: "2027-01-16" },
+    { krajnjiRok: "2027-01-04" },                         // skraćivanje roka
+  ]) {
+    const res = await s.send("POST", db.path, editForm(izmjene));
+    assert.equal(res.status, 400, JSON.stringify(izmjene));
+  }
+  assert.deepEqual(db.writes, []);
+
+  const res = await s.send("POST", db.path, editForm({
+    opis: "Ažurirani opis", vanjskiOglas: "https://www.booking.com/hotel", krajnjiRok: "2027-01-08",
+  }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(db.writes, [{
+    opis: "Ažurirani opis", booking_url: "https://www.booking.com/hotel", rok_prijave: "2027-01-08",
+  }]);
+});
+
+test("Uređivanje – slobodno upisane oznake stvaraju se u bazi i dodaju objavi", async t => {
+  const db = editDb();
+  const postojeci = { id_tag: "88888888-8888-4888-8888-888888888888", ime_tag: "Plaža" };
+  const novi = "99999999-9999-4999-8999-999999999999";
+  const osnovni = db.fetch;
+  db.rpcCalls = [];
+  db.tagLinks = [];
+  db.fetch = async function (req, url) {
+    if (url.pathname === "/rest/v1/TAG") {
+      const ilike = url.searchParams.get("ime_tag");
+      if (ilike) {
+        const naziv = ilike.replace(/^ilike\./, "");
+        return Response.json(naziv.toLowerCase() === "plaža" ? [postojeci] : []);
+      }
+      // Provjera postoje li odabrani tagovi
+      return Response.json([postojeci, { id_tag: novi }]);
+    }
+    if (url.pathname === "/rest/v1/rpc/dohvati_ili_stvori_tag") {
+      this.rpcCalls.push(await req.json());
+      return Response.json(novi);
+    }
+    if (url.pathname === "/rest/v1/OBJAVA_TAG") {
+      assert.equal(req.method, "POST");
+      this.tagLinks.push(...[].concat(await req.json()));
+      return new Response(null, { status: 201 });
+    }
+    return osnovni.call(this, req, url);
+  };
+  const s = await setup(t, { db });
+  await s.login();
+
+  // Neispravan naziv odbija se prije bilo kakvog upisa
+  let res = await s.send("POST", db.path, editForm({ noviTagovi: JSON.stringify(["<script>"]) }));
+  assert.equal(res.status, 400);
+  assert.deepEqual(db.rpcCalls, []);
+  assert.deepEqual(db.writes, []);
+
+  res = await s.send("POST", db.path, editForm({
+    noviTagovi: JSON.stringify(["History", "history", "  plaža "]),
+  }));
+  assert.equal(res.status, 200);
+  // Postojeća oznaka se ne stvara ponovno, a duplikat po velikim slovima se zanemaruje
+  assert.deepEqual(db.rpcCalls, [{ p_ime: "History" }]);
+  assert.deepEqual(
+    db.tagLinks.map(v => v.id_tag).sort(),
+    [postojeci.id_tag, novi].sort(),
+  );
+});
+
+// ---------------- Odluka o putovanju ----------------
+function decisionDb({ author = id, rpcError = null } = {}) {
+  const postId = "77777777-7777-4777-8777-777777777777";
+  return {
+    path: "/profile/objave/" + postId + "/odluka",
+    postId,
+    rpcCalls: [],
+    async fetch(req, url) {
+      if (url.pathname === "/rest/v1/rpc/odluci_o_putovanju") {
+        assert.equal(req.method, "POST");
+        this.rpcCalls.push(await req.json());
+        if (rpcError) return Response.json(rpcError, { status: 400 });
+        return Response.json("dogovorena");
+      }
+      if (url.pathname === "/rest/v1/OBJAVA") {
+        return Response.json([{
+          id_objava: postId, id_autor: author, ukupna_cijena: 500,
+          ukupni_kapacitet: 4, status_objave: "otvorena",
+        }]);
+      }
+      assert.equal(url.pathname, "/rest/v1/ZAHTJEV_ZA_PRIDRUZIVANJE");
+      return Response.json([{ status_zahtjeva: "prihvacen" }, { status_zahtjeva: "na_cekanju" }]);
+    },
+  };
+}
+
+test("Odluka – tuđi račun ne vidi pregled niti može odlučiti", async t => {
+  const db = decisionDb({
+    author: "55555555-5555-4555-8555-555555555555",
+    // Baza odbija tuđi poziv (provjera auth.uid() u odluci_o_putovanju)
+    rpcError: { code: "CS403", message: "Nemate pravo odlučivati o ovom putovanju." },
+  });
+  const s = await setup(t, { db });
+  await s.login();
+  assert.equal((await s.send("GET", db.path)).status, 404);
+  for (const odluka of ["nastavi", "otkazi"]) {
+    const res = await s.send("POST", db.path, { odluka });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).poruka, "Nemate pravo odlučivati o ovom putovanju.");
+  }
+});
+
+test("Odluka – autor vidi novu raspodjelu i potvrđuje putovanje", async t => {
+  const db = decisionDb();
+  const s = await setup(t, { db });
+  await s.login();
+
+  const pregled = await s.send("GET", db.path);
+  assert.equal(pregled.status, 200);
+  assert.match(pregled.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await pregled.json(), {
+    uspjeh: true, status: "otvorena", mozeOdluciti: true,
+    ukupnoCenti: 50000, kapacitet: 4, brojSudionika: 2, brojNaCekanju: 1,
+  });
+
+  // Neispravan zahtjev ne dolazi do baze
+  assert.equal((await s.send("POST", db.path, { odluka: "obrisi" })).status, 400);
+  assert.equal((await s.send("POST", "/profile/objave/nije-uuid/odluka", { odluka: "nastavi" })).status, 400);
+  assert.deepEqual(db.rpcCalls, []);
+
+  const res = await s.send("POST", db.path, { odluka: "nastavi" });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).status, "dogovorena");
+  assert.deepEqual(db.rpcCalls, [{ p_id_objava: db.postId, p_odluka: "nastavi" }]);
+});
+
+test("Odluka – već odlučeno putovanje vraća sukob", async t => {
+  const db = decisionDb({ rpcError: { code: "CS409", message: "O ovom putovanju je već donesena odluka." } });
+  const s = await setup(t, { db });
+  await s.login();
+  const res = await s.send("POST", db.path, { odluka: "otkazi" });
+  assert.equal(res.status, 409);
+});
