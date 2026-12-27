@@ -190,6 +190,13 @@
   padding: 24px 0;
 }
 
+/* Prijava korisničkog profila */
+.tudiProfilPrijava {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 /* Prilagodba mobilnim uređajima */
 @media (max-width: 600px) {
   .tudiProfilProzor {

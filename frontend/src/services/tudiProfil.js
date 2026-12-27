@@ -17,6 +17,8 @@ const tudiProfilInteresi = document.getElementById("tudiProfilInteresi");
 const tudiProfilTagovi = document.getElementById("tudiProfilTagovi");
 const tudiProfilRecenzije = document.getElementById("tudiProfilRecenzije");
 
+const prijaviKorisnikaGumb = document.getElementById("prijaviKorisnikaGumb");
+
 let aktivniDohvatProfila;
 
 function prikaziPodatkeTudegProfila(profil) {
@@ -96,6 +98,8 @@ async function otvoriTudiProfil(idKorisnik) {
 
     // Prikaz poruke tijekom ucitavanja
     tudiProfilSadrzaj.hidden = true;
+    delete prijaviKorisnikaGumb.dataset.prijaviId;
+    prijaviKorisnikaGumb.hidden = true;
     tudiProfilNaslov.textContent = "Profil korisnika";
     tudiProfilPoruka.hidden = false;
     tudiProfilPoruka.textContent = "Učitavanje profila...";
@@ -121,6 +125,8 @@ async function otvoriTudiProfil(idKorisnik) {
         prikaziPodatkeTudegProfila(profil);
         prikaziIntereseTudegProfila(profil.tagovi || []);
         prikaziRecenzijeTudegProfila(profil.recenzije || []);
+        prijaviKorisnikaGumb.dataset.prijaviId = idKorisnik;
+        prijaviKorisnikaGumb.hidden = false;
 
         tudiProfilPoruka.hidden = true;
         tudiProfilSadrzaj.hidden = false;

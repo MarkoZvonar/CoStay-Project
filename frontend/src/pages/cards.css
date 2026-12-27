@@ -401,7 +401,8 @@ i {
   background: #971f11;
 }
 .details .toastObavijest,
-.zahtjeviProzor .toastObavijest {
+.zahtjeviProzor .toastObavijest,
+.tudiProfilProzor .toastObavijest {
   bottom: auto;
   top: 15px;
   width: max-content;
