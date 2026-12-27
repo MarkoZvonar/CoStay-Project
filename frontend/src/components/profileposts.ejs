@@ -56,28 +56,26 @@
         <% } else { %>
           <% zahtjeviObjave.forEach((zahtjev) => { %>
             <div class="zahtjevStavka" data-id="<%= zahtjev.id_zahtjev %>">
-              <!-- Profilna fotografija podnositelja -->
-              <img
-                class="zahtjevProfilna"
-                src="<%= zahtjev.podnositelj?.profilna_slika_url
-                  || '/assets/defaultProfilePicture.jpg' %>"
-                alt="Profilna slika"
-              />
-
-              <!-- Podaci o podnositelju zahtjeva -->
-              <div class="zahtjevKorisnik">
-                <strong>
-                  <%= zahtjev.podnositelj
-                    ? zahtjev.podnositelj.ime + " " +
-                      zahtjev.podnositelj.prezime
-                    : "Nepoznat korisnik" %>
-                </strong>
-                <span class="zahtjevDatum">
-                  <%= new Date(zahtjev.datum_kreiranja_zahtjeva)
-                    .toLocaleDateString("hr-HR") %>
+              <!-- Otvaranje profila podnositelja zahtjeva -->
+              <button type="button" class="otvoriTudiProfil zahtjevProfilGumb" data-id-korisnik="<%= zahtjev.id_podnositelja %>" aria-haspopup="dialog">
+                <img class="zahtjevProfilna"
+                  src="<%= zahtjev.podnositelj?.profilna_slika_url
+                    || '/assets/defaultProfilePicture.jpg' %>"
+                  alt=""
+                />
+                <span class="zahtjevKorisnik">
+                  <strong>
+                    <%= zahtjev.podnositelj
+                      ? zahtjev.podnositelj.ime + " " +
+                        zahtjev.podnositelj.prezime
+                      : "Nepoznat korisnik" %>
+                  </strong>
+                  <span class="zahtjevDatum">
+                    <%= new Date(zahtjev.datum_kreiranja_zahtjeva)
+                      .toLocaleDateString("hr-HR") %>
+                  </span>
                 </span>
-              </div>
-
+              </button>
               <!-- Status i obrada zahtjeva -->
               <div class="zahtjevAkcije">
                 <% if (zahtjev.status_zahtjeva === "na_cekanju") { %>

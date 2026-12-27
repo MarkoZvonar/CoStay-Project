@@ -85,6 +85,19 @@ async function dohvatiObjavePoId(db, ids) {
   return objave ?? [];
 }
 
+//Dohvat interesa odabranog korisnika
+async function dohvatiIntereseKorisnika(db, id) {
+  const zapisi = await izvrsi(
+    db.from("KORISNIK_TAGOVI")
+      .select("id_tag, TAG!inner(ime_tag)")
+      .eq("id_korisnik", id)
+  );
+  return zapisi.map((zapis) => ({
+    id_tag: zapis.id_tag,
+    ime_tag: zapis.TAG.ime_tag
+  }));
+}
+
 //Dohvat svih podataka potrebnih za prikaz profila
 export async function dohvatiProfil(db, id) {
   //Osnovni podaci korisnika
@@ -93,17 +106,7 @@ export async function dohvatiProfil(db, id) {
   if (!korisnik) return null;
 
   //Dohvat korisnikovih tagova
-  const zapisi = await izvrsi(
-    db.from("KORISNIK_TAGOVI")
-      .select("id_tag, TAG!inner(ime_tag)")
-      .eq("id_korisnik", id),
-  );
-
-  //Pretvaranje rezultata u oblik prikladan za prikaz
-  const tagovi = zapisi.map((zapis) => ({
-    id_tag: zapis.id_tag,
-    ime_tag: zapis.TAG.ime_tag,
-  }));
+  const tagovi = await dohvatiIntereseKorisnika(db, id);
 
   //Dohvat vlastitih objava
   const mojeObjave = await izvrsi(
@@ -204,6 +207,24 @@ export async function dohvatiRecenzije(db, id) {
   return {
     recenzije,
     ...statistika(recenzije),
+  };
+}
+
+//Dohvat podataka za prikaz tudeg profila
+export async function dohvatiTudiProfil(db, id) {
+  const korisnik = await osnovniPodaci(db, id);
+
+  if(!korisnik) return null;
+
+  const [tagovi, podaciRecenzija] = await Promise.all([
+    dohvatiIntereseKorisnika(db, id),
+    dohvatiRecenzije(db, id)
+  ]);
+
+  return {
+    ...korisnik,
+    tagovi,
+    ...podaciRecenzija
   };
 }
 

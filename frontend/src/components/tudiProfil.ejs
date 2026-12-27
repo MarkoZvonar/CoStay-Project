@@ -1,0 +1,48 @@
+<!-- Dijaloški prozor za pregled tuđeg profila -->
+<dialog id="tudiProfilProzor" class="tudiProfilProzor" aria-labelledby="tudiProfilNaslov">
+  <!-- Zatvaranje profila -->
+  <form method="dialog" class="tudiProfilZaglavlje">
+    <button
+      type="submit"
+      class="tudiProfilZatvori"
+      aria-label="Zatvori profil"
+    >
+      &times;
+    </button>
+  </form>
+  <!-- Poruka tijekom učitavanja ili u slučaju pogreške -->
+  <p id="tudiProfilPoruka" role="status"></p>
+  <!-- Podaci korisnika -->
+  <div id="tudiProfilSadrzaj" hidden>
+    <div class="tudiProfilOsnovni">
+      <img id="tudiProfilSlika" class="tudiProfilSlika" src="/assets/defaultProfilePicture.jpg" alt="Profilna fotografija"/>
+      <h2 id="tudiProfilNaslov">Profil korisnika</h2>
+      <div id="tudiProfilLokacija" class="tudiProfilLokacija">
+        <svg class="icon" aria-hidden="true">
+          <use href="/assets/icons.svg#MapPin"/>
+        </svg>
+        <span id="tudiProfilMjesto"></span>
+      </div>
+      <div id="tudiProfilOcjena" class="tudiProfilOcjena">
+        <span class="tudiProfilZvjezdica">★</span>
+        <span id="tudiProfilProsjek"></span>
+        <span id="tudiProfilBrojRecenzija"></span>
+      </div>
+    </div>
+    <!-- Opis korisnika -->
+    <section class="tudiProfilSekcija">
+      <h3>O meni</h3>
+      <p id="tudiProfilOpis"></p>
+    </section>
+    <!-- Interesi korisnika -->
+    <section id="tudiProfilInteresi" class="tudiProfilSekcija" hidden>
+      <h3>Interesi</h3>
+      <div id="tudiProfilTagovi" class="tudiProfilTagovi"></div>
+    </section>
+    <!-- Primljene recenzije -->
+    <section class="tudiProfilSekcija">
+      <h3>Recenzije</h3>
+      <div id="tudiProfilRecenzije"></div>
+    </section>
+  </div>
+</dialog>

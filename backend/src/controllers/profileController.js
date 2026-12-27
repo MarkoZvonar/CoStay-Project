@@ -26,6 +26,33 @@ export async function prikaziProfil(req, res) {
   return res.render("profile", profil);
 }
 
+export async function prikaziTudiProfil(req, res) {
+  const idKorisnik = req.params.id;
+
+  //provjera ispravnosti identifikatora
+  if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(idKorisnik)) {
+    return res.status(400).json({
+      error: "Neispravan identifikator korisnika."
+    });
+  }
+
+  try {
+    const profil = await servis.dohvatiTudiProfil(klijent(req), idKorisnik);
+    if(!profil) {
+      return res.status(404).json({
+        error: "Profil korisnika nije dostupan."
+      });
+    }
+
+    return res.json(profil);
+  } catch (error) {
+    console.error("Greška pri dohvaćanju profila: ", error);
+    return res.status(500).json({
+      error: "Dohvat profila nije uspio."
+    });
+  }
+}
+
 export async function prikaziTroskove(req, res) {
   res.set("Cache-Control", "no-store");
   try {
