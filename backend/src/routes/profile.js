@@ -1,30 +1,12 @@
 import express from "express";
-import multer from "multer";
 import { requireRegistered } from "../middleware/requireRegistered.js";
+import { kreirajUpload, primiSlikeObjave } from "../middleware/uploadSlika.js";
 import * as profil from "../controllers/profileController.js";
 
 const router = express.Router();
 
-// Konfiguracija učitavanja fotografija
-function kreirajUpload(maksimalnaVelicinaMB) {
-  return multer({
-    storage: multer.memoryStorage(),
-    limits: {
-      fileSize: maksimalnaVelicinaMB * 1024 * 1024,
-    },
-    fileFilter(req, file, cb) {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-        return cb(new Error("Dozvoljene su samo JPG, PNG i WEBP slike."));
-      }
-
-      cb(null, true);
-    },
-  });
-}
-
-// Ograničenja prema postavkama Supabase Storagea
+// Ograničenje profilne slike prema postavkama Supabase Storagea
 const upload = kreirajUpload(3);
-const uploadObjave = kreirajUpload(4);
 
 // Prikaz korisničkog profila
 router.get("/", requireRegistered, profil.prikaziProfil);
@@ -53,9 +35,13 @@ router.post("/edit", requireRegistered, upload.single("profilnaSlika"), profil.s
 //Prihvacanje ili odbijanje pristiglog zahtjeva
 router.patch("/zahtjevi/:id", requireRegistered, profil.obradiPristigliZahtjev);
 
+// Odluka autora o putovanju: pregled i provođenje (nastavak ili otkazivanje)
+router.get("/objave/:idObjava/odluka", requireRegistered, profil.prikaziPregledOdluke);
+router.post("/objave/:idObjava/odluka", requireRegistered, profil.donesiOdlukuOPutovanju);
+
 //Prikaz stranice za uređivanje vlastite objave
 router.get("/edit/:idObjava", requireRegistered, profil.prikaziUredivanjeObjave);
 
 //Spremanje izmjena vlastite objave
-router.post("/edit/:idObjava", requireRegistered, uploadObjave.array("slikeSmjestaja", 10), profil.spremiIzmjeneObjave);
+router.post("/edit/:idObjava", requireRegistered, primiSlikeObjave,profil.spremiIzmjeneObjave);
 export default router;

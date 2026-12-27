@@ -1,4 +1,13 @@
 import { randomUUID } from "node:crypto";
+import {
+    danasnjiDatum,
+    provjeriOpis,
+    provjeriCijenu,
+    provjeriKapacitet,
+    provjeriPoveznicu,
+    provjeriOdnosDatuma,
+    provjeriTagove
+} from "../utils/postValidation.js";
 async function izvrsi(upit) {
     const { data, error} = await upit;
     if(error) throw error;
@@ -80,90 +89,38 @@ export async function dohvatiObjavuZaUredivanje(db, idKorisnik, idObjava){
     };
 }
 
-//Provjera ispravnosti datuma u obliku YYYY-MM-DD
-function ispravanDatum(vrijednost) {
-    if(typeof vrijednost !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(vrijednost)){
-        return false;
-    }
-    const datum = new Date(vrijednost);
-    return(!Number.isNaN(datum.getTime()) && datum.toISOString().slice(0,10) === vrijednost);
-}
-
-// Priprema i validacija podataka za uređivanje objave
-function pripremiPodatkeObjave(forma, objava, imaAktivnihZahtjeva) {
-    const opis = typeof forma.opis === "string"
-        ? forma.opis.trim()
-        : "";
-
-    const poveznica = typeof forma.vanjskiOglas === "string"
-        ? forma.vanjskiOglas.trim()
-        : "";
-
+// Priprema i validacija podataka za uređivanje objave.
+// Pravila za pojedina polja ista su kao pri stvaranju (utils/postValidation.js).
+export function pripremiPodatkeObjave(forma, objava, imaAktivnihZahtjeva, danas = danasnjiDatum()) {
     const datumDolaska = forma.datumDolaska;
     const datumOdlaska = forma.datumOdlaska;
     const krajnjiRok = forma.krajnjiRok;
 
-    const ukupnaCijena = Number(forma.ukupnaCijena);
-    const brojOsoba = Number(forma.brojOsoba);
-
     // Provjera opisa
-    if (!opis) {
-        return greska("Opis objave je obavezan.");
-    }
+    const opisProvjera = provjeriOpis(forma.opis);
+    if (opisProvjera.error) return greska(opisProvjera.error);
+    const opis = opisProvjera.vrijednost;
 
-    // Provjera datuma
-    if (
-        !ispravanDatum(datumDolaska) ||
-        !ispravanDatum(datumOdlaska) ||
-        !ispravanDatum(krajnjiRok)
-    ) {
-        return greska("Unesite ispravne datume.");
-    }
+    const postojeciRok = danasnjiDatum(new Date(objava.rok_prijave));
 
-    if (datumOdlaska <= datumDolaska) {
-        return greska("Datum odlaska mora biti nakon datuma dolaska.");
-    }
-
-    if (krajnjiRok > datumDolaska) {
-        return greska("Rok za prijavu ne može biti nakon datuma dolaska.");
-    }
+    // Provjera datuma (oblik, odlazak nakon dolaska, rok prije dolaska)
+    const greskaDatuma = provjeriOdnosDatuma({ datumDolaska, datumOdlaska, krajnjiRok });
+    if (greskaDatuma) return greska(greskaDatuma);
 
     // Provjera ukupne cijene
-    if (
-        !Number.isFinite(ukupnaCijena) ||
-        ukupnaCijena <= 0 ||
-        !/^\d+(\.\d{1,2})?$/.test(forma.ukupnaCijena)
-    ) {
-        return greska("Unesite ispravnu cijenu veću od nule.");
-    }
+    const cijenaProvjera = provjeriCijenu(forma.ukupnaCijena);
+    if (cijenaProvjera.error) return greska(cijenaProvjera.error);
+    const ukupnaCijena = cijenaProvjera.vrijednost;
 
     // Provjera ukupnog kapaciteta
-    if (!Number.isSafeInteger(brojOsoba) || brojOsoba < 2) {
-        return greska("Ukupan broj osoba mora biti najmanje 2.");
-    }
+    const kapacitetProvjera = provjeriKapacitet(forma.brojOsoba);
+    if (kapacitetProvjera.error) return greska(kapacitetProvjera.error);
+    const brojOsoba = kapacitetProvjera.vrijednost;
 
     // Provjera poveznice na smještaj
-    if (poveznica) {
-        try {
-            const url = new URL(poveznica);
-
-            if (!["http:", "https:"].includes(url.protocol)) {
-                throw new Error();
-            }
-        } catch {
-            return greska("Unesite ispravnu poveznicu na smještaj.");
-        }
-    }
-
-    const formatDatuma = new Intl.DateTimeFormat("sv-SE", {
-        timeZone: "Europe/Zagreb"
-    });
-
-    const postojeciRok = formatDatuma.format(
-        new Date(objava.rok_prijave)
-    );
-
-    const danas = formatDatuma.format(new Date());
+    const poveznicaProvjera = provjeriPoveznicu(forma.vanjskiOglas);
+    if (poveznicaProvjera.error) return greska(poveznicaProvjera.error);
+    const poveznica = poveznicaProvjera.vrijednost;
 
     // Novi datumi ne smiju biti u prošlosti
     if (datumDolaska !== objava.check_in && datumDolaska < danas) {
@@ -284,6 +241,107 @@ const formatiSlika = {
     "image/webp": "webp"
 };
 
+const maksimalanBrojSlika = 10;
+const maksimalnaVelicinaSlike = 4 * 1024 * 1024;
+
+// Stvarni format datoteke prema njezinim prvim bajtovima ("magic bytes").
+// Tip koji šalje preglednik (mimetype) može se lažirati, sadržaj teže.
+function stvarniFormatSlike(buffer) {
+    if (!buffer || buffer.length < 12) return null;
+
+    // JPEG: FF D8 FF
+    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+        return "image/jpeg";
+    }
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    if (png.every((bajt, i) => buffer[i] === bajt)) {
+        return "image/png";
+    }
+    // WEBP: "RIFF" .... "WEBP"
+    if (
+        buffer.toString("ascii", 0, 4) === "RIFF" &&
+        buffer.toString("ascii", 8, 12) === "WEBP"
+    ) {
+        return "image/webp";
+    }
+    return null;
+}
+
+// Provjera broja, formata, sadržaja i veličine novih fotografija.
+// Vraća poruku o grešci ili null ako je sve ispravno.
+export function provjeriNoveSlike(noveSlike, brojPostojecih = 0) {
+    if (!Array.isArray(noveSlike)) {
+        return "Fotografije nisu ispravno poslane.";
+    }
+
+    if (brojPostojecih + noveSlike.length > maksimalanBrojSlika) {
+        return `Moguće je dodati najviše ${maksimalanBrojSlika} fotografija.`;
+    }
+
+    for (const slika of noveSlike) {
+        if (!Object.hasOwn(formatiSlika, slika.mimetype)) {
+            return "Dozvoljene su samo JPG, PNG i WEBP fotografije.";
+        }
+
+        if (!slika.size) {
+            return "Odabrana fotografija je prazna.";
+        }
+
+        if (slika.size > maksimalnaVelicinaSlike) {
+            return "Fotografija ne smije biti veća od 4 MB.";
+        }
+
+        // Sadržaj datoteke mora odgovarati navedenom formatu
+        if (stvarniFormatSlike(slika.buffer) !== slika.mimetype) {
+            return "Odabrana datoteka nije ispravna JPG, PNG ili WEBP fotografija.";
+        }
+    }
+
+    return null;
+}
+
+// Pretvara nazive oznaka u identifikatore iz tablice TAG.
+// Postojeća oznaka pronalazi se bez obzira na velika i mala slova,
+// a nepostojeća se dodaje. Vraća { ids } ili { error }.
+export async function pripremiIdTagova(db, nazivi) {
+    const ids = [];
+
+    for (const naziv of nazivi) {
+        // provjeriTagove ne dopušta % i _, pa je ilike ovdje točna usporedba
+        const postojeci = await izvrsi(
+            db.from("TAG")
+                .select("id_tag")
+                .ilike("ime_tag", naziv)
+                .limit(1)
+        );
+
+        if (postojeci.length > 0) {
+            ids.push(postojeci[0].id_tag);
+            continue;
+        }
+
+        // RLS na TAG dopušta INSERT samo administratoru, pa novu oznaku
+        // stvara funkcija u bazi (migracija 20261227010000_slobodne_oznake.sql)
+        const { data: idNovog, error } = await db.rpc("dohvati_ili_stvori_tag", {
+            p_ime: naziv
+        });
+
+        if (error || !idNovog) {
+            console.error("Dodavanje oznake nije uspjelo:", error?.code, error?.message);
+            const poruka = error?.code === "CS400" || error?.code === "CS403"
+                ? error.message
+                : `Oznaku "${naziv}" trenutačno nije moguće dodati.`;
+            return { error: poruka };
+        }
+
+        ids.push(idNovog);
+    }
+
+    // Dvije oznake mogu upućivati na isti zapis
+    return { ids: [...new Set(ids)] };
+}
+
 // Dodavanje novih fotografija u Supabase Storage
 async function dodajSlikeObjave(
     db,
@@ -372,6 +430,43 @@ async function ukloniSlikeIzStoragea(db, putanje) {
     );
 }
 
+// Spremanje fotografija netom stvorene objave (Storage + OBJAVA_SLIKA).
+// Ako bilo što ne uspije, učitane datoteke se uklanjaju i greška se
+// prosljeđuje pozivatelju.
+export async function spremiSlikeNoveObjave(db, idKorisnik, idObjava, noveSlike) {
+    if (noveSlike.length === 0) return;
+
+    const dodanePutanje = [];
+
+    try {
+        const urlovi = await dodajSlikeObjave(
+            db,
+            idKorisnik,
+            idObjava,
+            noveSlike,
+            dodanePutanje
+        );
+
+        await izvrsi(
+            db.from("OBJAVA_SLIKA")
+                .insert(urlovi.map(url => ({
+                    id_objava: idObjava,
+                    url_slika: url
+                })))
+        );
+    } catch (error) {
+        try {
+            await ukloniSlikeIzStoragea(db, dodanePutanje);
+        } catch (greskaBrisanja) {
+            console.error(
+                "Uklanjanje učitanih fotografija nije uspjelo:",
+                greskaBrisanja.message
+            );
+        }
+        throw error;
+    }
+}
+
 // Spremanje izmjena vlastite objave
 export async function azurirajObjavu(
     db,
@@ -381,7 +476,7 @@ export async function azurirajObjavu(
     noveSlike = []
 ) {
     const dodanePutanje = [];
-    let zapocetUpisSlika = false;
+    let slikeUpisaneUBazu = false;
 
     try {
         // Provjera vlasništva i dohvat postojećih podataka
@@ -440,26 +535,33 @@ export async function azurirajObjavu(
             );
         }
 
-        // Provjera ukupnog broja fotografija
-        const ukupanBrojSlika =
-            slike.length - slikeZaBrisanje.length + noveSlike.length;
+        // Provjera broja, formata i veličine fotografija
+        const greskaSlika = provjeriNoveSlike(
+            noveSlike,
+            slike.length - slikeZaBrisanje.length
+        );
 
-        if (ukupanBrojSlika > 10) {
-            return greska("Moguće je dodati najviše 10 fotografija.");
+        if (greskaSlika) return greska(greskaSlika);
+
+        // Novi tagovi upisani slobodnim tekstom (nazivi, ne identifikatori)
+        let noviNazivi = [];
+        if (forma.noviTagovi !== undefined && forma.noviTagovi !== "") {
+            try {
+                noviNazivi = JSON.parse(forma.noviTagovi);
+            } catch {
+                return greska("Neispravni podaci o tagovima ili fotografijama.");
+            }
         }
 
-        // Provjera formata i veličine fotografija
-        for (const slika of noveSlike) {
-            if (!Object.hasOwn(formatiSlika, slika.mimetype)) {
-                return greska(
-                    "Dozvoljene su samo JPG, PNG i WEBP fotografije."
-                );
-            }
+        const provjeraNovih = provjeriTagove(noviNazivi);
+        if (provjeraNovih.error) return greska(provjeraNovih.error);
 
-            if (slika.size > 4 * 1024 * 1024) {
-                return greska(
-                    "Fotografija ne smije biti veća od 4 MB."
-                );
+        if (provjeraNovih.vrijednost.length > 0) {
+            const noviTagovi = await pripremiIdTagova(db, provjeraNovih.vrijednost);
+            if (noviTagovi.error) return greska(noviTagovi.error);
+            for (const id of noviTagovi.ids) {
+                const kljuc = String(id).toLowerCase();
+                if (!odabraniIds.includes(kljuc)) odabraniIds.push(kljuc);
             }
         }
 
@@ -537,12 +639,14 @@ export async function azurirajObjavu(
                 url_slika: url
             }));
 
-            zapocetUpisSlika = true;
-
+            // Upis je jedan zahtjev: ako ne uspije, u bazi nema zapisa
+            // pa se datoteke iz Storagea smiju ukloniti
             await izvrsi(
                 db.from("OBJAVA_SLIKA")
                     .insert(noviZapisiSlika)
             );
+
+            slikeUpisaneUBazu = true;
         }
 
         // Uklanjanje odabranih fotografija iz baze
@@ -587,9 +691,8 @@ export async function azurirajObjavu(
     } catch (error) {
         console.error("Greška pri uređivanju objave:", error);
 
-        // Uklanjanje novih fotografija ako njihov upis u bazu
-        // još nije započeo
-        if (!zapocetUpisSlika && dodanePutanje.length > 0) {
+        // Uklanjanje novih fotografija ako nisu upisane u bazu
+        if (!slikeUpisaneUBazu && dodanePutanje.length > 0) {
             try {
                 await ukloniSlikeIzStoragea(db, dodanePutanje);
             } catch (greskaBrisanja) {

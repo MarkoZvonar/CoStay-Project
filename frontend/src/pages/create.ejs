@@ -26,7 +26,7 @@
         </button>
       </div>
 
-      <p>Odaberi lokaciju na karti ili u tražilici. Unesi cijenu cijelog boravka i ukupan broj osoba, uključujući sebe. Rok prijave mora biti najkasnije na dan dolaska.</p>
+      <p>Odaberi lokaciju na karti ili u tražilici. Unesi cijenu cijelog boravka i ukupan broj osoba, uključujući sebe. Rok prijave mora biti najkasnije dan prije dolaska.</p>
 
       <button type="button" class="infoPotvrdi" id="infoPotvrdi">
         U redu
@@ -53,23 +53,15 @@
       <form
         action="/api/posts"
         method="POST"
+        enctype="multipart/form-data"
         class="createForma"
         id="createForm"
       >
         <section class="lokacijaPanel">
-        <!-- Lokacija -->
+        <!-- Lokacija: jedno polje za pretragu (Google) i karta za odabir klikom -->
         <div class="formGroup">
-          <label for="lokacija" class="obavezno">Odredište</label>
-          <!-- Polje samo prikazuje lokaciju odabranu na karti, ne šalje se -->
-          <input
-            type="text"
-            id="lokacija"
-            placeholder="Pronađi mjesto ili klikni na kartu"
-            readonly
-          />
-        </div>
+          <span class="oznakaPolja obavezno" id="odredisteOznaka">Odredište</span>
 
-        <div class="formGroup">
           <!-- Vrijednosti koje postavlja karta (map_create.js) -->
           <input type="hidden" name="lokacija" id="grad">
           <input type="hidden" name="drzava" id="drzava">
@@ -77,6 +69,9 @@
           <input type="hidden" name="longitude" id="longitude">
 
           <div id="autocomplete-container"></div>
+
+          <!-- Potvrda odabranog mjesta (iz tražilice ili klikom na kartu) -->
+          <p id="odabranaLokacija" class="odabranaLokacija" aria-live="polite" hidden></p>
 
           <div id="map"></div>
 
@@ -110,6 +105,8 @@
               type="number"
               id="ukupnaCijena"
               name="ukupnaCijena"
+              min="0.01"
+              step="0.01"
               placeholder="npr. 500"
               required
             />
@@ -123,11 +120,15 @@
               id="brojOsoba"
               name="brojOsoba"
               min="2"
+              step="1"
               placeholder="npr. 4"
               required
             />
           </div>
         </div>
+
+        <!-- Izračun cijene po osobi (ažurira create.js) -->
+        <p id="cijenaPoOsobi" class="cijenaPoOsobi" aria-live="polite" hidden></p>
 
         <!-- Krajnji rok za prikupljanje -->
         <div class="formGroup">
@@ -135,16 +136,48 @@
           <input type="date" id="krajnjiRok" name="krajnjiRok" required />
         </div>
 
-        <!-- Slike i Vanjski oglas -->
+        <!-- Fotografije smještaja -->
         <div class="formGroup">
-          <label for="slikeSmjestaja">Fotografije smještaja (URL)</label>
+          <label for="slikeSmjestaja">Fotografije smještaja</label>
+          <div class="uredivanjeGalerije">
+            <div class="galerija" id="galerijaObjave">
+              <!-- Prikaz kada nema fotografija -->
+              <div id="praznaGalerija" class="praznaGalerija">
+                <span>Još nema fotografija</span>
+              </div>
+
+              <button type="button" class="galerijaStrelica lijevo"
+                aria-label="Prethodna fotografija" hidden>&#10094;</button>
+              <button type="button" class="galerijaStrelica desno"
+                aria-label="Sljedeća fotografija" hidden>&#10095;</button>
+
+              <span class="galerijaBrojac" hidden></span>
+
+              <!-- Uklanjanje trenutno prikazane fotografije -->
+              <button type="button" id="ukloniSlikuObjave"
+                class="ukloniSlikuObjave" aria-label="Ukloni fotografiju"
+                title="Ukloni fotografiju" hidden>&times;</button>
+            </div>
+          </div>
+
+          <!-- Odabir fotografija (datoteke se šalju iz create.js) -->
           <input
-            type="text"
+            type="file"
             id="slikeSmjestaja"
-            name="slikeSmjestaja"
-            placeholder="Zalijepi poveznicu na fotografiju"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
           />
+          <button type="button" id="dodajSlikeObjave" class="dodajSlikeObjave">
+            + Dodaj fotografije
+          </button>
+          <span class="napomenaPolja">
+            Najviše 10 fotografija. Dozvoljeni formati su JPG, PNG i WEBP,
+            a najveća veličina pojedine fotografije je 4 MB.
+          </span>
         </div>
+
+        <!-- Vanjski oglas -->
 
         <div class="formGroup">
           <label for="vanjskiOglas">Poveznica na smještaj (npr. Booking)</label>
@@ -165,6 +198,9 @@
             name="tagovi"
             placeholder="npr. beach, party, chill"
           />
+          <span class="napomenaPolja">
+            Oznake smiju sadržavati slova, brojke, razmak i crticu.
+          </span>
         </div>
 
         <!-- Opis -->
@@ -186,6 +222,8 @@
 
 
 
+    <script src="/services/galerija.js"></script>
+    <script src="/services/cijenaPoOsobi.js"></script>
     <script src="/services/create.js"></script>
   </body>
 </html>

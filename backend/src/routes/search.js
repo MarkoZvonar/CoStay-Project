@@ -43,6 +43,8 @@ async function filter(criteria) {
           url_slika
         )
       `)
+    // Otkazana i izbrisana putovanja ne prikazuju se u pretrazi
+    .not("status_objave", "in", "(otkazana,izbrisana)")
     .order("id_objava", { ascending: true });
 
   if (error) {

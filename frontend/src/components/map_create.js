@@ -41,9 +41,14 @@ function prikaziPorukuLokacije(tekst) {
 function upisiLokacijuUObrazac(grad, drzava, lat, lng) {
     const imaGrad = Boolean(grad);
 
-    document.getElementById("lokacija").value = imaGrad
-        ? (drzava ? `${grad}, ${drzava}` : grad)
-        : "";
+    // Potvrda odabira ispod tražilice (jedino polje za upis mjesta)
+    const odabrano = document.getElementById("odabranaLokacija");
+    if (odabrano) {
+        odabrano.textContent = imaGrad
+            ? `Odabrano: ${drzava ? `${grad}, ${drzava}` : grad}`
+            : "";
+        odabrano.hidden = !imaGrad;
+    }
     document.getElementById("grad").value = imaGrad ? grad : "";
     document.getElementById("drzava").value = imaGrad ? drzava : "";
     document.getElementById("latitude").value = imaGrad ? lat : "";
@@ -81,6 +86,10 @@ async function initMap() {
     });
 
     const autocomplete = new PlaceAutocompleteElement();
+    // Jedino polje za upis mjesta, pa mu dajemo opis i uputu
+    autocomplete.setAttribute("aria-labelledby", "odredisteOznaka");
+    autocomplete.setAttribute("placeholder", "Pronađi mjesto ili klikni na kartu");
+    autocomplete.placeholder = "Pronađi mjesto ili klikni na kartu";
 
     autocompleteContainer.appendChild(autocomplete);
 
