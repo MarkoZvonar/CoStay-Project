@@ -86,6 +86,8 @@ router.get("/", requireRegistered, async (req, res, next) => {
             `)
             .in("id_objava", objavaIds)
             .eq("status_objave", "otvorena")
+            .gt("preostalih_mjesta", 0)
+            .gt("rok_prijave", new Date().toISOString())
             .neq("id_autor", idKorisnik);
 
         if (objavaError) return next(objavaError);
@@ -180,6 +182,8 @@ router.get(
           )
         `)
         .eq("status_objave", "otvorena")
+        .gt("preostalih_mjesta", 0)
+        .gt("rok_prijave", new Date().toISOString())
         .neq("id_autor", idKorisnik)
         .order("id_objava", { ascending: false })
         .range(offset, offset + limit - 1);

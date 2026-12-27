@@ -2,6 +2,7 @@ import express from "express";
 import { createUserClient } from "../config/supabase.js";
 import { requireRegistered } from "../middleware/requireRegistered.js";
 import { provjeriObjavu } from "../utils/postValidation.js";
+import { prijaviSadrzaj } from "../controllers/reportController.js";
 import { primiSlikeObjave } from "../middleware/uploadSlika.js";
 import {
   provjeriNoveSlike,
@@ -190,5 +191,11 @@ router.post("/posts", requireRegistered, primiSlikeObjave, async (req, res) => {
     });
   }
 });
+
+router.post(
+    "/prijave",
+    requireRegistered,
+    prijaviSadrzaj
+);
 
 export default router;

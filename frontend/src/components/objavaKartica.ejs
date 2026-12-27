@@ -123,6 +123,15 @@
       <div class="capacity"><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg>
         <span><span class="slobodnaMjesta"><%= slobodno %></span> od ukupno <%= ukupno %></span>
       </div>
+      <% if (!jeGost && !vlastita) { %>
+        <button type="button"
+            class="prijaviSadrzajGumb"
+            data-prijavi-tip="objava"
+            data-prijavi-id="<%= id %>"
+            aria-haspopup="dialog"
+            hidden>
+            Prijavi objavu
+        </button>
       <% if (poveznicaSmjestaja) { %>
         <a class="chip poveznicaSmjestaja" href="<%= poveznicaSmjestaja %>"
           target="_blank" rel="noopener noreferrer nofollow">

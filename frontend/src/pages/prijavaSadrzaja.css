@@ -1,0 +1,100 @@
+.prijavaProzor {
+    width: min(440px, 90vw);
+    padding: 24px;
+    border: none;
+    border-radius: 20px;
+    color: var(--ink);
+    box-shadow: 0 10px 40px #0003;
+}
+
+.prijavaProzor::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.prijavaZaglavlje {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.prijavaZaglavlje h2 {
+    margin: 0;
+}
+
+#prijavaZatvori {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.prijavaProzor label {
+    display: block;
+    font-weight: 600;
+    margin: 16px 0 8px;
+}
+
+.prijavaProzor select,
+.prijavaProzor textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line, #ddd);
+    border-radius: 10px;
+    font: inherit;
+}
+
+.prijavaProzor textarea {
+    resize: vertical;
+}
+
+.prijavaGumbi {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.prijavaGumbi button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.prijavaPosalji {
+    background: #c62828;
+    color: white;
+}
+
+.prijaviSadrzajGumb {
+    align-self: flex-start;
+    padding: 8px 0;
+    background: transparent;
+    border: none;
+    color: #c62828;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.prijaviSadrzajGumb:hover {
+    text-decoration: underline;
+}
+
+
+#prijavaSadrzaja,
+#prijavaSadrzaja:focus,
+#prijavaSadrzaja:focus-visible {
+    border: 1px solid #e5e5e5;
+    outline: none;
+}
+
+#prijavaSadrzaja button:focus-visible,
+#prijavaSadrzaja select:focus-visible,
+#prijavaSadrzaja textarea:focus-visible {
+    outline: 2px solid #a3a3a3;
+    outline-offset: 2px;
+    box-shadow: none;
+}
