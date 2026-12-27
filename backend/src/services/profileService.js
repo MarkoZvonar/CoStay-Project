@@ -72,6 +72,9 @@ const poljaObjave = `
   OBJAVA_TAG (TAG (ime_tag))
 `;
 
+// Otkazane i izbrisane objave ne prikazuju se nigdje na profilu
+const SKRIVENI_STATUSI = "(otkazana,izbrisana)";
+
 // Dohvat podataka o objavama prema njihovim identifikatorima
 async function dohvatiObjavePoId(db, ids) {
   if (!ids.length) return [];
@@ -79,7 +82,8 @@ async function dohvatiObjavePoId(db, ids) {
   const objave = await izvrsi(
     db.from("OBJAVA")
       .select(poljaObjave)
-      .in("id_objava", ids),
+      .in("id_objava", ids)
+      .not("status_objave", "in", SKRIVENI_STATUSI),
   );
 
   return objave ?? [];
@@ -109,7 +113,8 @@ export async function dohvatiProfil(db, id) {
   const mojeObjave = await izvrsi(
     db.from("OBJAVA")
       .select(poljaObjave)
-      .eq("id_autor", id),
+      .eq("id_autor", id)
+      .not("status_objave", "in", SKRIVENI_STATUSI),
   );
 
   const mojeObjaveIds = mojeObjave.map((objava) => objava.id_objava);
@@ -327,6 +332,82 @@ export async function azurirajProfil(
   }
 
   return zapis;
+}
+
+// ---------------- Odluka o putovanju ----------------
+
+// Statusi objave u kojima autor još može odlučiti o putovanju
+const STATUSI_ZA_ODLUKU = ["otvorena", "popunjena", "ceka_odluku"];
+
+// Podaci potrebni za sučelje odluke: broj sudionika i nova cijena po osobi.
+// Vraća { uspjeh, status, poruka } ili { uspjeh: true, pregled }.
+export async function dohvatiPregledOdluke(db, idKorisnik, idObjava) {
+  const objava = await izvrsi(
+    db.from("OBJAVA")
+      .select("id_objava, id_autor, ukupna_cijena, ukupni_kapacitet, status_objave")
+      .eq("id_objava", idObjava)
+      .maybeSingle(),
+  );
+
+  if (!objava || objava.id_autor !== idKorisnik) {
+    return { uspjeh: false, status: 404, poruka: "Objava nije pronađena." };
+  }
+
+  const zahtjevi = await izvrsi(
+    db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+      .select("status_zahtjeva")
+      .eq("id_objava", idObjava)
+      .in("status_zahtjeva", ["prihvacen", "na_cekanju"]),
+  );
+
+  const brojPrihvacenih = zahtjevi.filter((z) => z.status_zahtjeva === "prihvacen").length;
+  const brojNaCekanju = zahtjevi.length - brojPrihvacenih;
+
+  return {
+    uspjeh: true,
+    pregled: {
+      status: objava.status_objave,
+      mozeOdluciti: STATUSI_ZA_ODLUKU.includes(objava.status_objave),
+      ukupnoCenti: Math.round(Number(objava.ukupna_cijena) * 100),
+      kapacitet: objava.ukupni_kapacitet,
+      // Autor + prihvaćeni suputnici
+      brojSudionika: 1 + brojPrihvacenih,
+      brojNaCekanju,
+    },
+  };
+}
+
+// Poruke i HTTP statusi za greške iz funkcije odluci_o_putovanju
+const GRESKE_ODLUKE = { CS400: 400, CS403: 403, CS409: 409 };
+
+// Provođenje odluke ("nastavi" ili "otkazi") jednom transakcijom u bazi.
+export async function donesiOdlukuOPutovanju(db, idObjava, odluka) {
+  if (!["nastavi", "otkazi"].includes(odluka)) {
+    return { uspjeh: false, status: 400, poruka: "Nepoznata odluka o putovanju." };
+  }
+
+  const { data, error } = await db.rpc("odluci_o_putovanju", {
+    p_id_objava: idObjava,
+    p_odluka: odluka,
+  });
+
+  if (error) {
+    const status = GRESKE_ODLUKE[error.code];
+    if (status) return { uspjeh: false, status, poruka: error.message };
+    // Greška iz okidača za grupu i troškove (npr. neusklađeni članovi grupe)
+    if (error.code === "P0001") {
+      return { uspjeh: false, status: 409, poruka: error.message };
+    }
+    throw error;
+  }
+
+  return {
+    uspjeh: true,
+    status: data,
+    poruka: odluka === "nastavi"
+      ? "Putovanje je potvrđeno. Sudionici su dodani u grupni razgovor."
+      : "Putovanje je otkazano.",
+  };
 }
 
 //prihvacanje ili odbijanje zahtjeva
