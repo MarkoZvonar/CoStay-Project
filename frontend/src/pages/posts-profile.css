@@ -338,15 +338,9 @@
   color: #b42318;
 }
 
+/* Dijalog za odluku o putovanju */
 .potvrdaPutovanjaProzor {
-  width: min(500px, 92vw);
-}
-
-.potvrdaPutovanjaTekst {
-  margin: 24px 0;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink);
+  width: min(560px, 92vw);
 }
 
 .potvrdaPutovanjaAkcije {
@@ -358,9 +352,112 @@
   margin: 0;
 }
 
-.potvrdaPutovanjaPotvrdi:disabled {
+.odlukaStatus {
+  margin: 16px 0 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.odlukaOpcije {
+  display: grid;
+  gap: 14px;
+}
+
+.odlukaOpcije[hidden] {
+  display: none;
+}
+
+.odlukaOpcija {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.odlukaOpcija h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.odlukaOpcija p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #454545;
+}
+
+.odlukaCijene {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.odlukaCijene[hidden] {
+  display: none;
+}
+
+.odlukaCijene div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.odlukaCijene dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.odlukaCijene dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.odlukaCijene div:last-child {
+  background: #fff5e9;
+}
+
+.odlukaNapomena {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff5e9;
+  color: #693509 !important;
+}
+
+.odlukaOpcija .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.odlukaOpcijaOtkazi .odlukaOtkazi,
+.odlukaOtkaziOdustani {
+  border: 1px solid var(--line);
+}
+
+.odlukaOtkaziPotvrdi {
+  background: #b42318;
+  color: white;
+}
+
+.odlukaOtkazi:not(:disabled):hover {
+  background: #fff0ef;
+  color: #b42318;
+  border-color: #f5c2c2;
+}
+
+.odlukaPotvrdaOtkazivanja p {
+  margin-top: 4px;
+}
+
+/* Status vlastite objave o kojoj je već odlučeno */
+.statusPutovanja {
+  margin-top: 8px;
+}
+
+@media (max-width: 450px) {
+  .odlukaCijene {
+    grid-template-columns: 1fr;
+  }
 }
 
 

@@ -195,6 +195,33 @@ i {
   margin: 22px 0;
   font-size: 14px;
 }
+/* Rok za prijavu u detaljima objave */
+.detailBody .meta .rokPrijave.istekao {
+  color: #b42318;
+}
+/* Vanjska poveznica na smještaj */
+.poveznicaSmjestaja {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: -8px 0 22px;
+  color: var(--ink, #191919);
+  text-decoration: none;
+}
+.poveznicaSmjestaja .icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.poveznicaSmjestaja .domena {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  color: #646464;
+}
+.poveznicaSmjestaja .domena:before {
+  content: "· ";
+}
 .detailFoot {
   margin-top: auto;
   border-top: 1px solid var(--line);
@@ -244,6 +271,9 @@ i {
   }
   .capacity {
     margin: 15px 0;
+  }
+  .poveznicaSmjestaja {
+    margin: -4px 0 15px;
   }
   .detailFoot {
     padding-top: 14px;

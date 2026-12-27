@@ -228,6 +228,49 @@ export async function obradiPristigliZahtjev(req, res) {
   });
 }
 
+// ---------------- Odluka o putovanju ----------------
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Podaci za sučelje odluke (broj sudionika, cijena po osobi)
+export async function prikaziPregledOdluke(req, res) {
+  res.set("Cache-Control", "no-store");
+
+  if (!UUID.test(req.params.idObjava)) {
+    return res.status(400).json({ uspjeh: false, poruka: "Neispravna objava." });
+  }
+
+  const rezultat = await servis.dohvatiPregledOdluke(
+    klijent(req),
+    req.korisnik.id_korisnik,
+    req.params.idObjava,
+  );
+
+  if (!rezultat.uspjeh) {
+    return res.status(rezultat.status).json({ uspjeh: false, poruka: rezultat.poruka });
+  }
+
+  return res.json({ uspjeh: true, ...rezultat.pregled });
+}
+
+// Nastavak putovanja (s manjom grupom) ili otkazivanje
+export async function donesiOdlukuOPutovanju(req, res) {
+  if (!UUID.test(req.params.idObjava)) {
+    return res.status(400).json({ uspjeh: false, poruka: "Neispravna objava." });
+  }
+
+  const rezultat = await servis.donesiOdlukuOPutovanju(
+    klijent(req),
+    req.params.idObjava,
+    req.body?.odluka,
+  );
+
+  if (!rezultat.uspjeh) {
+    return res.status(rezultat.status).json({ uspjeh: false, poruka: rezultat.poruka });
+  }
+
+  return res.json({ uspjeh: true, status: rezultat.status, poruka: rezultat.poruka });
+}
+
 export async function prikaziUredivanjeObjave(req, res) {
   const idObjava = req.params.idObjava;
   const podaci = await postServis.dohvatiObjavuZaUredivanje(

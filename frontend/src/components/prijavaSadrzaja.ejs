@@ -1,0 +1,55 @@
+<dialog id="prijavaSadrzaja"
+    class="prijavaProzor"
+    aria-labelledby="prijavaNaslov">
+
+    <form id="prijavaObrazac">
+        <div class="prijavaZaglavlje">
+            <h2 id="prijavaNaslov">Prijavi sadržaj</h2>
+
+            <button type="button"
+                id="prijavaZatvori"
+                aria-label="Zatvori">
+                &times;
+            </button>
+        </div>
+
+        <p>Odaberi razlog zbog kojeg smatraš da je sadržaj neprimjeren.</p>
+
+        <label for="prijavaRazlog">Razlog prijave</label>
+
+        <select id="prijavaRazlog" name="razlog" required>
+            <option value="">Odaberi razlog</option>
+            <option value="Neprimjeren sadržaj">
+                Neprimjeren sadržaj
+            </option>
+            <option value="Prijevara ili lažna informacija">
+                Prijevara ili lažna informacija
+            </option>
+            <option value="Uznemiravanje ili vrijeđanje">
+                Uznemiravanje ili vrijeđanje
+            </option>
+            <option value="Spam">Spam</option>
+            <option value="Ostalo">Ostalo</option>
+        </select>
+
+        <label for="prijavaOpis">
+            Dodatni opis (opcionalno)
+        </label>
+
+        <textarea id="prijavaOpis"
+            name="opis"
+            rows="4"
+            maxlength="1000"
+            placeholder="Opiši problem..."></textarea>
+
+        <div class="prijavaGumbi">
+            <button type="button" id="prijavaOdustani">
+                Odustani
+            </button>
+
+            <button type="submit" class="prijavaPosalji">
+                Pošalji prijavu
+            </button>
+        </div>
+    </form>
+</dialog>

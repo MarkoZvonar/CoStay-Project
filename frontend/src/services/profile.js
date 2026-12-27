@@ -206,16 +206,6 @@ spremljeneObjave.addEventListener("click", async (event) => {
   }
 });
 
-mojeObjave.addEventListener("click", (event) => {
-    const gumb = event.target.closest(".potvrdiPutovanjeGumb");
-    if(!gumb) return;
-
-    const idObjava = gumb.dataset.id;
-    const prozor = document.getElementById( `potvrdaPutovanjaProzor-${idObjava}`);
-
-    if(prozor) {
-        prozor.showModal();
-    }
-})
+// Otvaranje dijaloga za odluku o putovanju nalazi se u odlukaPutovanja.js
 
 getAllTags();

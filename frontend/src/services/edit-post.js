@@ -164,6 +164,7 @@ const ponudeniTagovi = document.getElementById("ponudeniTagovi");
 const dodajTagObjave = document.getElementById("dodajTagObjave");
 const tagoviObjave = document.getElementById("tagoviObjave");
 const odabraniTagovi = document.getElementById("odabraniTagovi");
+const noviTagoviPolje = document.getElementById("noviTagovi");
 
 // Svi dostupni tagovi iz baze
 let dostupniTagovi = [];
@@ -172,6 +173,12 @@ let dostupniTagovi = [];
 const odabraniTagoviIds = new Set(
   JSON.parse(odabraniTagovi.value).map(String),
 );
+
+// Nazivi novih tagova kojih još nema u bazi (stvara ih backend pri spremanju)
+const noviTagovi = new Map(); // ključ: naziv malim slovima, vrijednost: naziv
+
+// Isto pravilo kao na backendu: slova, brojke, razmak i crtica
+const ispravanTag = /^[\p{L}\p{N}](?:[\p{L}\p{N} -]*[\p{L}\p{N}])?$/u;
 
 // Dohvat svih dostupnih tagova
 async function ucitajTagove() {
@@ -212,6 +219,7 @@ function azurirajOdabraneTagove() {
   odabraniTagovi.value = JSON.stringify(
     Array.from(odabraniTagoviIds),
   );
+  noviTagoviPolje.value = JSON.stringify(Array.from(noviTagovi.values()));
   azurirajPonudeneTagove();
   provjeriPromjene();
 }
@@ -220,33 +228,40 @@ function azurirajOdabraneTagove() {
 function dodajNoviTag() {
   sakrijGresku();
 
-  const naziv = unosTaga.value.trim();
+  const naziv = unosTaga.value.trim().replace(/\s+/g, " ");
   if (!naziv) return;
 
-  // Pronalaženje odabranog taga među dostupnim tagovima
-  const tag = dostupniTagovi.find(
-    (tag) => tag.ime_tag.trim().toLowerCase() === naziv.toLowerCase(),
-  );
-
-  if (!tag) {
-    prikaziGresku("Odaberite tag iz ponuđenog popisa.");
+  if (!ispravanTag.test(naziv)) {
+    prikaziGresku("Tag smije sadržavati samo slova, brojke, razmak i crticu.");
     return;
   }
 
+  const kljuc = naziv.toLocaleLowerCase("hr");
+
+  // Pronalaženje taga među postojećima; ako ga nema, dodaje se kao novi
+  const tag = dostupniTagovi.find(
+    (tag) => tag.ime_tag.trim().toLocaleLowerCase("hr") === kljuc,
+  );
+
   // Provjera postoji li tag već na objavi
-  if (odabraniTagoviIds.has(String(tag.id_tag))) {
+  if ((tag && odabraniTagoviIds.has(String(tag.id_tag))) || noviTagovi.has(kljuc)) {
     prikaziGresku("Odabrani tag već je dodan.");
     return;
   }
 
-  odabraniTagoviIds.add(String(tag.id_tag));
-
   // Stvaranje elementa za prikaz taga
   const noviTag = document.createElement("span");
-
   noviTag.className = "tagObjave";
-  noviTag.dataset.id = tag.id_tag;
-  noviTag.textContent = tag.ime_tag.trim();
+
+  if (tag) {
+    odabraniTagoviIds.add(String(tag.id_tag));
+    noviTag.dataset.id = tag.id_tag;
+    noviTag.textContent = tag.ime_tag.trim();
+  } else {
+    noviTagovi.set(kljuc, naziv);
+    noviTag.dataset.novi = kljuc;
+    noviTag.textContent = naziv;
+  }
 
   // Gumb za uklanjanje taga
   const gumb = document.createElement("button");
@@ -254,7 +269,7 @@ function dodajNoviTag() {
   gumb.type = "button";
   gumb.className = "ukloniTagObjave";
   gumb.textContent = "×";
-  gumb.setAttribute("aria-label", `Ukloni ${tag.ime_tag}`);
+  gumb.setAttribute("aria-label", `Ukloni ${noviTag.textContent}`);
 
   noviTag.appendChild(gumb);
   tagoviObjave.appendChild(noviTag);
@@ -284,7 +299,11 @@ tagoviObjave.addEventListener("click", (event) => {
   sakrijGresku();
   
   const tag = gumb.closest(".tagObjave");
-  odabraniTagoviIds.delete(tag.dataset.id);
+  if (tag.dataset.novi) {
+    noviTagovi.delete(tag.dataset.novi);
+  } else {
+    odabraniTagoviIds.delete(tag.dataset.id);
+  }
   tag.remove();
   
   azurirajOdabraneTagove();
@@ -308,7 +327,8 @@ function dohvatiStanjeObrasca() {
     krajnjiRok: document.getElementById("krajnjiRok").value,
     vanjskiOglas: document.getElementById("vanjskiOglas").value.trim(),
     opis: document.getElementById("opis").value.trim(),
-    tagovi: Array.from(odabraniTagoviIds).sort()
+    tagovi: Array.from(odabraniTagoviIds).sort(),
+    noviTagovi: Array.from(noviTagovi.keys()).sort()
   });
 }
 
@@ -368,6 +388,13 @@ editPostForm.addEventListener("submit", async (event) => {
 const datumDolaska = document.getElementById("datumDolaska");
 const krajnjiRok = document.getElementById("krajnjiRok");
 
+// Rok za prijavu može biti najkasnije dan prije dolaska
+function danPrije(datum) {
+    const d = new Date(`${datum}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+}
+
 datumDolaska.addEventListener("change", () => {
-    krajnjiRok.max = datumDolaska.value;
+    krajnjiRok.max = datumDolaska.value ? danPrije(datumDolaska.value) : "";
 });

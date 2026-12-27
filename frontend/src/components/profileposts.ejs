@@ -100,14 +100,15 @@
         <% } %>
       </div>
     </dialog>
-    <!-- Dijaloski okvir za potvrdu putovanja -->
+    <!-- Dijaloški okvir za odluku o putovanju (sadržaj puni odlukaPutovanja.js) -->
     <dialog class="zahtjeviProzor potvrdaPutovanjaProzor"
       id="potvrdaPutovanjaProzor-<%= smjestaj.id_objava %>"
+      data-id="<%= smjestaj.id_objava %>"
       aria-labelledby="potvrdaPutovanjaNaslov-<%= smjestaj.id_objava %>"
     >
       <div class="zahtjeviZaglavlje">
         <h2 id="potvrdaPutovanjaNaslov-<%= smjestaj.id_objava %>">
-          Potvrda putovanja
+          Odluka o putovanju
         </h2>
         <form method="dialog">
           <button type="submit" class="zahtjeviZatvori" aria-label="Zatvori">
@@ -115,24 +116,49 @@
           </button>
         </form>
       </div>
-      <!-- lokacija putovanja -->
+
+      <!-- Lokacija i broj sudionika -->
       <div class="zahtjeviPodaci">
         <strong>
           <%= smjestaj.id_lokacije?.ime_lokacije %>, <%= smjestaj.id_lokacije?.ime_drzave %>
         </strong>
+        <span class="odlukaSudionici"></span>
       </div>
-      <p class="potvrdaPutovanjaTekst">
-        Želite li potvrditi ovo putovanje?
-      </p>
-      <!-- Gumbi za odustajanje i potvrdu -->
-      <form method="dialog" class="potvrdaPutovanjaAkcije">
-        <button type="submit" class="btn" autofocus>
-          Odustani
-        </button>
-        <button type="button" class="potvrdaPutovanjaPotvrdi btn orange" data-id="<%= smjestaj.id_objava %>" disabled>
-          Potvrdi
-        </button>
-      </form>
+
+      <p class="odlukaStatus" role="status" aria-live="polite">Učitavanje…</p>
+
+      <div class="odlukaOpcije" hidden>
+        <!-- Nastavak putovanja -->
+        <section class="odlukaOpcija">
+          <h3 class="odlukaNastaviNaslov">Nastavi putovanje</h3>
+          <p class="odlukaNastaviOpis"></p>
+          <dl class="odlukaCijene">
+            <div><dt>Planirana cijena po osobi</dt><dd class="odlukaStaraCijena"></dd></div>
+            <div><dt>Nova cijena po osobi</dt><dd class="odlukaNovaCijena"></dd></div>
+          </dl>
+          <p class="odlukaNapomena odlukaNaCekanju" hidden></p>
+          <button type="button" class="odlukaNastavi btn orange">Nastavi putovanje</button>
+        </section>
+
+        <!-- Otkazivanje putovanja -->
+        <section class="odlukaOpcija odlukaOpcijaOtkazi">
+          <h3>Otkaži putovanje</h3>
+          <p>
+            Objava se briše i na putovanje se više nitko ne može prijaviti.
+            Svi koji su se prijavili više neće biti prijavljeni na ovo putovanje.
+          </p>
+          <button type="button" class="odlukaOtkazi btn">Otkaži putovanje</button>
+
+          <!-- Dodatna potvrda jer se otkazivanje ne može poništiti -->
+          <div class="odlukaPotvrdaOtkazivanja" hidden>
+            <p><strong>Jesi li siguran?</strong> Otkazivanje se ne može poništiti.</p>
+            <div class="potvrdaPutovanjaAkcije">
+              <button type="button" class="odlukaOtkaziOdustani btn">Ne, vrati se</button>
+              <button type="button" class="odlukaOtkaziPotvrdi btn">Da, otkaži putovanje</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </dialog>
   <% } %>
 <% } %>
