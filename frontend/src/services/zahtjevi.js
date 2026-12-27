@@ -152,7 +152,7 @@ async function obradiPristigliZahtjev(gumb) {
 
     const rezultat = await odgovor.json().catch(() => ({}));
     if(!odgovor.ok || !rezultat.uspjeh) {
-      throw new Error(rezultat.poruka || "Obrada zahtjeva nije uspjela.");
+      throw new Error(rezultat.poruka || "Pokušajte ponovno kasnije.");
     }
 
     //zamjena gumba odgovarajucim statusom
@@ -189,8 +189,12 @@ async function obradiPristigliZahtjev(gumb) {
         mjesto.textContent = `${preostalihMjesta} ${tekstMjesta[oblik]}`;
       });
     }
+
+    //obavijest o uspjesnoj obradi
+    prikaziObavijest(prihvacanje ? "Zahtjev je prihvaćen." : "Zahtjev je odbijen.", "uspjeh");
   } catch (err) {
     console.error("Greška pri obradi zahtjeva: ", err);
+    prikaziObavijest(err.message, "greska", prihvacanje ? "Prihvaćanje zahtjeva nije uspjelo" : "Odbijanje zahtjeva nije uspjelo");
   } finally {
     prozor.dataset.obrada = "false";
     const preostalihMjesta = Number(prozor.querySelector(".brojPreostalihMjesta").textContent);

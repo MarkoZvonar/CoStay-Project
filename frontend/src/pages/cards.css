@@ -370,7 +370,8 @@ i {
 .toastObavijest.greska {
   background: #971f11;
 }
-.details .toastObavijest {
+.details .toastObavijest,
+.zahtjeviProzor .toastObavijest {
   bottom: auto;
   top: 15px;
   width: max-content;
