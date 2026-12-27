@@ -27,6 +27,8 @@ router.get("/", async (req, res, next) => {
         )
       `, { count: "exact" })
       .eq("status_objave", "otvorena")
+      .gt("preostalih_mjesta", 0)
+      .gt("rok_prijave", new Date().toISOString())
       .order("id_objava", { ascending: false })
       .range(0, 11);
 
@@ -88,6 +90,8 @@ router.get("/ostale-objave", async (req, res, next) => {
         )
       `)
       .eq("status_objave", "otvorena")
+      .gt("preostalih_mjesta", 0)
+      .gt("rok_prijave", new Date().toISOString())
       .order("id_objava", { ascending: false })
       .range(offset, offset + limit - 1);
 

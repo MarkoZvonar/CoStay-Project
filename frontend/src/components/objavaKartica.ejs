@@ -93,6 +93,16 @@
       <div class="capacity"><svg class="icon"><use href="/assets/icons.svg#UsersRound"/></svg>
         <span><span class="slobodnaMjesta"><%= slobodno %></span> od ukupno <%= ukupno %></span>
       </div>
+      <% if (!jeGost && !vlastita) { %>
+        <button type="button"
+            class="prijaviSadrzajGumb"
+            data-prijavi-tip="objava"
+            data-prijavi-id="<%= id %>"
+            aria-haspopup="dialog"
+            hidden>
+            Prijavi objavu
+        </button>
+      <% } %>
       <div class="detailFoot">
         <div class="price"><strong><%= novac(cijena) %></strong> / osobi<small>Ukupno <%= novac(smjestaj.ukupna_cijena) %></small></div>
         <% if (jeGost) { %>
