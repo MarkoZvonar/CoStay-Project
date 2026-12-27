@@ -224,8 +224,7 @@
 
 /* Isticanje imena prilikom prelaska mišem */
 .zahtjevProfilGumb:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--orange);
 }
 
 /* Isticanje profilne fotografije */
