@@ -15,6 +15,9 @@ package "Postojeca implementacija" {
         +GET /inbox/supabase.js
         +GET /inbox/realtime-session
         +GET /inbox/razgovori
+        +POST /inbox/razgovori
+        +GET /inbox/razgovori/:id/objava
+        +GET /inbox/razgovori/:id/profil/:clan
         +GET /inbox/razgovori/:id/poruke
         +POST /inbox/razgovori/:id/poruke
     }
@@ -24,6 +27,7 @@ package "Postojeca implementacija" {
         +prikaz sudionika
         +prikaz poruka
         +obrazac za slanje
+        +profil i prijava sadrzaja
     }
 
     class InboxScript <<JavaScript u pregledniku>> {
@@ -141,9 +145,9 @@ InboxRouter ..> MessageService : predlozeno izdvajanje
 InboxScript ..> RealtimeService : predlozeno izdvajanje
 
 note bottom of ConversationService
-    Stvaranje novih razgovora i automatsko
-    dodavanje clanova grupe predstavljaju
-    planiranu nadogradnju postojeceg Inboxa.
+    Izravni razgovor otvara se pozivom RPC-a.
+    Nakon potvrde putovanja okidac u bazi
+    stvara grupu, clanstva i troskove.
 end note
 
 note bottom of RealtimeService

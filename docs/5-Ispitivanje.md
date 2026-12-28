@@ -4,7 +4,7 @@
 
 [Integracijski testovi prijave](../backend/test/session.test.js) pokreću lokalni Express s aplikacijskim rutama i sesijama. Odgovori Supabasea su simulirani kako bi se istek tokena mogao ponoviti bez čekanja ili promjene stvarnih računa. Testovi ne slijede preusmjeravanja pa razlikuju odbijenu radnju od uspješno učitane stranice prijave.
 
-Skup od devet zaštićenih radnji obuhvaća otvaranje razgovora, slanje poruke, dohvat tokena za Realtime, pregled profila, izradu objave te slanje i povlačenje zahtjeva za pridruživanje kroz Discover i Search.
+Skup od 17 zaštićenih radnji obuhvaća razgovore, poruke i Realtime, pregled profila i povezane objave, prijavu sadržaja, troškove i simulaciju plaćanja, izradu i uređivanje objave, pregled i donošenje odluke o putovanju te slanje i povlačenje zahtjeva kroz Discover i Search.
 
 [Komponentni testovi objava](../backend/test/postValidation.test.js) provjeravaju obvezna polja, datume, rok prijave, cijenu, kapacitet, koordinate i lokalni datum.
 
@@ -12,19 +12,25 @@ Skup od devet zaštićenih radnji obuhvaća otvaranje razgovora, slanje poruke, 
 
 | ID | Scenarij | Ulaz | Očekivanje | Stvarni rezultat | Ishod | Koraci |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Gost | Bez kolačića | Preusmjeravanje na prijavu | 9 × 302 /login | Prošlo | Pozvati svih devet radnji |
-| A2 | Nedovršena registracija | Potvrđen račun bez retka u KORISNIK | Nastavak registracije | 9 × 302 /signup2 | Prošlo | Prijaviti se i pozvati sve radnje |
-| A3 | Nepotpun spremljeni profil | Ime sadrži samo razmak | Odbijen pristup | 9 × 403 | Prošlo | Prijaviti se i pozvati sve radnje |
+| A1 | Gost | Bez kolačića | Preusmjeravanje na prijavu | 17 × 302 /login | Prošlo | Pozvati svih 17 radnji |
+| A2 | Nedovršena registracija | Potvrđen račun bez retka u KORISNIK | Nastavak registracije | 17 × 302 /signup2 | Prošlo | Prijaviti se i pozvati sve radnje |
+| A3 | Nepotpun spremljeni profil | Ime sadrži samo razmak | Odbijen pristup | 17 × 403 | Prošlo | Prijaviti se i pozvati sve radnje |
 | A4 | Istek pristupnog tokena | Valjan token za obnovu | Rad se nastavlja nakon jedne obnove | 2 × 200 s novim tokenom, jedna obnova | Prošlo | Dvaput dohvatiti /inbox/realtime-session u istoj sesiji |
-| A5 | Neuspjela obnova | Supabase odbija obnovu | Prekid sesije | 401, brisanje kolačića, zatim 9 × 302 /login | Prošlo | Otvoriti profil i ponoviti radnje sa starim kolačićem |
-| A6 | Prijava i odjava | Potpun aktivan profil | Pristup prestaje nakon odjave | 200, zatim 303 i 9 × 302 /login | Prošlo | Prijaviti se, dohvatiti Realtime token, poslati POST /logout i ponoviti radnje sa starim kolačićem |
-| A7 | Pogrešna lozinka | Odbijena prijava | Bez nove sesije | 401 bez kolačića, zatim 9 × 302 /login | Prošlo | Poslati POST /auth/login i pozvati sve radnje |
+| A5 | Neuspjela obnova | Supabase odbija obnovu | Prekid sesije | 401, brisanje kolačića, zatim 17 × 302 /login | Prošlo | Otvoriti profil i ponoviti radnje sa starim kolačićem |
+| A6 | Prijava i odjava | Potpun aktivan profil | Pristup prestaje nakon odjave | 200, zatim 303 i 17 × 302 /login | Prošlo | Prijaviti se, dohvatiti Realtime token, poslati POST /logout i ponoviti radnje sa starim kolačićem |
+| A7 | Pogrešna lozinka | Odbijena prijava | Bez nove sesije | 401 bez kolačića, zatim 17 × 302 /login | Prošlo | Poslati POST /auth/login i pozvati sve radnje |
 | A8 | Prihvaćanje i odbijanje zahtjeva | Zahtjev na čekanju, šest stanja prijave i ovlasti | Samo autor objave može odlučiti, i to jednom | Gost, odjavljen korisnik i račun bez profila dobili su 302, nepotpun profil i drugi korisnik 403, bez upisa. Autor nakon obnove tokena dobiva 200, a ponovni pokušaj 409. | Prošlo (12/12) | Za oba statusa poslati PATCH /profile/zahtjevi/:id i provjeriti broj upisa i konačni status u simuliranoj bazi. |
 | A9 | Oporavak lozinke | Adresa testnog računa | Prikaz upute za otvaranje poveznice u istom pregledniku | 200, prikazana uputa i poveznica za prijavu | Prošlo | Poslati POST /auth/forgot-password uz simulirani odgovor Supabasea |
 | A10 | Ograničenja pristupa administraciji | Gost, račun bez profila, običan korisnik, suspendirani administrator | Pristup odbijen | Redom 302 na `/login`, 302 na `/signup2`, 403 i 403 | Prošlo (4/4) | Otvoriti administratorske rute za svaki račun |
 | A11 | Promjena uloge tijekom sesije | Aktivni administrator | Pristup prestaje nakon ukidanja ovlasti | Sve tri kartice vratile su 200, nakon promjene uloge Korisnici vraćaju 403 | Prošlo | Otvoriti kartice, ukinuti ulogu `admin` i ponovno otvoriti Korisnike |
+| I1 | Članstvo u grupi | Član i osoba izvan grupe | Samo član ima pristup | Prikazani su termin, objava, interesi i recenzije člana. Nedostupni razgovor i profil osobe izvan grupe vraćaju 404. | Prošlo lokalno | U `session.test.js` pokrenuti test grupe |
+| I2 | Prijava poruke | Primljena, vlastita, nedostupna poruka i prazan razlog | Sprema se samo valjana prijava | Redom 201, 400, 404 i 400. Autor prijavljene poruke određen je iz zapisa poruke. | Prošlo uz simulirani Supabase | Pokrenuti test prijave poruke u `session.test.js` |
+| I3 | Potvrda putovanja | 100 €, pet mjesta, autor i dva prihvaćena suputnika | Jedna grupa i tri troška ukupne vrijednosti 100 € | Tri člana i iznosi 33,34 €, 33,33 € i 33,33 €. Ponovljena odluka odbijena. Nespojivo staro članstvo zaustavilo je potvrdu bez novih troškova. | Prošlo u lokalnom PostgreSQL-u | [Priprema i provjere](../db/INBOX.md#provjera-s-testnim-računima) |
+| I4 | Pregled i plaćanje | Vlastiti, tuđi i već podmireni trošak | Korisnik može podmiriti samo vlastiti dug, jednom | Samo prva simulacija vlastitog plaćanja uspjela je. U zbroj ulaze samo nepodmireni iznosi. | Prošlo lokalno | Pokrenuti test troškova i [provjeru simulacije](../db/INBOX.md#provjera-s-testnim-računima) |
 
 ## 5.3 Provedena ispitivanja i rezultati
+
+**28. 12. 2026.** Svih 66 testova prošlo je lokalno i uz `TEST_RENDER=true`. U Chromiumu na širinama 375 i 1280 px provjereni su otvaranje profila, povratak na članove, poveznice na lokaciju i troškove te prijava primljene poruke u oba tipa razgovora. Odgovori poslužitelja i Realtime događaj bili su simulirani. U zasebnoj probnoj bazi provjerene su migracije za odluku o putovanju i stvaranje grupe i troškova s testnim podacima i simuliranim identitetom korisnika. Provjera dostave između različitih računa na Renderu ostaje otvorena.
 
 **17. 12. 2026.** Na Windowsu uz Node.js v24.16.0 prošlo je svih 30 lokalnih testova. Sva 22 testa iz `session.test.js` prošla su i uz simulaciju Rendera. Ispitani kod objavljen je u [PR-u #154](https://github.com/MarkoZvonar/CoStay-Project/pull/154).
 

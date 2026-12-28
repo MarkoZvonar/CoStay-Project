@@ -1,6 +1,6 @@
 import express from "express";
 import { createUserClient } from "../config/supabase.js";
-import { osnovniPodaci } from "../services/profileService.js";
+import { dohvatiTudiProfil } from "../services/profileService.js";
 import { fileURLToPath } from "node:url";
 import { requireRegistered } from "../middleware/requireRegistered.js";
 
@@ -200,7 +200,7 @@ router.get("/razgovori/:id/profil/:clan", async (req, res) => {
     .eq("id_sugovornik", req.params.clan)
     .maybeSingle();
   if (error) throw error;
-  const profil = data && await osnovniPodaci(db, data.id_sugovornik);
+  const profil = data && await dohvatiTudiProfil(db, data.id_sugovornik);
   if (!profil) return res.status(404).json({ error: "Profil nije dostupan." });
   return res.json(profil);
 });
@@ -211,13 +211,18 @@ router.get("/razgovori/:id/objava", async (req, res) => {
     return res.status(404).json({ error: "Razgovor nije grupni." });
   }
   const { data, error } = await db.from("OBJAVA")
-    .select(`check_in,check_out,opis,ukupna_cijena,ukupni_kapacitet,booking_url,
+    .select(`check_in,check_out,opis,ukupna_cijena,ukupni_kapacitet,booking_url,status_objave,latitude,longitude,
       lokacija:LOKACIJA(ime_lokacije,ime_drzave),autor:KORISNIK!id_autor(ime,prezime),
       slike:OBJAVA_SLIKA(url_slika),oznake:OBJAVA_TAG(TAG(ime_tag))`)
     .eq("id_objava", razgovor.id_objava)
     .maybeSingle();
   if (error) throw error;
   if (!data) return res.status(404).json({ error: "Objava nije dostupna." });
+  // Starije ručno stvorene grupe mogu postojati i prije potvrde putovanja.
+  if (data.status_objave !== "dogovorena") {
+    delete data.latitude;
+    delete data.longitude;
+  }
   return res.json(data);
 });
 

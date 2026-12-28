@@ -32,7 +32,7 @@ function prikaziPodatkeTudegProfila(profil) {
     tudiProfilOcjena.hidden = profil.brojRecenzija === 0;
 
     if(profil.brojRecenzija > 0){
-        tudiProfilOcjena.textContent = `${Number(profil.prosjecnaOcjena).toLocaleString("hr-HR")} / 5`;
+        tudiProfilProsjek.textContent = `${Number(profil.prosjecnaOcjena).toLocaleString("hr-HR")} / 5`;
         tudiProfilBrojRecenzija.textContent = `(${profil.brojRecenzija})`;
     }
 }
@@ -60,7 +60,7 @@ function prikaziRecenzijeTudegProfila(recenzije) {
         return;
     }
 
-    recenzije-forEach((recenzija) => {
+    recenzije.forEach((recenzija) => {
         const stavka = document.createElement("article");
         stavka.className = "tudiProfilRecenzija";
 
@@ -87,7 +87,7 @@ function prikaziRecenzijeTudegProfila(recenzije) {
     });
 }
 
-async function otvoriTudiProfil(idKorisnik) {
+async function otvoriTudiProfil(idKorisnik, idRazgovor) {
     if(!idKorisnik) return;
 
     //prekid prethodnog dohvata ako jos nije zavrsen
@@ -109,7 +109,10 @@ async function otvoriTudiProfil(idKorisnik) {
     }
 
     try {
-        const odgovor = await fetch(`/profile/korisnik/${encodeURIComponent(idKorisnik)}`, {signal: kontroler.signal});
+        const putanja = idRazgovor
+            ? `/inbox/razgovori/${encodeURIComponent(idRazgovor)}/profil`
+            : "/profile/korisnik";
+        const odgovor = await fetch(`${putanja}/${encodeURIComponent(idKorisnik)}`, {signal: kontroler.signal});
         if(odgovor.redirected) {
             throw new Error("Ponovno se prijavi.");
         }

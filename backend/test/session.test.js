@@ -77,6 +77,7 @@ const actions = [
   ["GET", "/profile/troskovi"], ["POST", "/profile/troskovi/" + id + "/plati"],
   ["GET", "/inbox/razgovori/" + id + "/objava"],
   ["GET", "/inbox/razgovori/" + id + "/profil/" + id],
+  ["POST", "/api/prijave"],
   ["POST", "/profile/edit/" + id],
   ["GET", "/profile/objave/" + id + "/odluka"],
   ["POST", "/profile/objave/" + id + "/odluka"],
@@ -327,6 +328,7 @@ test("Troškovi koriste prijavljeni račun, zbrajaju samo dug i ne prihvaćaju i
 test("Grupa prikazuje termin i objavu, a pristup ovisi o članstvu", async t => {
   const drugi = "22222222-2222-4222-8222-222222222222";
   const put = { check_in: "2027-07-01", check_out: "2027-07-04", lokacija: { ime_lokacije: "Zadar" } };
+  const objava = { ...put, status_objave: "dogovorena", latitude: 44.12, longitude: 15.23 };
   const db = {
     async fetch(req, url) {
       const upit = url.searchParams;
@@ -342,7 +344,14 @@ test("Grupa prikazuje termin i objavu, a pristup ovisi o članstvu", async t => 
         case "/rest/v1/OBJAVA":
           assert.equal(upit.get("id_objava"), "eq." + drugi);
           assert.ok(upit.get("select").includes("autor:KORISNIK!id_autor(ime,prezime)"));
-          return Response.json([put]);
+          assert.ok(upit.get("select").includes("latitude,longitude"));
+          return Response.json([objava]);
+        case "/rest/v1/KORISNIK_TAGOVI":
+          assert.equal(upit.get("id_korisnik"), "eq." + id);
+          return Response.json([{ id_tag: drugi, TAG: { ime_tag: "More" } }]);
+        case "/rest/v1/RECENZIJA":
+          assert.equal(upit.get("id_primatelj"), "eq." + id);
+          return Response.json([{ ocjena: 4, komentar: "Sve po dogovoru." }]);
         case "/rest/v1/PORUKA":
           if (req.method === "POST") {
             assert.deepEqual(await req.json(), { id_razgovor: id, id_posiljatelj: id, poruka: "Bok" });
@@ -359,15 +368,55 @@ test("Grupa prikazuje termin i objavu, a pristup ovisi o članstvu", async t => 
   const baza = "/inbox/razgovori/";
   const { razgovori } = await (await s.send("GET", "/inbox/razgovori")).json();
   assert.match(razgovori[0].naziv, /Zadar.*2027/);
-  assert.deepEqual(await (await s.send("GET", baza + id + "/objava")).json(), put);
+  assert.deepEqual(await (await s.send("GET", baza + id + "/objava")).json(), objava);
+  objava.status_objave = "otvorena";
+  assert.deepEqual(await (await s.send("GET", baza + id + "/objava")).json(), { ...put, status_objave: "otvorena" });
   assert.equal((await s.send("GET", baza + id + "/profil/" + drugi)).status, 404);
-  assert.equal((await s.send("GET", baza + id + "/profil/" + id)).status, 200);
+  const clan = await (await s.send("GET", baza + id + "/profil/" + id)).json();
+  assert.equal(clan.tagovi[0].ime_tag, "More");
+  assert.equal(clan.prosjecnaOcjena, "4.00");
+  assert.equal(clan.recenzije[0].komentar, "Sve po dogovoru.");
+  assert.equal(clan.email, undefined);
   assert.equal((await s.send("GET", baza + id + "/poruke")).status, 200);
   assert.equal((await s.send("POST", baza + id + "/poruke", { sadrzaj: "Bok" })).status, 201);
   for (const putanja of ["/objava", "/profil/" + id, "/poruke"]) {
     assert.equal((await s.send("GET", baza + drugi + putanja)).status, 404);
   }
   assert.equal((await s.send("POST", baza + drugi + "/poruke", { sadrzaj: "Bok" })).status, 404);
+});
+
+test("Inbox – prijava poruke koristi stvarnog pošiljatelja i odbija vlastite i nedostupne poruke", async t => {
+  const drugaOsoba = "22222222-2222-4222-8222-222222222222";
+  const poruka = "33333333-3333-4333-8333-333333333333";
+  const prijave = [];
+  const db = {
+    async fetch(req, url) {
+      if (url.pathname === "/rest/v1/PORUKA") {
+        const filter = url.searchParams.get("id_poruka");
+        if (filter === "eq." + poruka) return Response.json([{ id_posiljatelj: drugaOsoba }]);
+        if (filter === "eq." + id) return Response.json([{ id_posiljatelj: id }]);
+        return Response.json([]); // Skriveno pravilima pristupa.
+      }
+      assert.equal(url.pathname, "/rest/v1/PRIJAVA_NEPRIMJERENOG_SADRZAJA");
+      assert.equal(req.method, "POST");
+      prijave.push(await req.json());
+      return new Response(null, { status: 201 });
+    },
+  };
+  const s = await setup(t, { db });
+  await s.login();
+  const prijavi = (cilj, razlog = "Spam") => s.send("POST", "/api/prijave", {
+    tip_prijave: "poruka", id_prijavljenog_sadrzaja: cilj,
+    id_prijavljenog_korisnika: id, razlog, opis: "  Reklama  ",
+  });
+  assert.equal((await prijavi(id)).status, 400);
+  assert.equal((await prijavi(drugaOsoba)).status, 404);
+  assert.equal((await prijavi(poruka, "")).status, 400);
+  assert.equal((await prijavi(poruka)).status, 201);
+  assert.deepEqual(prijave, [{
+    id_autor_prijave: id, tip_prijave: "poruka", id_prijavljenog_sadrzaja: poruka,
+    id_prijavljenog_korisnika: drugaOsoba, razlog: "Spam", opis: "Reklama",
+  }]);
 });
 
 for (const dio of ["discover", "search"]) {

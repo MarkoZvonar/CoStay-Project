@@ -5,14 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css" />
+    <link rel="stylesheet" href="/pages/cards.css" />
+    <link rel="stylesheet" href="/pages/tudiProfil.css" />
+    <link rel="stylesheet" href="/pages/prijavaSadrzaja.css" />
     <link rel="stylesheet" href="/pages/inbox.css" />
     <title>Inbox | CoStay</title>
     <script src="/inbox/supabase.js" defer></script>
+    <script src="/services/tudiProfil.js" defer></script>
+    <script src="/services/prijavaSadrzaja.js" defer></script>
     <script src="/services/inbox.js" defer></script>
     <script src="/components/info.js"></script>
   </head>
   <body>
     <%- include('../components/navbar', { page: 'inbox' }) %>
+    <%- include('../components/tudiProfil') %>
+    <%- include('../components/prijavaSadrzaja') %>
+    <div id="obavijestiSpremnik" aria-live="polite"></div>
     <dialog class="infoProzor" id="infoProzor"
       aria-labelledby="infoNaslov">
 
@@ -61,6 +69,7 @@
           Kad je putovanje dogovoreno, autor i potvrđeni sudionici dobivaju
           zajednički razgovor. U zaglavlju otvori objavu ili popis članova.
           Za pregled profila odaberi ime člana ili „Profil” u izravnom razgovoru.
+          U detaljima objave možeš otvoriti lokaciju smještaja i svoje troškove.
         </p>
       </div>
 
@@ -76,6 +85,8 @@
         <strong>Pregled poruka</strong>
         <p>
           U odabranom razgovoru prikazuje se do 100 najnovijih poruka.
+          Ako primiš neprimjerenu poruku, uz nju odaberi „Prijavi”, navedi razlog
+          i pošalji prijavu na pregled.
         </p>
       </div>
 

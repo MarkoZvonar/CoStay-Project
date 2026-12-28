@@ -113,10 +113,24 @@
 .poruka p {
   white-space: pre-wrap;
 }
-.poruka time {
-  display: block;
+.porukaPodaci {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
   font-size: 11px;
   margin-top: 3px;
+}
+.porukaPodaci button {
+  min-height: 24px;
+  color: #655b54;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.porukaPodaci button:is(:hover, :focus-visible) {
+  color: #a32020;
 }
 .porukaAutor {
   display: block;
@@ -229,12 +243,6 @@
 }
 .clanGrupe:hover {
   color: #a34100;
-}
-.slikaClana {
-  border-radius: 50%;
-  width: 84px;
-  height: 84px;
-  object-fit: cover;
 }
 .slikaSmjestaja {
   width: 100%;

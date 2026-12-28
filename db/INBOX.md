@@ -27,14 +27,18 @@ Nakon pregleda primijeniti [SQL dopunu za grupe i troškove](../supabase/migrati
 
 - Konačni zahtjevi moraju biti spremljeni prije prijelaza objave u `dogovorena`. Okidač u istoj transakciji stvara jednu grupu i jedan trošak za autora i svakog različitog podnositelja sa statusom `prihvacen`. Već dogovorene objave ne obrađuje retroaktivno.
 - Ako ranije stvorena grupa uključuje osobe izvan konačnog popisa ili bi novi članovi dobili pristup starim porukama, potvrda se zaustavlja radi provjere. Isto vrijedi ako iznosi ili vlasnici postojećih troškova ne odgovaraju podjeli.
-- Inbox prikazuje lokaciju i datume, a za nedostupnu lokaciju koristi imena članova. U grupi su dostupni „Članovi” i „Otvori objavu”. Odabir člana ili gumba „Profil” u izravnom razgovoru prikazuje osnovni profil.
+- Inbox prikazuje lokaciju i datume, a za nedostupnu lokaciju koristi imena članova. U grupi su dostupni „Članovi” i „Otvori objavu”. Odabir člana ili gumba „Profil” u izravnom razgovoru otvara zajednički prikaz profila s interesima i dostupnim recenzijama. Vlastito ime vodi na osobni profil. Ako je putovanje dogovoreno, detalji objave nude poveznicu na troškove i, uz valjane koordinate, na Google karte.
 - Na `/profile#troskovi` prikazuju se osobni iznosi, rokovi i nepodmireni zbroj. Rok je kraj dana dolaska po vremenu u Zagrebu. Razliku u centima dobivaju prvi članovi po UUID-u. Funkcija `simuliraj_placanje` provjerava prijavljenog korisnika i označava njegov nepodmireni trošak kao podmiren bez prijenosa novca.
+
+Za odluku autora o potvrdi putovanja potrebna je i [migracija za odluku](../supabase/migrations/20261227000000_odluka_o_putovanju.sql). Ona poziva okidač promjenom statusa objave. Ne treba ručno stvarati grupe.
 
 ### Provjera s testnim računima
 
 1. Za smještaj od 100 € i pet mjesta prihvatiti dvije osobe, a treći zahtjev ostaviti na čekanju. Potvrditi putovanje. Očekuje se jedna grupa s autorom i dva prihvaćena člana te tri iznosa od 33,34 €, 33,33 € i 33,33 €.
 2. U zasebnim preglednicima otvoriti Inbox, provjeriti objavu, članove i profile te poslati poruke u oba smjera bez ručnog osvježavanja. Osoba na čekanju ne smije vidjeti grupu, poruke ni trošak.
 3. Na profilu odustati od simulacije pa je potvrditi. Provjeriti da se mijenja samo osobni zbroj i da ponovni pokušaj iz druge kartice ne mijenja datum plaćanja. Ponovljena potvrda istog putovanja ne smije stvoriti dodatne zapise.
+4. U izravnom i grupnom razgovoru provjeriti da se „Prijavi” vidi samo uz primljene poruke, uključujući nove poruke nakon osvježavanja. Na testnim podacima odustati pa otvoriti obrazac ponovno. Provjeriti da `POST /api/prijave` za tip `poruka` sprema ID poruke i stvarnog pošiljatelja.
+5. Preko gumba „Profil” ili popisa članova provjeriti prikaz profila s recenzijama i bez njih. Zatvaranje profila u grupi treba vratiti korisnika na popis članova.
 
 ## Potrebna RLS pravila
 
