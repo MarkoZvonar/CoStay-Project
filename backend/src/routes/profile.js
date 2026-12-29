@@ -20,6 +20,9 @@ router.post("/troskovi/:id/plati", requireRegistered, profil.platiTrosak);
 // Prikaz svih primljenih recenzija
 router.get("/reviews", requireRegistered, profil.prikaziRecenzije);
 
+//Prikaz završenih putovanja korisnika
+router.get("/completed-trips", requireRegistered, profil.prikaziZavrsenaPutovanja);
+
 // Dohvat svih dostupnih tagova
 router.get("/tags", requireRegistered, profil.popisTagova);
 

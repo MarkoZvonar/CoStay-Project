@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/assets/costay.jpeg">
+  <link rel="stylesheet" href="/pages/main.css" />
+  <link rel="stylesheet" href="/pages/reviews.css" />
+  <link rel="stylesheet" href="/pages/completed-trips.css" />
+  <title>Završena putovanja | CoStay</title>
+</head>
+<body>
+  <%- include('../components/navbar', {
+    page: 'profile',
+    info: false
+  }) %>
+  <main class="recenzijeStranica">
+    <div class="recenzijeHeader">
+      <a href="/profile" class="povratakProfil">← Natrag na profil</a>
+      <h1>Završena putovanja</h1>
+      <p class="zavrsenaPutovanjaOpis">
+        Podijeli svoje iskustvo i ocijeni suputnike
+        s prethodnih putovanja.
+      </p>
+    </div>
+    <!-- Prikaz ako nema završenih putovanja -->
+    <% if (putovanja.length === 0) { %>
+      <div class="prazneRecenzije">
+        <h2>Još nema završenih putovanja</h2>
+        <p>
+          Nakon završetka dogovorenog putovanja
+          ovdje ćeš moći ocijeniti svoje suputnike.
+        </p>
+      </div>
+    <% } else { %>
+      <div class="zavrsenaPutovanjaLista">
+        <% putovanja.forEach((putovanje) => { %>
+          <%
+            const lokacija = putovanje.id_lokacije;
+            const slika = putovanje.OBJAVA_SLIKA?.[0]?.url_slika
+              || '/assets/probnaSlikaKartica.jpg';
+            const datum = new Intl.DateTimeFormat("hr-HR", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+              timeZone: "UTC"
+            });
+          %>
+          <article class="zavrsenoPutovanje">
+            <img
+              class="zavrsenoPutovanjeSlika"
+              src="<%= slika %>"
+              alt="<%= lokacija?.ime_lokacije || 'Smještaj' %>"
+              loading="lazy"
+            />
+            <div class="zavrsenoPutovanjePodaci">
+              <h2>
+                <%= lokacija?.ime_lokacije || 'Nepoznata lokacija' %>
+                <% if (lokacija?.ime_drzave) { %>
+                  <span><%= lokacija.ime_drzave %></span>
+                <% } %>
+              </h2>
+              <p class="zavrsenoPutovanjeDatum">
+                <%= datum.format(new Date(putovanje.check_in)) %>
+                –
+                <%= datum.format(new Date(putovanje.check_out)) %>
+              </p>
+            </div>
+            <!-- Naknadno povezivanje s popisom suputnika -->
+            <button
+              type="button"
+              class="btn orange ocijeniSuputnikeGumb"
+              data-id-objava="<%= putovanje.id_objava %>"
+              disabled
+            >
+              Ocijeni suputnike
+            </button>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

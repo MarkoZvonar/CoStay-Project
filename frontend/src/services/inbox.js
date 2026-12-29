@@ -109,7 +109,9 @@ function prikaziClanove() {
   otvoriDetaljeChata("Članovi grupe");
   for (const clan of odabrani.sudionici) {
     if (clan.ja) {
-      dodajTekst("a", clan.ime + " (ti)").href = "/profile";
+      const poveznica = dodajTekst("a", clan.ime + " (ti)");
+      poveznica.href = "/profile";
+      poveznica.className = "clanGrupe"; 
       continue;
     }
     const gumb = dodajTekst("button", clan.ime);
