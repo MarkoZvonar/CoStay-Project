@@ -207,12 +207,12 @@ test("Administracija – suspenzija, povrat pristupa i logičko brisanje", async
   assert.equal((await change("aktiviraj")).status, 204);
   assert.equal(status, "aktivan");
   assert.equal((await change("obrisi")).status, 204);
-  assert.equal(status, "neaktivan");
+  assert.equal(status, "obrisan");
   assert.doesNotMatch(await list(), /data-id=/);
   assert.equal((await change("aktiviraj")).status, 400);
   status = "suspendiran";
   assert.equal((await change("obrisi")).status, 204);
-  assert.equal(status, "neaktivan");
+  assert.equal(status, "obrisan");
 });
 
 test("Administracija – zabrana vlastitih izmjena, nepoznatih radnji i neovlaštenih upisa", async t => {
@@ -238,7 +238,7 @@ test("Administracija – zabrana vlastitih izmjena, nepoznatih radnji i neovlaš
 test("Promjena statusa tijekom sesije ograničava zaštićene radnje", async t => {
   const fields = {};
   const s = await setup(t, { fields });
-  for (const status of ["suspendiran", "neaktivan"]) {
+  for (const status of ["suspendiran", "obrisan"]) {
     for (const [method, path] of actions) {
       fields.status_korisnickog_racuna = "aktivan";
       await s.login();
@@ -257,7 +257,7 @@ test("Promjena statusa tijekom sesije ograničava zaštićene radnje", async t =
 test("Na početnu nakon odbijene prijave vodi na start bez petlje", async t => {
   const fields = {};
   const s = await setup(t, { fields });
-  for (const status of ["suspendiran", "neaktivan"]) {
+  for (const status of ["suspendiran", "obrisan"]) {
     fields.status_korisnickog_racuna = status;
     await s.login();
     const denied = await s.send("GET", "/");
