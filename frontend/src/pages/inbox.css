@@ -221,8 +221,12 @@
   font-weight: 700;
 }
 .chatRadnje button:hover,
-#detaljiSadrzaj a {
+#detaljiSadrzaj a:not(.clanGrupe) {
   text-decoration: underline;
+}
+
+#detaljiSadrzaj a.clanGrupe {
+  text-decoration: none;
 }
 #chatDetalji {
   overflow-wrap: anywhere;
@@ -236,10 +240,16 @@
   white-space: pre-line;
 }
 .clanGrupe {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 100%;
-  text-align: left;
+  text-align: center;
   border-bottom: 1px solid var(--line);
   padding: 10px 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 .clanGrupe:hover {
   color: #a34100;
