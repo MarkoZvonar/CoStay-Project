@@ -1,0 +1,44 @@
+<% const labels = { objava: "Objava", poruka: "Poruka", korisnicki_profil: "Profil",
+  zaprimljena: "Zaprimljena", u_obradi: "U obradi", prihvacena: "Prihvaćena",
+  odbijena: "Odbijena", rijesena: "Riješena" }; %>
+<div class="reportTabs">
+  <a href="/admin/prijave" <% if (!history) { %>aria-current="page"<% } %>>Otvorene</a>
+  <a href="?view=obradene" <% if (history) { %>aria-current="page"<% } %>>Obrađene</a>
+</div>
+<% if (!rows.length) { %>
+  <p><%= page > 1 ? "Na ovoj stranici nema prijava." : history ? "Nema obrađenih prijava." : "Nema prijava za pregled." %></p>
+<% } %>
+<% for (const row of rows) { %>
+  <article class="reportCard">
+    <small><%= labels[row.status_prijave ?? "zaprimljena"] %>
+      <% if (row.vrijeme_stvaranja_prijave) { %> · <%= new Date(row.vrijeme_stvaranja_prijave).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" }) %><% } %>
+    </small>
+    <h2><%= labels[row.tip_prijave] %> · <%= row.razlog %></h2>
+    <% if (row.opis) { %><p><%= row.opis %></p><% } %>
+    <h3>Prijavljeni sadržaj</h3>
+    <% if (row.content) { %>
+      <%- include('adminReportContent', { item: row.content, type: row.tip_prijave }) %>
+    <% } else { %>
+      <blockquote>Sadržaj nije dostupan za pregled.</blockquote>
+    <% } %>
+    <% if (history) { %>
+      <h3>Obrazloženje odluke</h3>
+      <p><%= row.poduzeta_mjera || "Nema obrazloženja." %></p>
+    <% } else { %>
+      <form class="reportDecision" data-id="<%= row.id_prijava %>" data-status="<%= row.status_prijave %>" method="post">
+        <label>Obrazloženje odluke
+          <textarea name="reason" required maxlength="1000" rows="2"></textarea>
+        </label>
+        <button class="btn black" value="prihvacena">Prihvati prijavu</button>
+        <button class="btn" value="odbijena">Odbij prijavu</button>
+        <p role="alert"></p>
+      </form>
+    <% } %>
+  </article>
+<% } %>
+<% const view = history ? "obradene" : "otvorene"; %>
+<div class="accountPages">
+  <% if (page > 1) { %><a href="?view=<%= view %>&amp;page=<%= page - 1 %>">← Prethodna</a><% } %>
+  <% if (hasNext) { %><a href="?view=<%= view %>&amp;page=<%= page + 1 %>">Sljedeća →</a><% } %>
+</div>
+<script defer src="/services/adminReports.js"></script>

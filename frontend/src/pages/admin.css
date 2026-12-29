@@ -40,3 +40,82 @@ h1 {
   nav a { width: 33.333%; }
   .bar .btn { font-size: 13px; padding: 0 10px; height: 40px; }
 }
+.accountSearch, .accountPages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+.accountSearch input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #bbb;
+  border-radius: 13px;
+  padding: 0 16px;
+  font: inherit;
+}
+.accountSearch a, .accountPages a {
+  color: #a44000;
+  font-weight: 700;
+}
+.accountList {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.accountList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 120px 240px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.accountList li + li { border-top: 1px solid var(--line); }
+.accountList div { overflow-wrap: anywhere; }
+.accountList div span { display: block; color: #626262; margin-top: 4px; }
+.accountStatus {
+  justify-self: end;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #eee;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.accountStatus[data-status="aktivan"] { background: #e5f6ed; color: #14613d; }
+.accountStatus[data-status="suspendiran"] { background: var(--light); color: #923800; }
+.accountPages { justify-content: center; gap: 20px; }
+.accountActions, #accountDialog form {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+.accountActions button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  font-weight: 700;
+}
+.accountActions button:hover { background: var(--light); }
+.accountActions button[value="obrisi"], #accountDialog [role="alert"] { color: #a02222; }
+#accountDialog {
+  margin: auto;
+  border: none;
+  border-radius: 20px;
+  width: min(440px, 92vw);
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+#accountDialog::backdrop { background: rgb(0 0 0 / 40%); }
+#accountDialog h2 { margin-bottom: 8px; }
+#accountDialog p { margin: 16px 0; line-height: 1.5; }
+#accountDialog button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 900px) {
+  .accountList li { grid-template-columns: 1fr auto; padding: 14px; }
+  .accountList div { grid-column: 1 / -1; }
+}

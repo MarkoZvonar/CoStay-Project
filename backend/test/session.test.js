@@ -32,6 +32,7 @@ for (const [scenario, options, status, target] of [
     const s = await setup(t, options ?? {});
     if (options) await s.login();
     for (const path of ["/admin", ...adminSections.map(key => "/admin/" + key)]) {
+      if (options?.fields?.status_korisnickog_racuna === "suspendiran" && path !== "/admin") await s.login();
       const res = await s.send("GET", path);
       assert.equal(res.status, status);
       if (target) assert.equal(res.headers.get("location"), target);
@@ -61,6 +62,33 @@ test("Administracija – aktivni administrator i promjena uloge tijekom sesije",
   }
   fields.uloga = "registrirani_korisnik";
   assert.equal((await s.send("GET", "/admin/korisnici")).status, 403);
+});
+
+test("Administracija – pretraga računa i prijelaz na sljedeću stranicu", async t => {
+  const queries = [];
+  const s = await setup(t, {
+    fields: { uloga: "admin" },
+    accounts(params) {
+      queries.push(params);
+      return Response.json(params.get("offset") === "0"
+        ? Array.from({ length: 21 }, (_, i) => ({ ...profile, email: "ana" + i + "@test.hr" }))
+        : []);
+    },
+  });
+  await s.login();
+  const response = await s.send("GET", "/admin/korisnici?q=Ana+Horvat");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /ana19@test.hr/);
+  assert.doesNotMatch(html, /ana20@test.hr/);
+  assert.match(html, /Ana%20Horvat&amp;page=2/);
+  assert.deepEqual(queries[0].getAll("or"), ["Ana", "Horvat"].map(term =>
+    `(ime.ilike."*${term}*",prezime.ilike."*${term}*",email.ilike."*${term}*")`));
+  const next = await s.send("GET", "/admin/korisnici?q=Ana+Horvat&page=2");
+  assert.match(await next.text(), /Na ovoj stranici nema korisnika/);
+  assert.equal(queries[1].get("offset"), "20");
+  assert.equal((await s.send("GET", "/admin/korisnici?page=-1")).status, 400);
+  assert.equal(queries.length, 2);
 });
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -114,9 +142,15 @@ async function setup(t, options = {}) {
     assert.equal(req.headers.get("authorization"), options.expired ? "Bearer new" : "Bearer old");
     if (url.pathname === "/auth/v1/user") return Response.json(user);
     if (url.pathname === "/rest/v1/KORISNIK") {
+      if (options.reportProfile && url.searchParams.get("id_korisnik")?.startsWith("in.")) {
+        return Response.json([options.reportProfile]);
+      }
+      if (req.method === "PATCH") return options.updateAccount(req, url.searchParams);
+      if (options.accounts && url.searchParams.has("limit")) return options.accounts(url.searchParams);
       return Response.json(options.missing ? [] : [{ ...profile, ...options.fields }]);
     }
     if (options.db) return options.db.fetch(req, url);
+    if (url.pathname === "/rest/v1/PRIJAVA_NEPRIMJERENOG_SADRZAJA" && req.method === "GET") return Response.json([]);
     throw Error("Neočekivan upit " + url.pathname);
   });
   async function send(method, path, body, accept = "*/*") {
@@ -136,6 +170,180 @@ async function setup(t, options = {}) {
     cookie = header.split(";")[0];
   }
   return { send, login, refreshes: () => refreshes };
+}
+
+const targetId = "22222222-2222-4222-8222-222222222222";
+const accountPath = "/admin/korisnici/" + targetId;
+
+test("Administracija – suspenzija, povrat pristupa i logičko brisanje", async t => {
+  let status = "aktivan";
+  const s = await setup(t, {
+    fields: { uloga: "admin" },
+    accounts: () => Response.json([
+      { ...profile, uloga: "admin" },
+      { ...profile, id_korisnik: targetId, status_korisnickog_racuna: status },
+    ]),
+    async updateAccount(req, params) {
+      assert.equal(params.get("id_korisnik"), "eq." + targetId);
+      if (params.get("status_korisnickog_racuna") !== "eq." + status) return Response.json([]);
+      const body = await req.json();
+      assert.deepEqual(Object.keys(body), ["status_korisnickog_racuna"]);
+      status = body.status_korisnickog_racuna;
+      return Response.json([{ id_korisnik: targetId }]);
+    },
+  });
+  await s.login();
+  const list = async () => (await s.send("GET", "/admin/korisnici")).text();
+  const html = await list();
+  assert.match(html, /Tvoj račun/);
+  assert.doesNotMatch(html, new RegExp(id));
+  assert.match(html, /value="suspendiraj"/);
+  const change = (action, previous = status) =>
+    s.send("PATCH", accountPath, { action, status: previous });
+  assert.equal((await change("suspendiraj")).status, 204);
+  assert.equal(status, "suspendiran");
+  assert.match(await list(), /value="aktiviraj"/);
+  assert.equal((await change("obrisi", "aktivan")).status, 409);
+  assert.equal((await change("aktiviraj")).status, 204);
+  assert.equal(status, "aktivan");
+  assert.equal((await change("obrisi")).status, 204);
+  assert.equal(status, "neaktivan");
+  assert.doesNotMatch(await list(), /data-id=/);
+  assert.equal((await change("aktiviraj")).status, 400);
+  status = "suspendiran";
+  assert.equal((await change("obrisi")).status, 204);
+  assert.equal(status, "neaktivan");
+});
+
+test("Administracija – zabrana vlastitih izmjena, nepoznatih radnji i neovlaštenih upisa", async t => {
+  const fields = { uloga: "admin" };
+  let writes = 0;
+  const s = await setup(t, { fields, updateAccount() {
+    writes++;
+    return Response.json({ message: "Greška baze" }, { status: 400 });
+  } });
+  const body = { status: "aktivan", action: "obrisi" };
+  assert.equal((await s.send("PATCH", accountPath, body)).status, 302);
+  await s.login();
+  assert.equal((await s.send("PATCH", "/admin/korisnici/" + id, body)).status, 403);
+  assert.equal((await s.send("PATCH", accountPath, { ...body, action: "admin" })).status, 400);
+  fields.uloga = "registrirani_korisnik";
+  assert.equal((await s.send("PATCH", accountPath, body)).status, 403);
+  assert.equal(writes, 0);
+  fields.uloga = "admin";
+  assert.equal((await s.send("PATCH", accountPath, body)).status, 502);
+  assert.equal(writes, 1);
+});
+
+test("Promjena statusa tijekom sesije ograničava zaštićene radnje", async t => {
+  const fields = {};
+  const s = await setup(t, { fields });
+  for (const status of ["suspendiran", "neaktivan"]) {
+    for (const [method, path] of actions) {
+      fields.status_korisnickog_racuna = "aktivan";
+      await s.login();
+      fields.status_korisnickog_racuna = status;
+      assert.equal((await s.send(method, path, {})).status, 403, path);
+    }
+    if (status === "suspendiran") {
+      fields.status_korisnickog_racuna = "aktivan";
+      assert.equal((await s.send("GET", "/inbox")).headers.get("location"), "/login");
+      await s.login();
+      assert.equal((await s.send("GET", "/inbox")).status, 200);
+    }
+  }
+});
+
+test("Na početnu nakon odbijene prijave vodi na start bez petlje", async t => {
+  const fields = {};
+  const s = await setup(t, { fields });
+  for (const status of ["suspendiran", "neaktivan"]) {
+    fields.status_korisnickog_racuna = status;
+    await s.login();
+    const denied = await s.send("GET", "/");
+    assert.equal(denied.status, 403);
+    assert.match(denied.headers.get("set-cookie"), /app\.sid=;/);
+    assert.match(await denied.text(), /href="\/">Na početnu<\/a>/);
+    const home = await s.send("GET", "/");
+    assert.equal(home.headers.get("location"), "/start");
+    assert.equal((await s.send("GET", "/start")).status, 200);
+  }
+});
+
+test("Administracija – detalji prijavljene objave i profila", async t => {
+  const s = await setup(t, {
+    fields: { uloga: "admin" },
+    reportProfile: { id_korisnik: id, ime: "Iva", prezime: "Test", mjesto_stanovanja: "Split",
+      opis: "<opis>", profilna_slika_url: "https://example.org/avatar.jpg",
+      oznake: [{ TAG: { ime_tag: "Skijanje" } }] },
+    db: { async fetch(req, url) {
+      assert.equal(req.method, "GET");
+      if (url.pathname.endsWith("/PRIJAVA_NEPRIMJERENOG_SADRZAJA")) return Response.json([
+        { tip_prijave: "objava", id_prijavljenog_sadrzaja: targetId },
+        { tip_prijave: "korisnicki_profil", id_prijavljenog_korisnika: id },
+        { tip_prijave: "objava", id_prijavljenog_sadrzaja: id },
+      ]);
+      assert.equal(url.pathname, "/rest/v1/OBJAVA");
+      return Response.json([{ id_objava: targetId, opis: "Apartman", lokacija: { ime_lokacije: "Zadar" },
+        autor: { ime: "Ana", prezime: "Marić" }, ukupna_cijena: 400, ukupni_kapacitet: 4,
+        slike: [{ url_slika: "https://example.org/1.jpg" }, { url_slika: "https://example.org/2.jpg" }],
+        oznake: [{ TAG: { ime_tag: "More" } }], booking_url: "javascript:alert(1)" }]);
+    } },
+  });
+  await s.login();
+  const response = await s.send("GET", "/admin/prijave");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  for (const value of ["Zadar", "Ana Marić", "Apartman", "1.jpg", "2.jpg", "More", "100,00",
+    "Iva Test", "Split", "avatar.jpg", "Skijanje", "&lt;opis&gt;", "Sadržaj nije dostupan"]) {
+    assert.ok(html.includes(value), value);
+  }
+  assert.doesNotMatch(html, /href="javascript:/);
+});
+
+for (const decision of ["prihvacena", "odbijena"]) {
+  test("Administracija – prijava " + decision + " s obrazloženjem samo jednom", async t => {
+    const initialStatus = decision === "prihvacena" ? "zaprimljena" : null;
+    const report = { id_prijava: targetId, tip_prijave: "poruka", id_prijavljenog_sadrzaja: id,
+      razlog: "Uznemiravanje", status_prijave: initialStatus };
+    const fields = { uloga: "admin" };
+    let writes = 0;
+    const s = await setup(t, { fields, db: { async fetch(req, url) {
+      if (url.pathname === "/rest/v1/PORUKA") {
+        assert.equal(req.method, "GET");
+        return Response.json([{ id_poruka: id, poruka: "<test>",
+          posiljatelj: { ime: "Marko", prezime: "Test" }, vrijeme_slanja: "2026-12-29T12:00:00Z" }]);
+      }
+      assert.equal(url.pathname, "/rest/v1/PRIJAVA_NEPRIMJERENOG_SADRZAJA");
+      const filter = url.searchParams.get("status_prijave") ?? url.searchParams.get("or");
+      if (req.method === "GET") return Response.json(filter.includes(report.status_prijave) ? [report] : []);
+      assert.equal(req.method, "PATCH");
+      assert.equal(url.searchParams.get("id_prijava"), "eq." + targetId);
+      if (filter !== (report.status_prijave === null ? "is.null" : "eq." + report.status_prijave)) return Response.json([]);
+      writes++;
+      Object.assign(report, await req.json());
+      return Response.json([report]);
+    } } });
+    await s.login();
+    const html = await (await s.send("GET", "/admin/prijave")).text();
+    assert.match(html, /Uznemiravanje/);
+    assert.match(html, /&lt;test&gt;/);
+    assert.match(html, /Pošiljatelj · Marko Test/);
+    const save = reason => s.send("PATCH", "/admin/prijave/" + targetId,
+      { decision, status: initialStatus, reason });
+    assert.equal((await save(" ")).status, 400);
+    fields.uloga = "registrirani_korisnik";
+    assert.equal((await save("Tekst")).status, 403);
+    fields.uloga = "admin";
+    assert.equal((await save(" Provjereno ")).status, 204);
+    assert.equal((await save("Druga odluka")).status, 409);
+    assert.equal(writes, 1);
+    assert.equal(report.status_prijave, decision);
+    assert.equal(report.poduzeta_mjera, "Provjereno");
+    const history = await (await s.send("GET", "/admin/prijave?view=obradene")).text();
+    assert.match(history, /Provjereno/);
+    assert.doesNotMatch(history, /class="reportDecision"/);
+  });
 }
 
 // Simuliramo samo odgovore baze. Provjeru autora obavlja stvarni servis.

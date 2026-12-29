@@ -7,6 +7,7 @@
     <link rel="icon" href="/assets/costay.jpeg">
     <link rel="stylesheet" href="/pages/main.css">
     <link rel="stylesheet" href="/pages/admin.css">
+    <% if (section.path === "prijave") { %><link rel="stylesheet" href="/pages/adminReports.css"><% } %>
     <script defer src="/services/session.js"></script>
   </head>
   <body>
@@ -41,11 +42,17 @@
     <main class="wrap">
       <p class="sectionLabel">Administracija</p>
       <h1><%= section.label %></h1>
+      <% if (section.path === "korisnici") { %>
+        <%- include('../components/adminUsers') %>
+      <% } else if (section.path === "prijave") { %>
+        <%- include('../components/adminReports') %>
+      <% } else { %>
       <section class="adminPreview">
         <svg class="icon" aria-hidden="true"><use href="#<%= section.path %>"/></svg>
         <h2>Ova kartica je u pripremi</h2>
         <p><%= section.description %></p>
       </section>
+      <% } %>
     </main>
   </body>
 </html>

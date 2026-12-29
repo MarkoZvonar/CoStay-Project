@@ -1,0 +1,53 @@
+<form class="accountSearch" role="search" action="/admin/korisnici" method="get">
+  <input type="search" name="q" value="<%= search %>" maxlength="100"
+    aria-label="Ime, prezime ili e-pošta" placeholder="Ime, prezime ili e-pošta">
+  <button class="btn black" type="submit">Pretraži</button>
+  <% if (search) { %><a href="/admin/korisnici">Očisti pretragu</a><% } %>
+</form>
+<% if (users.length) { %>
+  <ul class="accountList" aria-label="Korisnički računi">
+    <% for (const user of users) { %>
+      <li>
+        <div>
+          <strong><%= user.ime %> <%= user.prezime %></strong>
+          <span><%= user.email %></span>
+        </div>
+        <span><%= user.uloga === "admin" ? "Administrator" : "Korisnik" %></span>
+        <span class="accountStatus" data-status="<%= user.status_korisnickog_racuna %>"><%= user.status_korisnickog_racuna %></span>
+        <% const status = user.status_korisnickog_racuna; %>
+        <% if (user.id_korisnik === adminId) { %>
+          <span class="accountActions">Tvoj račun</span>
+        <% } else if (status === "aktivan" || status === "suspendiran") { %>
+          <div class="accountActions" data-id="<%= user.id_korisnik %>" data-status="<%= status %>" data-email="<%= user.email %>">
+            <% if (status === "aktivan") { %>
+              <button type="button" value="suspendiraj">Suspendiraj</button>
+            <% } else { %>
+              <button type="button" value="aktiviraj">Ukloni suspenziju</button>
+            <% } %>
+            <button type="button" value="obrisi">Obriši</button>
+          </div>
+        <% } %>
+      </li>
+    <% } %>
+  </ul>
+  <dialog id="accountDialog" aria-labelledby="accountTitle" aria-describedby="accountDetail">
+    <h2 id="accountTitle"></h2>
+    <strong id="accountEmail"></strong>
+    <p id="accountDetail"></p>
+    <p role="alert"></p>
+    <form method="dialog">
+      <button class="btn" autofocus>Odustani</button>
+      <button type="button" class="btn black" id="confirmAction">Potvrdi</button>
+    </form>
+  </dialog>
+  <script defer src="/services/adminUsers.js"></script>
+<% } else { %>
+  <p><%= page > 1 ? "Na ovoj stranici nema korisnika." : search ? "Nema korisnika za uneseni pojam." : "Nema dostupnih korisnika." %></p>
+<% } %>
+<% if (page > 1 || hasNext) { %>
+  <div class="accountPages">
+    <% if (page > 1) { %><a href="?q=<%= encodeURIComponent(search) %>&amp;page=<%= page - 1 %>">← Prethodna</a><% } %>
+    <span>Stranica <%= page %></span>
+    <% if (hasNext) { %><a href="?q=<%= encodeURIComponent(search) %>&amp;page=<%= page + 1 %>">Sljedeća →</a><% } %>
+  </div>
+<% } %>
