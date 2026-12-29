@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/pages/main.css" />
   <link rel="stylesheet" href="/pages/reviews.css" />
   <link rel="stylesheet" href="/pages/completed-trips.css" />
+  <script defer src="/services/completed-trips.js"></script>
   <title>Završena putovanja | CoStay</title>
 </head>
 <body>
@@ -71,7 +72,8 @@
               type="button"
               class="btn orange ocijeniSuputnikeGumb"
               data-id-objava="<%= putovanje.id_objava %>"
-              disabled
+              data-lokacija="<%= [lokacija?.ime_lokacije, lokacija?.ime_drzave].filter(Boolean).join(', ') %>"
+              aria-haspopup="dialog"
             >
               Ocijeni suputnike
             </button>
@@ -80,5 +82,21 @@
       </div>
     <% } %>
   </main>
+  <!-- Dijaloški prozor za pregled suputnika -->
+  <dialog id="suputniciProzor" class="suputniciProzor" aria-labelledby="suputniciNaslov">
+    <div class="suputniciZaglavlje">
+      <h2 id="suputniciNaslov">Ocijeni suputnike</h2>
+      <form method="dialog">
+        <button type="submit" class="suputniciZatvori" aria-label="Zatvori">
+          &times;
+        </button>
+      </form>
+    </div>
+    <div class="suputniciPodaci">
+      <strong id="suputniciLokacija"></strong>
+    </div>
+    <p id="suputniciPoruka" role="status" hidden></p>
+    <div id="suputniciLista"></div>
+  </dialog>
 </body>
 </html>
