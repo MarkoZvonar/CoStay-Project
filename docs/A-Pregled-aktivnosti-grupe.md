@@ -97,6 +97,7 @@ Za svaki relevantan sastanak ili zapis tjedne koordinacije upišite jedan sažet
 | Postavljanje aplikacije na Render s IT: konfiguracija varijabli, povezivanje sa Supabaseom i provjera prijave | MZ | 2 | [Javno postavljena aplikacija](https://costayx.onrender.com/). |
 | Opis i provjera Inboxa u dokumentaciji | MZ | 3 | [Obrasci uporabe, 3.2.](./3-Obrasci-uporabe.md#32-specifikacije-obrazaca-uporabe), [oblikovanje Inboxa, 4.3.2.](./4-Arhitektura-i-oblikovanje.md#432-reprezentativni-uml-dijagram-razreda). |
 | Objedinjavanje dokumentacije prvog ciklusa u PDF i provjera prikaza | MZ | 1 | [PDF dokumentacije prvog ciklusa](./deliverables/PROINZ26_G10.1_CoStay_v1.pdf). |
+| Administracija – ovlasti, korisnički računi, obrada prijava i ispitivanje | DA | 9 (procjena) | [PR #158](https://github.com/MarkoZvonar/CoStay-Project/pull/158), [PR #168](https://github.com/MarkoZvonar/CoStay-Project/pull/168) |
 
 ## A.4 Pregled promjena u repozitoriju
 

@@ -299,9 +299,9 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | **Primarni akter** | Administrator / Moderator |
 | **Povezani zahtjevi** | F-017, F-018 |
 | **Preduvjeti** | Administrator je prijavljen u sustav i ima valjane moderatorske ovlasti. |
-| **Glavni uspješni tok** | 1. Administrator otvara sučelje za moderiranje i pregledava pristigle prijave te sporni sadržaj ili račun.<br>2. Administrator odabir odgovarajuću moderatorsku mjeru (npr. uklanjanje sadržaja, blokiranje računa ili odbacivanje prijave) i potvrđuje odluku.<br>3. Sustav provjerava ovlasti, evidentira odluku, ažurira status sadržaja/računa te prikazuje potvrdu o uspješnoj provedbi mjere. |
-| **Alternativni tokovi / Iznimke** | **1a — Nema otvorenih prijava:** Sustav prikazuje obavijest da nema prijava za pregled, a radna lista ostaje prazna.<br>**2a — Administrator odustaje od moderiranja:** Administrator prekida radnju prije potvrde; status sadržaja/računa ostaje nepromijenjen.<br>**3a — Ovlasti nisu valjane:** Sustav odbija provedbu mjere, obavještava administratora o nedostatku ovlasti i ne mijenja status.<br>**3b — Stanje je u međuvremenu promijenjeno:** Sustav obavještava administratora da je prijava već obrađena ili je sadržaj uklonjen te osvježava prikaz.<br>**3c — Pohrana odluke nije uspjela:** Sustav obavještava administratora o pogrešci pri spremanju, ne mijenja status i ne prikazuje potvrdu. |
-| **Posljedice (ishod)** | Sadržaj ili račun ima ažuriran status u skladu s provedenom moderatorskom mjerom, uz urednu evidenciju odluke u sustavu (ili ostaje nepromijenjen u slučaju pogreške). |                                                                                           |
+| **Glavni uspješni tok** | Administrator pregledava prijavljenu objavu, poruku ili profil i potvrđuje prihvaćanje ili odbijanje prijave uz obrazloženje. Na kartici Korisnici može zasebno suspendirati račun, ukloniti suspenziju ili označiti račun kao obrisan. |
+| **Alternativni tokovi / Iznimke** | Sustav odbija neovlaštenu radnju, promjenu vlastitog računa i ponovnu obradu prijave. Pri odustajanju nema promjena. |
+| **Posljedice (ishod)** | Odluka i obrazloženje vidljivi su među obrađenim prijavama. Prihvaćanje ne uklanja sadržaj. Suspendirani i obrisani računi nemaju pristup zaštićenim radnjama. |
 ### UC-027: Pregled statistike i izvoz podataka
 
 | Element specifikacije | Opis |

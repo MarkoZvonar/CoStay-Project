@@ -5,7 +5,7 @@ const cancelAction = accountDialog.querySelector("[autofocus]");
 const details = {
   suspendiraj: "Korisnik gubi pristup zaštićenim radnjama dok se suspenzija ne ukloni.",
   aktiviraj: "Korisniku će ponovno biti dostupne zaštićene radnje.",
-  obrisi: "Račun će postati neaktivan. Zapis ostaje u bazi, a račun se ovdje ne može ponovno aktivirati.",
+  obrisi: "Račun će biti označen kao obrisan. Zapis ostaje u bazi, a račun se ovdje ne može ponovno aktivirati.",
 };
 
 document.querySelectorAll(".accountActions button").forEach(button => {

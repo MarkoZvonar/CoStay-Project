@@ -46,8 +46,8 @@ router.get("/korisnici", async (req, res) => {
 });
 
 const transitions = {
-  aktivan: { suspendiraj: "suspendiran", obrisi: "neaktivan" },
-  suspendiran: { aktiviraj: "aktivan", obrisi: "neaktivan" },
+  aktivan: { suspendiraj: "suspendiran", obrisi: "obrisan" },
+  suspendiran: { aktiviraj: "aktivan", obrisi: "obrisan" },
 };
 
 router.patch("/korisnici/:id", async (req, res) => {
