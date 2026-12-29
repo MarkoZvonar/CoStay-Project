@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="/pages/prijavaSadrzaja.css">
   <script src="/components/info.js"></script>
   <script defer src="/services/prijavaSadrzaja.js"></script>
+  <% if (!jeGost) { %>
+    <link rel="stylesheet" href="/pages/tudiProfil.css">
+    <script defer src="/services/tudiProfil.js"></script>
+  <% } %>
   <title>Otkrij | CoStay</title>
 </head>
 
@@ -203,6 +207,10 @@
     <!-- Prozor za potvrdu povlačenja zahtjeva -->
     <%- include('../components/potvrdaPovlacenja') %>
     <%- include('../components/prijavaSadrzaja') %>
+    <!-- Pregled profila autora objave -->
+    <% if(!jeGost) { %>
+      <%- include('../components/tudiProfil')%>
+    <% } %>
 
     <script>
       // 4. INFINITE SCROLL ZA GOSTA I PRIJAVLJENOG KORISNIKA

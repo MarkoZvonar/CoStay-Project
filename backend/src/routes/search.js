@@ -32,7 +32,7 @@ async function filter(criteria) {
           ime_lokacije,
           ime_drzave
         ),
-        id_autor (ime, prezime, profilna_slika_url),
+        id_autor (id_korisnik, ime, prezime, profilna_slika_url),
         OBJAVA_TAG (
           TAG (
             ime_tag

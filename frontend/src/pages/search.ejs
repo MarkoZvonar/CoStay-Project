@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="/pages/search.css" />
     <script src="/components/map.js"></script>
     <script src="/components/info.js"></script>
+    <% if (!jeGost) { %>
+      <link rel="stylesheet" href="/pages/tudiProfil.css">
+      <link rel="stylesheet" href="/pages/prijavaSadrzaja.css">
+      <script defer src="/services/tudiProfil.js"></script>
+      <script defer src="/services/prijavaSadrzaja.js"></script>
+    <% } %>
     <title>Pretraži putovanja | CoStay</title>
   </head>
 
@@ -416,6 +422,12 @@
       }
 
     </script>
+    <% } %>
+    <% if (!jeGost) { %>
+      <!-- Pregled profila autora objave -->
+      <%- include('../components/tudiProfil') %>
+      <!-- Prijava neprimjerenog sadržaja -->
+      <%- include('../components/prijavaSadrzaja') %>
     <% } %>
   </body>
 </html>
