@@ -1,4 +1,5 @@
 import { notice } from "../utils/notice.js";
+import { clearSessionCookie } from "../config/cookie.js";
 import { createUserClient } from "../config/supabase.js";
 import { birthDateStatus } from "../utils/birthDate.js";
 
@@ -45,7 +46,12 @@ export async function requireRegistered(req, res, next) {
       korisnik.status_korisnickog_racuna !== "aktivan" ||
       !["registrirani_korisnik", "admin"].includes(korisnik.uloga)
     ) {
-      return notice(res, 403, "Račun nema dopušten pristup.");
+      // Aktivna sesija bi s početne stranice ponovno vodila na ovu provjeru.
+      return req.session.destroy(error => {
+        clearSessionCookie(res);
+        if (error) return next(error);
+        return notice(res, 403, "Račun nema dopušten pristup.");
+      });
     }
     const tekstPopunjen = (vrijednost) =>
       typeof vrijednost === "string" && vrijednost.trim().length > 0;

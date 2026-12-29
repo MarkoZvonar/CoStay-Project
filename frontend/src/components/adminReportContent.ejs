@@ -1,0 +1,61 @@
+<%
+  const nameOf = person => [person?.ime, person?.prezime].filter(Boolean).join(" ") || "Ime nije dostupno";
+  const date = value => value ? new Date(value).toLocaleDateString("hr-HR", { timeZone: "Europe/Zagreb" }) : "—";
+  const time = value => new Date(value).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" });
+  const post = type === "objava";
+  const locationName = [item.lokacija?.ime_lokacije, item.lokacija?.ime_drzave].filter(Boolean).join(", ");
+  const tags = (item.oznake || []).map(link => link.TAG?.ime_tag).filter(Boolean);
+%>
+<% if (type === "poruka") { %>
+  <blockquote><strong>Pošiljatelj · <%= nameOf(item.posiljatelj) %></strong>
+<% if (item.vrijeme_slanja) { %><small><%= time(item.vrijeme_slanja) %></small>
+<% } %><%= item.poruka || "Poruka nema tekst." %></blockquote>
+<% } else { %>
+  <p><%= post ? locationName || "Prijavljena objava" : nameOf(item) %></p>
+  <button type="button" class="btn reportOpen" aria-haspopup="dialog"><%= post ? "Pogledaj objavu" : "Pogledaj profil" %></button>
+  <dialog class="reportDetail" aria-label="<%= post ? 'Prijavljena objava' : 'Prijavljeni profil' %>">
+    <form method="dialog"><button class="btn" autofocus>Zatvori ×</button></form>
+    <% if (post) {
+      const link = webUrl(item.booking_url);
+      const photos = (item.slike || []).map(image => webUrl(image.url_slika)).filter(Boolean);
+      const money = new Intl.NumberFormat("hr-HR", { style: "currency", currency: "EUR" });
+    %>
+      <h2><%= locationName || "Prijavljena objava" %></h2>
+      <p>Autor · <%= nameOf(item.autor) %></p>
+      <% if (photos.length) { %>
+      <div class="reportPhotos" role="group" aria-label="Fotografije smještaja">
+        <% photos.forEach((url, i) => { %>
+          <a <% if (i) { %>hidden<% } %> href="<%= url %>" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="<%= url %>" alt="Fotografija smještaja <%= i + 1 %>"></a>
+        <% }) %>
+        <% if (photos.length > 1) { %>
+          <button type="button" value="-1" aria-label="Prethodna fotografija">←</button>
+          <span aria-live="polite">1 / <%= photos.length %></span>
+          <button type="button" value="1" aria-label="Sljedeća fotografija">→</button>
+        <% } %>
+      </div>
+      <% } %>
+      <dl>
+        <dt>Termin</dt><dd><%= date(item.check_in) %> – <%= date(item.check_out) %></dd>
+        <dt>Rok prijave</dt><dd><%= item.rok_prijave ? time(item.rok_prijave) : "—" %></dd>
+        <dt>Status</dt><dd><%= item.status_objave?.replaceAll("_", " ") %></dd>
+        <dt>Slobodna mjesta</dt><dd><%= item.preostalih_mjesta ?? "—" %> od <%= item.ukupni_kapacitet %></dd>
+        <dt>Ukupna cijena</dt><dd><%= money.format(item.ukupna_cijena) %></dd>
+        <% if (item.ukupni_kapacitet > 0) { %>
+          <dt>Po osobi</dt><dd><%= money.format(item.ukupna_cijena / item.ukupni_kapacitet) %></dd>
+        <% } %>
+      </dl>
+      <% if (link) { %><a class="reportLink" href="<%= link %>" target="_blank" rel="noopener noreferrer"><%= link %> ↗</a>
+      <% } else if (item.booking_url) { %><p>Neispravna poveznica · <%= item.booking_url %></p><% } %>
+    <% } else { const photo = webUrl(item.profilna_slika_url); %>
+      <% if (photo) { %><img class="reportPortrait" loading="lazy" referrerpolicy="no-referrer" src="<%= photo %>" alt="Profilna fotografija"><% } %>
+      <h2><%= nameOf(item) %></h2>
+      <p><%= item.mjesto_stanovanja %></p>
+    <% } %>
+    <h3>Opis</h3>
+    <p class="reportText"><%= item.opis || "Nema opisa." %></p>
+    <% if (tags.length) { %>
+      <h3><%= post ? "Oznake" : "Interesi" %></h3>
+      <p><%= tags.join(" · ") %></p>
+    <% } %>
+  </dialog>
+<% } %>
