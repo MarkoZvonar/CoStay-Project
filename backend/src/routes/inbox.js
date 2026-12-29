@@ -97,6 +97,7 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
       .select(`
         id_razgovor,
         razgovor_tip,
+        id_objava,
         objava:OBJAVA(check_in,check_out,lokacija:LOKACIJA(ime_lokacije)),
         sudionici:SUGOVORNIK(id_sugovornik,korisnik:KORISNIK(ime,prezime,profilna_slika_url)),
         zadnja:PORUKA(id_poruka,poruka,vrijeme_slanja)
@@ -126,14 +127,18 @@ router.get("/razgovori", requireRegistered, async (req, res, next) => {
       }));
       const zadnjaPoruka = razgovor.zadnja[0];
       const put = razgovor.objava;
-      const nazivGrupe = put?.lokacija?.ime_lokacije
-        ? `${put.lokacija.ime_lokacije} · ${datumPuta(put.check_in)} – ${datumPuta(put.check_out)}`
-        : `Grupa · ${naziv || "Razgovor"}`;
+      let nazivGrupe = `Grupa · ${naziv || "Razgovor"}`;
+      if (razgovor.id_objava === null) {
+        nazivGrupe = "CoStay Admini";
+      } else if (put?.lokacija?.ime_lokacije) {
+        nazivGrupe = `${put.lokacija.ime_lokacije} · ${datumPuta(put.check_in)} – ${datumPuta(put.check_out)}`;
+      }
 
       return {
         id: razgovor.id_razgovor,
         naziv: grupni ? nazivGrupe : naziv || "Razgovor",
         grupni,
+        imaObjavu: grupni && razgovor.id_objava != null,
         slika: grupni ? null : sugovornici[0]?.korisnik?.profilna_slika_url || null,
         sudionici,
         zadnjaPoruka: zadnjaPoruka?.poruka || "",
@@ -207,8 +212,8 @@ router.get("/razgovori/:id/profil/:clan", async (req, res) => {
 
 router.get("/razgovori/:id/objava", async (req, res) => {
   const { korisnickiSupabase: db, razgovor } = res.locals;
-  if (razgovor.razgovor_tip !== "grupni") {
-    return res.status(404).json({ error: "Razgovor nije grupni." });
+  if (razgovor.razgovor_tip !== "grupni" || !razgovor.id_objava) {
+    return res.status(404).json({ error: "Razgovor nema povezanu objavu." });
   }
   const { data, error } = await db.from("OBJAVA")
     .select(`check_in,check_out,opis,ukupna_cijena,ukupni_kapacitet,booking_url,status_objave,latitude,longitude,

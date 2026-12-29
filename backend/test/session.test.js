@@ -576,6 +576,7 @@ test("Grupa prikazuje termin i objavu, a pristup ovisi o članstvu", async t => 
   const baza = "/inbox/razgovori/";
   const { razgovori } = await (await s.send("GET", "/inbox/razgovori")).json();
   assert.match(razgovori[0].naziv, /Zadar.*2027/);
+  assert.equal(razgovori[0].imaObjavu, true);
   assert.deepEqual(await (await s.send("GET", baza + id + "/objava")).json(), objava);
   objava.status_objave = "otvorena";
   assert.deepEqual(await (await s.send("GET", baza + id + "/objava")).json(), { ...put, status_objave: "otvorena" });
@@ -591,6 +592,28 @@ test("Grupa prikazuje termin i objavu, a pristup ovisi o članstvu", async t => 
     assert.equal((await s.send("GET", baza + drugi + putanja)).status, 404);
   }
   assert.equal((await s.send("POST", baza + drugi + "/poruke", { sadrzaj: "Bok" })).status, 404);
+});
+
+test("Grupa bez objave prikazuje se kao CoStay Admini i nema poveznicu na objavu", async t => {
+  const db = {
+    async fetch(req, url) {
+      if (url.pathname === "/rest/v1/SUGOVORNIK") {
+        return Response.json([{ id_razgovor: id, id_sugovornik: id }]);
+      }
+      if (url.pathname === "/rest/v1/RAZGOVOR") {
+        assert.ok(url.searchParams.get("select").includes("id_objava"));
+        return Response.json([{ id_razgovor: id, razgovor_tip: "grupni", id_objava: null,
+          objava: null, sudionici: [{ id_sugovornik: id, korisnik: profile }], zadnja: [] }]);
+      }
+      throw Error(url.pathname);
+    },
+  };
+  const s = await setup(t, { db });
+  await s.login();
+  const { razgovori } = await (await s.send("GET", "/inbox/razgovori")).json();
+  assert.equal(razgovori[0].naziv, "CoStay Admini");
+  assert.equal(razgovori[0].imaObjavu, false);
+  assert.equal((await s.send("GET", "/inbox/razgovori/" + id + "/objava")).status, 404);
 });
 
 test("Inbox – prijava poruke koristi stvarnog pošiljatelja i odbija vlastite i nedostupne poruke", async t => {

@@ -73,7 +73,7 @@ function prikaziZaglavlje() {
   slika.hidden = !odabrani;
   if (odabrani) slika.append(slikaRazgovora(odabrani));
   naslov.textContent = odabrani?.naziv || "Odaberi razgovor";
-  otvoriObjavu.hidden = !odabrani?.grupni;
+  otvoriObjavu.hidden = !odabrani?.imaObjavu;
   sudionici.hidden = !odabrani || (!odabrani.grupni && !odabrani.sudionici.some(s => !s.ja));
   sudionici.textContent = odabrani?.grupni ? `Članovi (${odabrani.sudionici.length})` : "Profil";
 }
