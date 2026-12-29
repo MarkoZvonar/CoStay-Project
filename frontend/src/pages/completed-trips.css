@@ -1,0 +1,78 @@
+.zavrsenaPutovanjaOpis {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+.zavrsenaPutovanjaLista {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.zavrsenoPutovanje {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+}
+.zavrsenoPutovanjeSlika {
+  width: 150px;
+  height: 110px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.zavrsenoPutovanjePodaci {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zavrsenoPutovanjePodaci h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  color: var(--ink);
+}
+.zavrsenoPutovanjePodaci h2 span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.zavrsenoPutovanjeDatum {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.ocijeniSuputnikeGumb {
+  flex-shrink: 0;
+  justify-content: center;
+}
+.ocijeniSuputnikeGumb:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .zavrsenoPutovanje {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 16px;
+    padding: 14px;
+  }
+  .zavrsenoPutovanjeSlika {
+    width: 90px;
+    height: 90px;
+  }
+  .zavrsenoPutovanjePodaci h2 {
+    font-size: 18px;
+  }
+  .ocijeniSuputnikeGumb {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}

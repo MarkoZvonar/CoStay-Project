@@ -90,8 +90,17 @@ export async function prikaziRecenzije(req, res) {
     klijent(req),
     req.korisnik.id_korisnik,
   );
-
   return res.render("reviews", podaci);
+}
+
+export async function prikaziZavrsenaPutovanja(req, res) {
+  try {
+    const putovanja = await servis.dohvatiZavrsenaPutovanja(klijent(req), req.korisnik.id_korisnik);
+    return res.render("completed-trips", { putovanja });
+  } catch (error) {
+    console.error("Greška pri dohvaćanju završenih putovanja: ", error);
+    return notice(res, 500, "Dohvat završenih putovanja nije uspio.");
+  }
 }
 
 //Dohvat svih dostupnih tagova u JSON obliku

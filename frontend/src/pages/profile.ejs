@@ -113,31 +113,33 @@
         <h1 class="profilIme"><%= ime %> <%= prezime %></h1>
 
         <div class="profilLokacija"><svg class="icon"><use href="/assets/icons.svg#MapPin"/></svg> <%= mjestoStanovanja %></div>
-        <a href="/profile/reviews" class="profilRecenzije">
-          <span class="recenzijeNaslov">Recenzije</span>
-
-          <span class="recenzijeOcjena">
-              <span class="zvjezdica">★</span>
-              <%= prosjecnaOcjena %> / 5
-          </span>
-
-          <span class="recenzijeBroj">
-              (<%= brojRecenzija %>)
-          </span>
-        </a>
+        <!-- Recenzije i ocjenjivanje suputnika -->
+        <div class="profilRecenzije">
+          <a href="/profile/reviews" class="pregledRecenzija">
+            <span class="recenzijeNaslov">Recenzije</span>
+            <% if (brojRecenzija > 0) { %>
+              <span class="recenzijeOcjena">
+                <span class="zvjezdica">★</span>
+                <%= Number(prosjecnaOcjena).toLocaleString("hr-HR") %> / 5
+              </span>
+            <% } %>
+            <span class="recenzijeBroj">(<%= brojRecenzija %>)</span>
+          </a>
+          <a href="/profile/completed-trips" class="ocijeniSuputnike">
+            <span aria-hidden="true">☆</span>
+            Ocijeni suputnike
+          </a>
+        </div>
         <div class="profilOpis">
           <%= opis %>
         </div>
         <form action="/logout" method="POST">
           <button type="submit" class="addGumb">Odjavi se</button>
         </form>
-
         <a href="/profile/edit" class="editGumb">Uredi profil</a>
       </section>
-
       <div class="tagovi">
         <div class="tagoviNaslov">Moji interesi</div>
-
         <div class="tagoviUnos">
           <div class="tagoviInput">
             <img class="tagoviIkona" src="/assets/tags.svg" alt="" />
@@ -146,12 +148,9 @@
               <!-- tu js dodaje ponudene tagove iz baze -->
             </datalist>
           </div>
-
           <button id="dodajTag" class="addGumb">Dodaj</button>
         </div>
-
         <p id="tagoviPoruka" hidden></p>
-
         <div id="listaTagova" class="listaTagova">
           <% tagovi.forEach((tag) => {%>
             <span class="tag">

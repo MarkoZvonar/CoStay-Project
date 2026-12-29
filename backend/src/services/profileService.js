@@ -233,6 +233,52 @@ export async function dohvatiTudiProfil(db, id) {
   };
 }
 
+//Dohvat zavrsenih dogovorenih putovanja
+export async function dohvatiZavrsenaPutovanja(db, idKorisnik) {
+  const danas = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Zagreb",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+
+  const zahtjevi = await izvrsi(
+    db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
+      .select("id_objava")
+      .eq("id_podnositelja", idKorisnik)
+      .eq("status_zahtjeva", "prihvacen")
+  );
+
+  const idPutovanja = zahtjevi.map((zahtjev) => zahtjev.id_objava);
+  let upit = db.from("OBJAVA")
+    .select(`
+      id_objava,
+      id_autor,
+      check_in,
+      check_out,
+      status_objave,
+      id_lokacije (
+        ime_lokacije,
+        ime_drzave
+      ),
+      OBJAVA_SLIKA (
+        url_slika
+      )
+    `)
+    .eq("status_objave", "dogovorena")
+    .lt("check_out", danas);
+
+  if (idPutovanja.length > 0) {
+    upit = upit.or(`id_autor.eq.${idKorisnik},id_objava.in.(${idPutovanja.join(",")})`);
+  } else {
+    upit = upit.eq("id_autor", idKorisnik);
+  }
+
+  //najnovija zavrsena putovanja prikazuju se prva
+  const putovanja = await izvrsi(upit.order("check_out", {ascending: false}));
+  return putovanja;
+}
+
 //Dohvat svih dostupnih tagova
 export function dohvatiTagove(db) {
   return izvrsi(
