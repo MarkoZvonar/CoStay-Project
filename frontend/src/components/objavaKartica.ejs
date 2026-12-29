@@ -7,6 +7,7 @@
   const grad = smjestaj.id_lokacije?.ime_lokacije || 'Nepoznata lokacija';
   const drzava = smjestaj.id_lokacije?.ime_drzave;
   const autor = smjestaj.id_autor;
+  const mozeOtvoritiProfil = !jeGost && !vlastita && autor?.id_korisnik;
   const imeAutora = autor ? [autor.ime, autor.prezime].filter(Boolean).join(' ') : 'Organizator';
   const tagoviObjave = (smjestaj.OBJAVA_TAG || []).map(t => (t.TAG || t.id_tag || t).ime_tag?.trim()).filter(Boolean);
   const datum = new Intl.DateTimeFormat('hr-HR', {day:'numeric', month:'short', timeZone:'UTC'});
@@ -61,8 +62,19 @@
   </div>
   <div class="when"><% if (drzava) { %><span><%= drzava %></span><i>·</i><% } %><time><%= datumi %></time></div>
   <div class="author">
-    <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
-    <span><%= imeAutora %></span>
+    <% if (mozeOtvoritiProfil) { %>
+      <button
+        type="button"
+        class="otvoriTudiProfil autorProfilGumb"
+        data-id-korisnik="<%= autor.id_korisnik %>"
+        aria-haspopup="dialog">
+        <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
+        <span><%= imeAutora %></span>
+      </button>
+    <% } else { %>
+        <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
+        <span><%= imeAutora %></span>
+    <% } %>
     <% if (vlastita) { %>
       <button type="button" class="msg prikaziObjavu" aria-haspopup="dialog" aria-label="Otvori moju objavu"><svg class="icon"><use href="/assets/icons.svg#ArrowUpRight"/></svg></button>
     <% } else { %>
@@ -112,8 +124,26 @@
         <% } %>
       </div>
       <div class="host">
-        <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
-        <div><b><%= imeAutora %></b><small>Organizator putovanja</small></div>
+        <% if (mozeOtvoritiProfil) { %>
+          <button
+            type="button"
+            class="otvoriTudiProfil autorProfilGumb"
+            data-id-korisnik="<%= autor.id_korisnik %>"
+            aria-haspopup="dialog"
+          >
+            <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
+            <span>
+              <b><%= imeAutora %></b>
+              <small>Organizator putovanja</small>
+            </span>
+          </button>
+        <% } else { %>
+          <img class="avatar" alt="" loading="lazy" src="<%= autor?.profilna_slika_url || '/assets/defaultProfilePicture.jpg' %>">
+          <div>
+            <b><%= imeAutora %></b>
+            <small>Organizator putovanja</small>
+          </div>
+        <% } %>
         <% if (!vlastita) { %>
           <a class="chip messageGumb" href="<%= poruka %>"><svg class="icon"><use href="/assets/icons.svg#MessageCircle"/></svg>Poruka</a>
         <% } %>

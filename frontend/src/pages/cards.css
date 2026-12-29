@@ -422,6 +422,51 @@ i {
   opacity: 0;
   transition: 0.25s;
 }
+
+/* Otvaranje profila autora objave */
+.autorProfilGumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.autorProfilGumb .avatar {
+  flex-shrink: 0;
+}
+
+.autorProfilGumb > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Isticanje imena autora */
+.author .autorProfilGumb span,
+.host .autorProfilGumb b {
+  transition: color 0.2s ease;
+}
+
+.author .autorProfilGumb:hover span,
+.host .autorProfilGumb:hover b {
+  color: var(--orange);
+}
+
+/* Rad s tipkovnicom */
+.autorProfilGumb:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
 @media (max-width: 650px) {
   .toastObavijest {
     width: 90vw;
