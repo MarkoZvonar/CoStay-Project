@@ -103,6 +103,31 @@ export async function prikaziZavrsenaPutovanja(req, res) {
   }
 }
 
+export async function prikaziSuputnike(req, res) {
+  const idObjava = req.params.idObjava;
+  const idKorisnik = req.korisnik.id_korisnik;
+
+  if(!UUID.test(idObjava)) {
+    return res.status(400).json({error: "Neispravan identifikator objave."});
+  }
+
+  try {
+    const suputnici = await servis.dohvatiSuputnike(
+      klijent(req),
+      idKorisnik,
+      idObjava
+    );
+
+    if(!suputnici) {
+      return res.status(404).json({error: "Putovanje nije dostupno za ocjenjivanje."});
+    }
+    return res.json({ suputnici });
+  } catch (error) {
+    console.error("Greška pri dohvaćanju suputnika: ", error);
+    return res.status(500).json({error: "Dohvat suputnika nije uspio."});
+  }
+}
+
 //Dohvat svih dostupnih tagova u JSON obliku
 export async function popisTagova(req, res) {
   try {

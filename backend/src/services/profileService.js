@@ -233,22 +233,25 @@ export async function dohvatiTudiProfil(db, id) {
   };
 }
 
-//Dohvat zavrsenih dogovorenih putovanja
-export async function dohvatiZavrsenaPutovanja(db, idKorisnik) {
-  const danas = new Intl.DateTimeFormat("sv-SE", {
+function danasnjiDatum() {
+  return new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Zagreb",
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
   }).format(new Date());
+}
 
+//Dohvat zavrsenih dogovorenih putovanja
+export async function dohvatiZavrsenaPutovanja(db, idKorisnik) {
+  const danas = danasnjiDatum();
   const zahtjevi = await izvrsi(
     db.from("ZAHTJEV_ZA_PRIDRUZIVANJE")
       .select("id_objava")
       .eq("id_podnositelja", idKorisnik)
       .eq("status_zahtjeva", "prihvacen")
   );
-
+  
   const idPutovanja = zahtjevi.map((zahtjev) => zahtjev.id_objava);
   let upit = db.from("OBJAVA")
     .select(`
@@ -277,6 +280,65 @@ export async function dohvatiZavrsenaPutovanja(db, idKorisnik) {
   //najnovija zavrsena putovanja prikazuju se prva
   const putovanja = await izvrsi(upit.order("check_out", {ascending: false}));
   return putovanja;
+}
+
+//Dohvat suputnika koje korisnik moze ocjenjivati
+export async function dohvatiSuputnike(db, idKorisnik, idObjava) {
+  const danas = danasnjiDatum();
+  const objava = await izvrsi(
+    db.from("OBJAVA")
+      .select("id_objava, status_objave, check_out")
+      .eq("id_objava", idObjava)
+      .eq("status_objave", "dogovorena")
+      .lt("check_out", danas)
+      .maybeSingle()
+  );
+
+  if(!objava) return null;
+
+  const razgovor = await izvrsi(
+    db.from("RAZGOVOR")
+      .select(`
+        id_razgovor,
+        sudionici:SUGOVORNIK (
+          id_sugovornik,
+          korisnik:KORISNIK (
+            ime,
+            prezime,
+            profilna_slika_url
+          )
+        )
+      `)
+      .eq("id_objava", idObjava)
+      .eq("razgovor_tip", "grupni")
+      .maybeSingle()
+  );
+
+  if(!razgovor) return null;
+
+  //Je li prijavljeni korisnik sudionik razgovora
+  const sudjeluje = razgovor.sudionici.some((clan) => clan.id_sugovornik === idKorisnik);
+  if(!sudjeluje) return null;
+
+  const recenzije = await izvrsi(
+    db.from("RECENZIJA")
+      .select("id_primatelj")
+      .eq("id_objava", idObjava)
+      .eq("id_autor", idKorisnik)
+  );
+
+  //vec ocijenjeni suputnici
+  const ocijenjeni = new Set(recenzije.map((recenzija) => recenzija.id_primatelj));
+  const suputnici = razgovor.sudionici
+    .filter((clan) => clan.id_sugovornik !== idKorisnik)
+    .map((clan) => ({
+      id_korisnik: clan.id_sugovornik,
+      ime: clan.korisnik?.ime ||"",
+      prezime: clan.korisnik?.prezime || "",
+      profilna_slika_url: clan.korisnik?.profilna_slika_url || "",
+      ocijenjen: ocijenjeni.has(clan.id_sugovornik)
+    }));
+    return suputnici;
 }
 
 //Dohvat svih dostupnih tagova
