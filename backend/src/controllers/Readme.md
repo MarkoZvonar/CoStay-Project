@@ -30,6 +30,8 @@ Funkcija emailLogin() preuzima email i lozinku iz obrasca i provjerava osnovnu v
 | `platiTrosak()` | Simulira plaćanje odabranog troška |
 | `prikaziRecenzije()` | Prikazuje primljene recenzije i prosječnu ocjenu korisnika |
 | `prikaziZavrsenaPutovanja()` | Prikazuje završena dogovorena putovanja korisnika |
+| `prikaziSuputnike()` | Dohvaća popis suputnika odabranog završenog putovanja i vraća ga u JSON formatu |
+| `spremiRecenziju()` | Provjerava ispravnost unesene ocjene i komentara te prosljeđuje podatke servisu za spremanje recenzije |
 | `popisTagova()` | Dohvaća sve dostupne ključne riječi |
 | `dodajTag()` | Dodaje odabranu ključnu riječ na korisnički profil |
 | `obrisiTag()` | Uklanja odabranu ključnu riječ s korisničkog profila |

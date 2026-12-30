@@ -34,5 +34,9 @@ Datoteka sadrži poslovnu logiku upravljanja korisničkim profilom i funkcije za
 | `obradiPristigliZahtjev()` | Provjerava uvjete za prihvaćanje ili odbijanje zahtjeva i ažurira njegov status |
 | `dohvatiRecenzije()`, `statistika()` | Dohvaćaju primljene recenzije i izračunavaju prosječnu ocjenu |
 | `dohvatiZavrsenaPutovanja()` | Dohvaća završena dogovorena putovanja korisnika |
+| `dohvatiSuputnike()` | Dohvaća suputnike završenog putovanja i podatak o tome je li ih korisnik već ocijenio |
+| `spremiRecenziju()` | Provjerava mogućnost ocjenjivanja odabranog suputnika i sprema recenziju u bazu podataka |
 | `dohvatiPregledOdluke()`, `donesiOdlukuOPutovanju()` | Omogućuju pregled i donošenje odluke o nastavku ili otkazivanju putovanja |
 | `dohvatiTroskove()`, `simulirajPlacanje()` | Dohvaćaju troškove putovanja i omogućuju simulaciju plaćanja |
+
+Ocjenjivanje suputnika omogućeno je nakon završetka dogovorenog putovanja. Sudionici putovanja utvrđuju se na temelju članstva u grupnom razgovoru povezanom s objavom. Korisnik može ostaviti ocjenu od 1 do 5 uz opcionalni komentar. Prilikom spremanja provjerava se pripadaju li autor i primatelj recenzije istom putovanju te je li autor već ocijenio odabranog suputnika za to putovanje. Dodatnim ograničenjima u bazi spriječeno je dvostruko ocjenjivanje i ocjenjivanje samoga sebe.
