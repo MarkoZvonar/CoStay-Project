@@ -34,11 +34,14 @@
             </div>
 
             <label for="profilIme">Ime</label>
-            <input id="profilIme" name="profilIme" type="text" value="<%= ime %>" required>
+            <input id="profilIme" name="profilIme" type="text" value="<%= ime %>" required aria-describedby="greskaIme">
+            <span id="greskaIme" class="greskaProfila" hidden>Unesi ime.</span>
             <label for="profilPrezime">Prezime</label>
-            <input id="profilPrezime" name="profilPrezime" type="text" value="<%= prezime %>" required>
+            <input id="profilPrezime" name="profilPrezime" type="text" value="<%= prezime %>" required aria-describedby="greskaPrezime">
+            <span id="greskaPrezime" class="greskaProfila" hidden>Unesi prezime.</span>
             <label for="profilLokacija">Mjesto stanovanja</label>
-            <input id="profilLokacija" name="profilLokacija" type="text" value="<%= mjestoStanovanja %>" required>
+            <input id="profilLokacija" name="profilLokacija" type="text" value="<%= mjestoStanovanja %>" required aria-describedby="greskaLokacija">
+            <span id="greskaLokacija" class="greskaProfila" hidden>Unesi mjesto stanovanja.</span>
             <label for="profilOpis">Opis</label>
             <textarea id="profilOpis" name="profilOpis" rows="4"><%= opis %></textarea>
             <button type="submit" class="addGumb">Spremi promjene</button>
