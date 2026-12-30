@@ -15,6 +15,8 @@ Datoteka definira rute za upravljanje korisničkim profilom, interesima, zahtjev
 | POST | `/profile/troskovi/:id/plati` | Simulacija plaćanja odabranog troška |
 | GET | `/profile/reviews` | Prikaz primljenih recenzija i prosječne ocjene |
 | GET | `/profile/completed-trips` | Prikaz završenih dogovorenih putovanja |
+| GET | `/profile/completed-trips/:idObjava/participants` | Dohvat suputnika završenog putovanja i statusa ocjenjivanja |
+| POST | `/profile/completed-trips/:idObjava/reviews` | Spremanje recenzije odabranog suputnika |
 | GET | `/profile/tags` | Dohvat svih dostupnih ključnih riječi |
 | POST | `/profile/tags` | Dodavanje ključne riječi na profil |
 | DELETE | `/profile/tags/:id` | Uklanjanje ključne riječi s profila |

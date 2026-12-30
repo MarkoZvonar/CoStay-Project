@@ -8,6 +8,12 @@ Skup od 17 zaštićenih radnji obuhvaća razgovore, poruke i Realtime, pregled p
 
 [Komponentni testovi objava](../backend/test/postValidation.test.js) provjeravaju obvezna polja, datume, rok prijave, cijenu, kapacitet, koordinate i lokalni datum.
 
+[Komponentni testovi korisničkog profila](../backend/test/profile.test.js) provjeravaju pripremu i validaciju podataka profila, dohvat podataka drugih korisnika te dodavanje i uklanjanje interesa.
+
+[Komponentni testovi recenzija](../backend/test/reviews.test.js) provjeravaju izračun prosječne ocjene, dohvat završenih putovanja i suputnika, uvjete dopuštenosti ocjenjivanja te spremanje recenzija s komentarom i bez njega.
+
+Za ispitivanje poslovne logike koristi se simulirani Supabase klijent koji omogućuje ponavljanje različitih scenarija bez pristupa stvarnoj bazi podataka i izmjene postojećih korisničkih podataka.
+
 ## 5.2 Ispitni slučajevi
 
 | ID | Scenarij | Ulaz | Očekivanje | Stvarni rezultat | Ishod | Koraci |
@@ -30,8 +36,17 @@ Skup od 17 zaštićenih radnji obuhvaća razgovore, poruke i Realtime, pregled p
 | I2 | Prijava poruke | Primljena, vlastita, nedostupna poruka i prazan razlog | Sprema se samo valjana prijava | Redom 201, 400, 404 i 400. Autor prijavljene poruke određen je iz zapisa poruke. | Prošlo uz simulirani Supabase | Pokrenuti test prijave poruke u `session.test.js` |
 | I3 | Potvrda putovanja | 100 €, pet mjesta, autor i dva prihvaćena suputnika | Jedna grupa i tri troška ukupne vrijednosti 100 € | Tri člana i iznosi 33,34 €, 33,33 € i 33,33 €. Ponovljena odluka odbijena. Nespojivo staro članstvo zaustavilo je potvrdu bez novih troškova. | Prošlo u lokalnom PostgreSQL-u | [Priprema i provjere](../db/INBOX.md#provjera-s-testnim-računima) |
 | I4 | Pregled i plaćanje | Vlastiti, tuđi i već podmireni trošak | Korisnik može podmiriti samo vlastiti dug, jednom | Samo prva simulacija vlastitog plaćanja uspjela je. U zbroj ulaze samo nepodmireni iznosi. | Prošlo lokalno | Pokrenuti test troškova i [provjeru simulacije](../db/INBOX.md#provjera-s-testnim-računima) |
+| P1 | Priprema i validacija podataka profila | Ispravni podaci, suvišni razmaci, prazna obvezna polja i izostavljen opis | Prihvaćaju se valjani podaci, uklanjaju suvišni razmaci i odbijaju prazna obvezna polja | Valjani podaci ispravno su obrađeni, prazna obvezna polja odbijena su, a izostanak opisa dopušten je. | Prošlo (6/6) | Pokrenuti testove P1 u `profile.test.js`. |
+| P2 | Pregled tuđeg korisničkog profila | Profil s interesima i recenzijama, profil bez njih i nepostojeći profil | Dohvaćaju se dostupni podaci postojećeg korisnika, a nepostojeći profil vraća `null` | Podaci profila, interesi i recenzije ispravno su dohvaćeni. Nepostojeći profil vratio je `null`. | Prošlo (3/3) | Pokrenuti testove P2 u `profile.test.js`. |
+| P3 | Upravljanje interesima korisnika | Postojeći i nepostojeći interes te zahtjev za uklanjanje interesa | Dopušteno je dodavanje postojećeg i uklanjanje odabranog interesa | Simulirani upis i brisanje sadržavali su ispravne identifikatore. Nepostojeći interes nije dodan. | Prošlo (3/3) | Pokrenuti testove P3 u `profile.test.js`. |
+| P4 | Izračun prosječne ocjene | Bez ocjena, jedna ocjena i više različitih ocjena | Ispravan broj recenzija i prosjek zaokružen na dvije decimale | Dobivene su očekivane vrijednosti 0,00, 5,00, 3,50 i 4,67. | Prošlo (4/4) | Pokrenuti testove P4 u `reviews.test.js`. |
+| P5 | Dohvat završenih putovanja i suputnika | Završeno dogovoreno putovanje s organizatorom i jednim suputnikom | Organizator vidi završeno putovanje i ostale sudionike | Dohvaćeno je završeno putovanje, a prijavljeni korisnik izostavljen je s popisa osoba za ocjenjivanje. | Prošlo (2/2) | Pokrenuti testove P5 u `reviews.test.js`. |
+| P6 | Provjera dopuštenosti ocjenjivanja | Nezavršeno i otkazano putovanje, osobe izvan putovanja, ocjenjivanje samoga sebe i ponovljeno ocjenjivanje | Nedopuštene recenzije ne spremaju se | Odbijeni su svi nedopušteni pokušaji ocjenjivanja. Pri ponovljenom ocjenjivanju evidentiran je samo prvi upis. | Prošlo (6/6) | Pokrenuti testove P6 u `reviews.test.js`. |
+| P7 | Spremanje recenzija | Valjana ocjena s komentarom i bez njega | Recenzija se sprema s odgovarajućim identifikatorima, ocjenom i neobaveznim komentarom | Oba simulirana upisa sadržavala su očekivane podatke. Prazan komentar zamijenjen je vrijednošću `null`. | Prošlo (2/2) | Pokrenuti testove P7 u `reviews.test.js`. |
 
 ## 5.3 Provedena ispitivanja i rezultati
+
+**30. 12. 2026.** Lokalno je provedeno 26 komponentnih testova korisničkog profila i recenzija. Svih 12 testova iz `profile.test.js` i 14 testova iz `reviews.test.js` uspješno je završeno. Provjerene su validacija podataka profila, upravljanje interesima, dohvat tuđih profila, izračun prosječne ocjene, dohvat završenih putovanja i suputnika te pravila ocjenjivanja i spremanja recenzija. Odgovori Supabasea bili su simulirani.
 
 **28. 12. 2026.** Svih 66 testova prošlo je lokalno i uz `TEST_RENDER=true`. U Chromiumu na širinama 375 i 1280 px provjereni su otvaranje profila, povratak na članove, poveznice na lokaciju i troškove te prijava primljene poruke u oba tipa razgovora. Odgovori poslužitelja i Realtime događaj bili su simulirani. U zasebnoj probnoj bazi provjerene su migracije za odluku o putovanju i stvaranje grupe i troškova s testnim podacima i simuliranim identitetom korisnika. Provjera dostave između različitih računa na Renderu ostaje otvorena.
 
@@ -47,6 +62,11 @@ Nakon [PR-a #158](https://github.com/MarkoZvonar/CoStay-Project/pull/158) proša
 | R7 | Lokalno kao administrator otvoriti Korisnike i pretražiti ime i prezime u oba redoslijeda. | Popis računa se učitao. Obje pretrage pronašle su istog korisnika. |
 | R8 | Lokalno pregledati i obraditi prijave objave, poruke i profila. U dvije kartice pokušati obraditi istu prijavu. | Odluke i obrazloženja spremljeni su među obrađenim prijavama. Sustav je odbio odluku bez obrazloženja i ponovnu obradu iste prijave. |
 | R9 | Suspendirati testni račun, pokušati prijavu i potom ukloniti suspenziju. | Pristup je odbijen, a povratak na početnu prekida petlju preusmjeravanja. Nakon uklanjanja suspenzije ponovna prijava uspijeva. Logičko brisanje provjereno je samo automatizirano (A13). |
+| R10 | Lokalno provjeriti uređivanje osobnih podataka, promjenu i uklanjanje profilne fotografije, odustajanje od uređivanja te unos praznih obveznih polja i samih razmaka. | Promjene su uspješno spremljene i vidljive nakon ponovnog učitavanja stranice. Odustajanjem su zadržani prethodni podaci. Neispravni unosi spriječili su spremanje uz prikaz odgovarajuće poruke ispod polja. |
+| R11 | Lokalno provjeriti dodavanje i uklanjanje interesa, unos neovisno o velikim i malim slovima te pokušati dodati nepostojeći ili već dodani interes. | Postojeći interesi uspješno su dodani neovisno o velikim i malim slovima. Dvostruko dodavanje je spriječeno, a za nepostojeći interes prikazana je odgovarajuća poruka. Promjene su ostale vidljive nakon ponovnog učitavanja stranice. |
+| R12 | Lokalno otvoriti profile drugih korisnika putem stranica Discover i Search, pristiglih zahtjeva, izravnih i grupnih razgovora. Provjeriti prikaz profila s interesima i recenzijama i bez njih te otvaranje obrasca za prijavu korisnika. | Profili su uspješno otvoreni iz svih predviđenih dijelova aplikacije. Podaci korisnika prikazani su dosljedno, uključujući interese, prosječnu ocjenu i recenzije kada postoje. Obrazac za prijavu korisnika uspješno je otvoren i zatvoren bez slanja prijave. |
+| R13 | Lokalno s dva korisnička računa provjeriti slanje, prihvaćanje, odbijanje i povlačenje zahtjeva za pridruživanje te ponovno slanje povučenog zahtjeva. | Sve promjene statusa uspješno su provedene i dosljedno prikazane na oba korisnička računa nakon ponovnog učitavanja stranice. Ponovnim slanjem zahtjeva ažuriran je datum prijave. |
+| R14 | Lokalno pokušati ocijeniti suputnika prije završetka dogovorenog putovanja te pokušati ocijeniti samoga sebe. | Oba pokušaja ocjenjivanja uspješno su odbijena uz prikaz odgovarajućih poruka o pogrešci. |
 
 U zasebnoj anonimnoj sesiji na Renderu potvrđene su oznake `Secure`, `HttpOnly` i `SameSite=Lax` pri izdavanju i brisanju kolačića `app.sid`. Na lokalnom HTTP-u kolačić se izdaje bez oznake `Secure`.
 
@@ -65,6 +85,7 @@ Remove-Item Env:TEST_RENDER
 | Ograničenje | Što ostaje provjeriti | Poveznica |
 | --- | --- | --- |
 | Opseg provjere na Renderu | Zasebno provjeriti OAuth prijavu, dovršetak oporavka lozinke, dostavu poruka i odjavu u više kartica. | A9, R4, R6 |
-| Obrada zahtjeva | Autor je vidio zahtjev drugog testnog računa. Prikazano je −1 slobodnih mjesta pa prihvaćanje nije bilo dostupno. Spremanje odluka u stvarnoj bazi nije potvrđeno. | A8 |
+| Obrada zahtjeva | Potrebno je dodatno provjeriti ispravno ažuriranje broja slobodnih mjesta nakon prihvaćanja i povlačenja zahtjeva te sprječavanje negativnog broja slobodnih mjesta. | A8, R13 |
 | Sesije u memoriji procesa | Ponovno pokretanje poslužitelja prekida sesije. Rad s više instanci nije ispitan. | [Postavke sesije](../backend/src/config/session.js) |
 | Ponovljene prijave poruke | Isti korisnik može više puta prijaviti istu poruku. | [Slanje prijava](../backend/src/controllers/reportController.js) |
+| Ispitivanje korisničkog profila i recenzija | Komponentni testovi koriste simulirani Supabase klijent. Potrebno je dodatno provjeriti spremanje recenzija u stvarnu bazu podataka, primjenu RLS pravila i ažuriranje prosječne ocjene nakon završetka putovanja. | P2–P7 |

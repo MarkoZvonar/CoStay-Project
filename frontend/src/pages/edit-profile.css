@@ -20,6 +20,15 @@
   margin-top: 8px;
   font-weight: 650;
 }
+.editProfileForm input[aria-invalid="true"] {
+  border-color: #b42318;
+  outline-color: #b42318;
+}
+.greskaProfila {
+  margin-top: -4px;
+  color: #b42318;
+  font-size: 14px;
+}
 .gumbiProfilneSlike {
   display: flex;
   justify-content: center;

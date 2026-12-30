@@ -8,6 +8,37 @@ const zadanaSlika = "/assets/defaultProfilePicture.jpg";
 
 let privremeniUrl = null;
 
+const obrazacProfila = document.querySelector(".editProfileForm");
+const obaveznaPolja = obrazacProfila.querySelectorAll("input[required]");
+
+function provjeriPolje(polje) {
+  const poruka = document.getElementById(polje.getAttribute("aria-describedby"));
+  const ispravno = polje.value.trim() !== "";
+  poruka.hidden = ispravno;
+  polje.setAttribute("aria-invalid", String(!ispravno));
+  return ispravno;
+}
+
+obrazacProfila.addEventListener("submit", (event) => {
+  let prvoNeispravno;
+  for (const polje of obaveznaPolja) {
+    if (!provjeriPolje(polje)) prvoNeispravno ??= polje;
+  }
+  if (prvoNeispravno) {
+    event.preventDefault();
+    prvoNeispravno.focus();
+  }
+});
+
+for (const polje of obaveznaPolja) {
+  polje.addEventListener("input", () => {
+    if (polje.getAttribute("aria-invalid") === "true") provjeriPolje(polje);
+  });
+}
+
+// Bez JavaScripta preglednik i dalje provjerava obavezna polja.
+obrazacProfila.noValidate = true;
+
 // Otvaranje prozora za odabir nove profilne slike
 promijeniSliku.addEventListener("click", () => {
   profilnaSlika.click();
