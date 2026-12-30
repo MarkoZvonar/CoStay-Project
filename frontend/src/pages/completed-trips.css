@@ -173,6 +173,124 @@
   color: var(--muted);
   padding: 16px 0;
 }
+/* Dijaloški prozor za ostavljanje recenzije */
+.recenzijaProzor {
+  width: min(460px, 90vw);
+  box-sizing: border-box;
+}
+
+.recenzijaKorisnik {
+  text-align: center;
+  font-size: 19px;
+  margin: 24px 0 12px;
+}
+.recenzijaZvjezdice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.zvjezdica {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #d9d9d9;
+  font-size: 44px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.zvjezdica.aktivna {
+  color: #ff8000;
+}
+
+@media (hover: hover) {
+  .zvjezdica:hover {
+    transform: scale(1.15);
+  }
+}
+
+.zvjezdica:focus-visible {
+  outline: 2px solid #ff8000;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.recenzijaOcjena {
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+  margin: 8px 0 24px;
+}
+
+.recenzijaKomentar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recenzijaKomentar label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.recenzijaKomentar label span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.recenzijaKomentar textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+  min-height: 100px;
+}
+
+.recenzijaKomentar textarea:focus {
+  outline: none;
+  border-color: #ff8000;
+}
+.posaljiRecenziju {
+  width: 100%;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.posaljiRecenziju:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.suputniciProzor .toastObavijest {
+  bottom: auto;
+  top: 15px;
+  width: max-content;
+  max-width: min(80vw, 420px);
+}
+
+.posaljiRecenziju:disabled {
+  cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+  .zvjezdica {
+    font-size: 36px;
+  }
+
+  .recenzijaZvjezdice {
+    gap: 4px;
+  }
+
+  .recenzijaKorisnik {
+    font-size: 17px;
+  }
+}
 
 @media (max-width: 500px) {
   .suputniciProzor {

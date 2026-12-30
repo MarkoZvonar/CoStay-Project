@@ -128,6 +128,51 @@ export async function prikaziSuputnike(req, res) {
   }
 }
 
+//Spremanje recenzije suputnika
+export async function spremiRecenziju(req, res) {
+  const idObjava = req.params.idObjava;
+  const idAutor = req.korisnik.id_korisnik;
+  const {idPrimatelj, ocjena, komentar} = req.body ?? {};
+
+  if(!UUID.test(idObjava) || typeof idPrimatelj !== "string" || !UUID.test(idPrimatelj)) {
+    return res.status(400).json({ error: "Neispravan identifikator objave ili korisnika."});
+  }
+  if(idAutor === idPrimatelj) {
+    return res.status(400).json({ error: "Ne možeš ocijeniti samoga sebe."});
+  }
+  if(!Number.isInteger(ocjena) || ocjena < 1 || ocjena > 5) {
+    return res.status(400).json({ error: "Ocjena mora biti cijeli broj od 1 do 5."});
+  }
+  if(komentar != null && typeof komentar !== "string") {
+    return res.status(400).json({ error: "Neispravan komentar."});
+  }
+
+  try {
+    const rezultat = await servis.spremiRecenziju(
+      klijent(req),
+      idAutor,
+      idObjava,
+      idPrimatelj,
+      ocjena,
+      komentar?.trim()
+    );
+
+    if(!rezultat) {
+      return res.status(403).json({ error: "Nije moguće ocijeniti ovog korisnika."});
+    }
+    if(rezultat.vecOcijenjen) {
+      return res.status(409).json({ error: "Već si ocijenio ovog korisnika."});
+    }
+    return res.status(201).json({message: "Recenzija je uspješno spremljena."})
+  } catch (error) {
+    if(error.code === "23505"){
+      return res.status(409).json({error: "Već si ocijenio ovog suputnika."});
+    }
+    console.error("Greška pri spremanju recenzije: ", error);
+    return res.status(500).json({ error: "Spremanje recenzije nije uspjelo."});
+  }
+}
+
 //Dohvat svih dostupnih tagova u JSON obliku
 export async function popisTagova(req, res) {
   try {
