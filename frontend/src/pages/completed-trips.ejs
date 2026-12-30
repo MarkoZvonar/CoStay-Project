@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="/assets/costay.jpeg">
   <link rel="stylesheet" href="/pages/main.css" />
+  <link rel="stylesheet" href="/pages/cards.css">
+  <script defer src="/components/info.js"></script>
   <link rel="stylesheet" href="/pages/reviews.css" />
   <link rel="stylesheet" href="/pages/completed-trips.css" />
   <script defer src="/services/completed-trips.js"></script>
@@ -98,5 +100,39 @@
     <p id="suputniciPoruka" role="status" hidden></p>
     <div id="suputniciLista"></div>
   </dialog>
+  <!-- Dijaloski prozor za ostavljanje recenzije -->
+  <dialog id="recenzijaProzor" class="suputniciProzor recenzijaProzor" aria-labelledby="recenzijaNaslov">
+    <div class="suputniciZaglavlje">
+      <h2 id="recenzijaNaslov">Ocijeni suputnika</h2>
+      <form method="dialog">
+        <button type="submit" class="suputniciZatvori" aria-label="Zatvori">&times;</button>
+      </form>
+    </div>
+    <form id="recenzijaForma">
+      <div class="recenzijaKorisnik">
+        <strong id="recenzijaIme"></strong>
+      </div>
+      <div class="recenzijaZvjezdice" role="group" aria-label="Odaberi ocjenu">
+        <% for (let i = 1; i <= 5; i++) { %>
+          <button
+            type="button"
+            class="zvjezdica"
+            data-ocjena="<%= i %>"
+            aria-label="Ocjena <%= i %>"
+            aria-pressed="false">
+            ★
+          </button>
+        <% } %>
+      </div>
+      <p id="recenzijaOcjena" class="recenzijaOcjena">Odaberi ocjenu</p>
+      <div class="recenzijaKomentar">
+        <label for="recenzijaKomentar">Komentar <span>(opcionalno)</span></label>
+        <textarea id="recenzijaKomentar" name="komentar" rows="4" placeholder="Podijeli svoje iskustvo..."></textarea>
+      </div>
+      <button type="submit" id="posaljiRecenziju" class="btn orange posaljiRecenziju" disabled>Pošalji recenziju</button>
+    </form>
+  </dialog>
+  <!-- spremnik za obavijesti -->
+  <div id="obavijestiSpremnik" class="obavijestiSpremnik" aria-live="polite"></div>
 </body>
 </html>

@@ -341,6 +341,29 @@ export async function dohvatiSuputnike(db, idKorisnik, idObjava) {
     return suputnici;
 }
 
+//Spremanje recenzije suputnika
+export async function spremiRecenziju(db, idAutor, idObjava, idPrimatelj, ocjena, komentar) {
+  const suputnici = await dohvatiSuputnike(db, idAutor, idObjava);
+  if(!suputnici) return null;
+
+  const suputnik = suputnici.find((osoba) => osoba.id_korisnik === idPrimatelj);
+  if(!suputnik) return null;
+  if(suputnik.ocijenjen) {
+    return { vecOcijenjen: true };
+  }
+
+  await izvrsi(
+    db.from("RECENZIJA").insert({
+      id_autor: idAutor,
+      id_primatelj: idPrimatelj,
+      id_objava: idObjava,
+      ocjena,
+      komentar: komentar || null
+    })
+  );
+  return {uspjeh: true};
+}
+
 //Dohvat svih dostupnih tagova
 export function dohvatiTagove(db) {
   return izvrsi(

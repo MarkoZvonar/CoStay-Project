@@ -47,7 +47,9 @@ function prikaziObavijest(poruka, tip = "uspjeh", naslov = "") {
     const tudiProfil = document.querySelector(".tudiProfilProzor[open]");
     const zahtjevi = document.querySelector(".zahtjeviProzor[open]");
     const detalji = document.querySelector(".details[open]");
-    const cilj = tudiProfil || zahtjevi || detalji || spremnik;
+    const recenzija = document.querySelector("#recenzijaProzor[open]");
+    const suputnici = document.querySelector("#suputniciProzor[open]");
+    const cilj = recenzija || suputnici || tudiProfil || zahtjevi || detalji || spremnik;
     cilj.querySelector(".toastObavijest")?.remove();
     obavijest.setAttribute("role", "status");
     cilj.appendChild(obavijest);

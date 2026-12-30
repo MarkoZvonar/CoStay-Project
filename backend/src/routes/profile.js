@@ -26,6 +26,9 @@ router.get("/completed-trips", requireRegistered, profil.prikaziZavrsenaPutovanj
 //Dohvat suputnika zavrsenog putovanja
 router.get("/completed-trips/:idObjava/participants", requireRegistered, profil.prikaziSuputnike);
 
+//Dodavanje recenzije suputnika
+router.post("/completed-trips/:idObjava/reviews", requireRegistered, profil.spremiRecenziju);
+
 // Dohvat svih dostupnih tagova
 router.get("/tags", requireRegistered, profil.popisTagova);
 
