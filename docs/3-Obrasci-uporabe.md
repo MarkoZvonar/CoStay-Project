@@ -137,9 +137,9 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | Element specifikacije             | Opis                                                                                                                                                                          |
 | :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Primarni akter**                | Registrirani korisnik                                                                                                                                                         |
-| **Povezani zahtjevi**             | F-002                                                                                                                                                                         |
+| **Povezani zahtjevi**             | F-002, F-015                                                                                                                                                                         |
 | **Preduvjeti**                    | Korisnik je prijavljen i ima dovršen profil.                                                                                                                                  |
-| **Glavni uspješni tok**           | 1. Korisnik otvara profil<br>2. sustav prikazuje njegove podatke<br>3. korisnik mijenja dopuštena polja i potvrđuje spremanje<br>4. sustav provjerava unos i sprema promjene. |
+| **Glavni uspješni tok**           | 1. Korisnik otvara vlastiti profil.<br>2. Sustav prikazuje njegove osobne podatke, profilnu fotografiju, opis, interese i prosječnu ocjenu korisnika.<br>3. Korisnik odabire uređivanje profila, mijenja dopuštena polja i potvrđuje spremanje.<br>4. Sustav provjerava unos i sprema promjene.<br>5. Sustav prikazuje ažurirani korisnički profil. |
 | **Alternativni tokovi / Iznimke** | Neispravni podaci ili neuspješno spremanje: sustav prikazuje pogrešku i ne potvrđuje promjenu.                                                                                |
 | **Posljedice (ishod)**            | Ažurirani podaci profila dostupni su korisniku.                                                                                                                               |
 
@@ -206,7 +206,8 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | **Preduvjeti** | Korisnik je prijavljen u sustav i ima aktivan zahtjev ili sudjelovanje koje je dopušteno povući. |
 | **Glavni uspješni tok** | 1. Korisnik otvara vlastiti zahtjev ili sudjelovanje.<br>2. Korisnik odabir mogućnost povlačenja i potvrđuje svoju odluku.<br>3. Sustav provjerava poslovna pravila, ažurira i evidentira promjenu statusa te prikazuje potvrdu o uspješnom povlačenju. |
 | **Alternativni tokovi / Iznimke** | **1a — Dohvat zahtjeva ili sudjelovanja nije uspio:** Sustav prikazuje poruku o pogrešci pri učitavanju i zadržava korisnika na prethodnom zaslonu.<br>**1b — Putovanje je u međuvremenu izbrisano:** Sustav utvrđuje da putovanje više ne postoji, obavještava korisnika da stavka nije pronađena i ne prikazuje njezine detalje.<br>**2a — Korisnik odustaje od povlačenja:** Korisnik prekida radnju prije potvrde; sustav ne mijenja status i zahtjev/sudjelovanje ostaje aktivno.<br>**3a — Pohrana povlačenja nije uspjela:** Sustav obavještava korisnika o pogrešci pri spremanju promjene, ne mijenja status zahtjeva/sudjelovanja i ne prikazuje potvrdu. |
-| **Posljedice (ishod)** | Zahtjev ili sudjelovanje više nije aktivno u prethodnom statusu (uspješno povučeno) ili ostaje nepromijenjeno u slučaju neuspjeha. |                                                                                            |
+| **Posljedice (ishod)** | Zahtjev ili sudjelovanje više nije aktivno u prethodnom statusu (uspješno povučeno) ili ostaje nepromijenjeno u slučaju neuspjeha. |
+
 ### UC-018: Pregled pristiglih zahtjeva
 
 | Element specifikacije | Opis |
@@ -216,7 +217,7 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | **Preduvjeti** | Korisnik je prijavljen u sustav i autor je predmetne objave. |
 | **Glavni uspješni tok** | 1. Autor otvara vlastitu objavu i odabire pregled pristiglih zahtjeva.<br>2. Sustav dohvaća i prikazuje listu pristiglih zahtjeva za pridruživanje te njihove aktualne statuse. |
 | **Alternativni tokovi / Iznimke** | **1a — Korisnik nije autor objave:** Sustav odbija pristup pregledu zahtjeva i vraća korisnika na prethodni zaslon.<br>**2a — Nema pristiglih zahtjeva:** Sustav prikazuje obavijest da nema pristiglih zahtjeva, a popis ostaje prazan.<br>**2b — Dohvat zahtjeva nije uspio:** Sustav prikazuje poruku o pogrešci pri učitavanju podataka i ne prikazuje neispravan sadržaj. |
-| **Posljedice (ishod)** | Autor dobiva uvid u zahtjeve za svoje putovanje; samo pregledavanje ne mijenja podatke u sustavu. |                                                               |
+| **Posljedice (ishod)** | Autor dobiva uvid u zahtjeve za svoje putovanje; samo pregledavanje ne mijenja podatke u sustavu. |
 
 ### UC-019: Prihvaćanje ili odbijanje zahtjeva
 
@@ -227,7 +228,7 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | **Preduvjeti** | Korisnik je prijavljen u sustav kao autor objave i postoji zahtjev na čekanju. |
 | **Glavni uspješni tok** | 1. Autor otvara listu pristiglih zahtjeva, odabira pojedinu prijavu te bira opciju prihvaćanja ili odbijanja.<br>2. Sustav provjerava ovlasti, stanje putovanja i raspoloživi kapacitet, sprema odluku te ažurira status zahtjeva i prikazuje potvrdu. |
 | **Alternativni tokovi / Iznimke** | **1a — Autor odustaje od obrade:** Autor prekida akciju prije potvrde; status zahtjeva ostaje nepromijenjen.<br>**2a — Zahtjev je već u međuvremenu obrađen:** Sustav obavještava autora da je zahtjev već prihvaćen ili odbijen te osvježava prikaz.<br>**2b — Kapacitet putovanja je popunjen:** Sustav odbija prihvaćanje novog sudionika, obavještava autora da je dosegnut maksimalan broj sudionika i ne mijenja status zahtjeva.<br>**2c — Pohrana odluke nije uspjela:** Sustav obavještava autora o pogrešci pri spremanju, ne mijenja status zahtjeva i ne prikazuje potvrdu. |
-| **Posljedice (ishod)** | Zahtjev ima novi status (prihvaćen ili odbijen); prihvaćeni sudionici uračunavaju se u kapacitet putovanja prema pravilima sustava (ili status ostaje nepromijenjen u slučaju pogreške). |                                               |
+| **Posljedice (ishod)** | Zahtjev ima novi status (prihvaćen ili odbijen); prihvaćeni sudionici uračunavaju se u kapacitet putovanja prema pravilima sustava (ili status ostaje nepromijenjen u slučaju pogreške). |
 
 ### UC-020: Pregled prijavljenih osoba
 
@@ -236,9 +237,9 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | **Primarni akter** | Autor objave / vlasnik |
 | **Povezani zahtjevi** | F-026 |
 | **Preduvjeti** | Korisnik je prijavljen u sustav i ima vlastitu objavu putovanja. |
-| **Glavni uspješni tok** | 1. Autor otvara popis osoba prijavljenih na vlastito putovanje.<br>2. Sustav dohvaća i prikazuje informacije o prijavljenim osobama i njihovim aktualnim statusima. |
-| **Alternativni tokovi / Iznimke** | **2a — Nema prijavljenih osoba:** Sustav prikazuje obavijest da nema prijavljenih osoba, a popis ostaje prazan.<br>**2b — Dohvat prijava nije uspio:** Sustav prikazuje poruku o pogrešci pri učitavanju podataka i ne prikazuje neispravan sadržaj. |
-| **Posljedice (ishod)** | Autor vidi pregled osoba povezanih s njegovim putovanjem; samo pregledavanje ne mijenja podatke u sustavu. |                                                         |
+| **Glavni uspješni tok** | 1. Autor otvara popis osoba prijavljenih na vlastito putovanje.<br>2. Sustav dohvaća i prikazuje informacije o prijavljenim osobama i njihovim aktualnim statusima.<br>3. Autor odabire osobu čiji profil želi pregledati.<br>4. Sustav prikazuje profilnu fotografiju, ime, prezime, mjesto stanovanja, opis, interese, prosječnu ocjenu i primljene recenzije odabrane osobe. |
+| **Alternativni tokovi / Iznimke** | **2a — Nema prijavljenih osoba:** Sustav prikazuje obavijest da nema prijavljenih osoba, a popis ostaje prazan.<br>**2b — Dohvat prijava nije uspio:** Sustav prikazuje poruku o pogrešci pri učitavanju podataka i ne prikazuje neispravan sadržaj.<br>**4a — Dohvat korisničkog profila nije uspio:** Sustav obavještava autora da korisnički profil trenutačno nije dostupan. |
+| **Posljedice (ishod)** | Autor vidi pregled osoba povezanih s njegovim putovanjem; samo pregledavanje ne mijenja podatke u sustavu. |
 
 ### UC-021: Odluka o putovanju s manjom grupom
 
@@ -277,10 +278,10 @@ Kada autor potvrdi putovanje (UC-021), baza u istoj transakciji stvara grupu, up
 | :--- | :--- |
 | **Primarni akter** | Registrirani korisnik koji je sudjelovao u putovanju |
 | **Povezani zahtjevi** | F-014, F-015 |
-| **Preduvjeti** | Putovanje je završeno i korisnik ima pravo ocijeniti drugog sudionika. |
-| **Glavni uspješni tok** | 1. Korisnik odabire sudionika, unosi dopuštenu ocjenu i potvrđuje radnju.<br>2. Sustav provjerava uvjete (valjanost ocjene, pravo sudjelovanja i jedinstvenost unosa) te pohranjuje ocjenu.<br>3. Sustav prema pohranjenim ocjenama osvježava i prikazuje ažuriranu opću ocjenu sudionika te prikazuje potvrdu o uspješnom ocjenjivanju. |
-| **Alternativni tokovi / Iznimke** | **1a — Korisnik odustaje od ocjenjivanja:** Korisnik prekida radnju prije potvrde; ocjena nije spremljena.<br>**2a — Unesena ocjena nije valjana:** Sustav odbija unos, obavještava korisnika o dopuštenom rasponu ocjena i vraća tijek na korak 1.<br>**2b — Korisnik je već ocijenio tog sudionika:** Sustav obavještava korisnika da istog sudionika nije dopušteno ocijeniti više puta te odbija novu pohranu.<br>**2c — Osoba nije bila sudionik putovanja:** Sustav obavještava korisnika da se može ocjenjivati samo osobe koje su sudjelovale na istom putovanju.<br>**2d — Pohrana ocjene nije uspjela:** Sustav obavještava korisnika o pogrešci pri spremanju i ne mijenja podatke.<br>**3a — Osvježavanje prikaza nije uspjelo:** Sustav pohranjuje ocjenu, ali obavještava korisnika da se javni prikaz opće ocjene trenutačno nije uspio osvježiti. |
-| **Posljedice (ishod)** | Ocjena je evidentirana u sustavu i uključena u izračun korisnikove ukupne ocjene (ili ostaje nepromijenjena u slučaju pogreške pri pohrani). |
+| **Preduvjeti** | Korisnik je prijavljen u sustav, sudjelovao je u dogovorenom putovanju i prošao je datum povratka. |
+| **Glavni uspješni tok** | 1. Korisnik na vlastitom profilu odabire opciju ocjenjivanja suputnika.<br>2. Sustav prikazuje završena dogovorena putovanja korisnika.<br>3. Korisnik odabire putovanje i suputnika kojeg želi ocijeniti.<br>4. Korisnik odabire ocjenu od 1 do 5, po želji unosi komentar i potvrđuje slanje recenzije.<br>5. Sustav provjerava valjanost ocjene, pravo sudjelovanja i jedinstvenost recenzije.<br>6. Sustav sprema recenziju, prikazuje potvrdu o uspješnom spremanju i označava suputnika kao ocijenjenog. |
+| **Alternativni tokovi / Iznimke** | **2a — Nema završenih putovanja:** Sustav prikazuje poruku da korisnik još nema završenih putovanja.<br>**4a — Korisnik odustaje od ocjenjivanja:** Korisnik zatvara obrazac bez spremanja recenzije.<br>**5a — Suputnik je već ocijenjen:** Sustav sprječava ponovno ocjenjivanje istog suputnika za isto putovanje.<br>**5b — Nedopušteno ocjenjivanje:** Sustav odbija ocjenjivanje samoga sebe ili osobe koja nije sudjelovala u istom putovanju.<br>**6a — Spremanje recenzije nije uspjelo:** Sustav obavještava korisnika o pogrešci i omogućuje ponovni pokušaj. |
+| **Posljedice (ishod)** | Recenzija je spremljena u sustav, dostupna na profilu ocijenjenog korisnika i uključena u izračun korisnikove prosječne ocjene. |
 
 ### UC-025: Prijavljivanje sadržaja ili korisnika
 
